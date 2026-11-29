@@ -30,7 +30,10 @@ dist-release/
 *.spec
 X-Growth-Launcher/
 
-# IDE & Editor
+# Internal & Test Files
+promo-*.html
+promo-keynote-film.html
+promo-video.html
 .vscode/
 .idea/
 *.sublime-project
