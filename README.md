@@ -10,11 +10,26 @@ An automated creator growth toolkit and management studio for 𝕏 (formerly Twi
 
 ## Downloads & Releases
 
-- **Windows Pre-built Package**: Download the latest portable bundle from [GitHub Releases](https://github.com/alqnOffical/x-growth-studio/releases) (`x-growth-studio-v1.0.0-windows-x64.zip`). Unzip and double click `Launch-Studio.bat` or `launcher\X-Growth-Launcher.exe`.
-- **Python Package**:
+- **Recommended: Run from Source (Most Transparent & Auditable)**:
+  ```bash
+  git clone https://github.com/alqnOffical/x-growth-studio.git
+  cd x-growth-studio
+  pip install -r requirements.txt
+  python app.py
+  ```
+- **Windows Portable Release**: Download the automated release bundle and verification checksums directly from [GitHub Releases](https://github.com/alqnOffical/x-growth-studio/releases). Unzip and run `Launch-Studio.bat`.
+- **Python Package (Pip)**:
   ```bash
   pip install git+https://github.com/alqnOffical/x-growth-studio.git
   ```
+
+---
+
+## Security & Architecture
+
+For detailed threat modeling, local-only CDP automation guarantees, and safe usage guidelines, read our [Security Policy (SECURITY.md)](SECURITY.md).
+- **Zero Remote Account Transmission**: Browser control executes strictly via local CDP (`127.0.0.1`). Cookies and login credentials never leave your local machine.
+- **Master Password**: Always configure a strong `MASTER_PASSWORD` in `.env` before production use to safeguard your local encrypted API vault.
 
 ---
 

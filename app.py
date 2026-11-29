@@ -547,7 +547,23 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
 
 def run_app():
     global SERVER_INSTANCE
-    init_pwd = os.getenv("MASTER_PASSWORD", "admin123")
+    env_pwd = os.getenv("MASTER_PASSWORD", "").strip()
+    if not env_pwd or env_pwd == "admin123":
+        import secrets
+        generated_pwd = secrets.token_hex(8)
+        init_pwd = env_pwd if env_pwd else generated_pwd
+        print("\n" + "=" * 60)
+        print("⚠️  [SECURITY WARNING / 安全警告]")
+        if not env_pwd:
+            print(f" 未检测到 MASTER_PASSWORD，已自动生成一次性临时控制台密钥: {generated_pwd}")
+            print(" 请及时在 .env 文件中设置强密钥以实现持久化加密防护！")
+        else:
+            print(" 检测到当前正在使用默认弱密码 'admin123'！")
+            print(" 强烈建议在 .env 文件中修改 MASTER_PASSWORD 为强密码！")
+        print("=" * 60 + "\n")
+    else:
+        init_pwd = env_pwd
+
     ContextualThinker.set_session_password(init_pwd)
     # schedule_manager is disabled by default unless explicitly triggered by user
     db.log("INFO", f"X-Growth Studio 已在端口 {SERVER_PORT} 启动 (排程调度器默认保持静默)")
