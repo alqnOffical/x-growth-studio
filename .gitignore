@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+
+# Database & Runtime Data
+*.db
+*.db-journal
+*.sqlite3
+data/
+stats.db
+xgrowth.db
+
+# Environment Variables & Secrets
+.env
+.env.local
+*.log
+
+# Build & PyInstaller
+build/
+dist/
+*.spec
+X-Growth-Launcher/
+
+# IDE & Editor
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+Thumbs.db

@@ -1,0 +1,3732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X-Growth Studio / X</title>
+  <link rel="icon" type="image/png" href="/assets/x-logo-hd.png">
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #16181c;
+      --surface-hover: #1d1f23;
+      --surface-elevated: #202327;
+      --border: #2f3336;
+      --border-subtle: #202327;
+      --text: #e7e9ea;
+      --text-strong: #ffffff;
+      --muted: #71767b;
+      --x-blue: #1d9bf0;
+      --x-blue-hover: #1a8cd8;
+      --x-blue-tint: rgba(29, 155, 240, 0.12);
+      --x-green: #00ba7c;
+      --x-green-tint: rgba(0, 186, 124, 0.12);
+      --x-yellow: #ffd400;
+      --x-yellow-tint: rgba(255, 212, 0, 0.12);
+      --x-red: #f4212e;
+      --x-red-hover: #dc1e2a;
+      --x-red-tint: rgba(244, 33, 46, 0.12);
+      --x-pink: #f91880;
+      --x-backdrop: rgba(91, 112, 131, 0.4);
+      --font-x: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Cascadia Mono", "Consolas", "Microsoft YaHei UI", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Authentic X Dark Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #3e4144; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #71767b; }
+    * { scrollbar-width: thin; scrollbar-color: #3e4144 transparent; }
+
+    html, body {
+      font-family: var(--font-x);
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    button, input, select, textarea, table, th, td {
+      font-family: var(--font-x);
+    }
+
+    button:focus { outline: none; }
+    button:focus-visible { outline: 2px solid var(--x-blue); outline-offset: 2px; }
+
+    /* ===================================================================
+       AUTHENTIC 3-COLUMN X APP SHELL
+       =================================================================== */
+    .x-shell {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      max-width: 1460px;
+      margin: 0 auto;
+    }
+
+    /* --- Left Sidebar (Navigation Rail) --- */
+    .x-sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 8px 14px 16px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg);
+      z-index: 40;
+    }
+
+    .x-brand-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s;
+      margin-bottom: 4px;
+      background: transparent;
+      border: none;
+      color: var(--text-strong);
+    }
+    .x-brand-logo:hover { background: rgba(231, 233, 234, 0.1); }
+    .x-brand-logo svg { width: 28px; height: 28px; fill: currentColor; }
+
+    .x-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .x-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 11px 16px;
+      border-radius: 9999px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: var(--font-x);
+      font-size: 17px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: background 0.18s;
+      width: fit-content;
+      max-width: 100%;
+      position: relative;
+      text-align: left;
+    }
+    .x-nav-item:hover { background: rgba(231, 233, 234, 0.1); }
+    .x-nav-item.active { font-weight: 700; color: var(--text-strong); }
+    .x-nav-item svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; flex-shrink: 0; }
+    .x-nav-item.active svg { stroke-width: 2.5; }
+    .x-nav-item .nav-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--x-blue);
+      position: absolute;
+      top: 10px;
+      left: 34px;
+      display: none;
+      box-shadow: 0 0 6px var(--x-blue);
+    }
+    .x-nav-item .nav-dot.running { display: block; background: var(--x-green); box-shadow: 0 0 6px var(--x-green); }
+    .x-nav-item .nav-dot.paused { display: block; background: var(--x-yellow); box-shadow: 0 0 6px var(--x-yellow); }
+
+    .x-nav-pill-count {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      background: var(--x-blue);
+      color: #fff;
+      display: none;
+    }
+    .x-nav-pill-count.show { display: inline-block; }
+
+    /* Sidebar Footer Account Pill */
+    .x-account-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background 0.18s;
+      border: 1px solid transparent;
+    }
+    .x-account-card:hover { background: rgba(231, 233, 234, 0.1); }
+    .x-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #1d9bf0 0%, #0d4f8b 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .x-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .x-avatar-sm { width: 34px; height: 34px; font-size: 13px; }
+    .x-account-meta { min-width: 0; flex: 1; }
+    .x-account-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-strong);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .x-account-handle {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .verified-svg { width: 16px; height: 16px; fill: var(--x-blue); flex-shrink: 0; }
+
+    .x-sidebar-quick-actions {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .x-sidebar-mini-btn {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-x);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s, border-color 0.16s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .x-sidebar-mini-btn:hover { background: var(--surface); border-color: #536471; }
+    .x-sidebar-mini-btn.danger { color: var(--x-red); border-color: rgba(244, 33, 46, 0.35); }
+    .x-sidebar-mini-btn.danger:hover { background: var(--x-red-tint); border-color: var(--x-red); }
+
+    /* --- Center Main Column --- */
+    .x-main {
+      flex: 1;
+      min-width: 0;
+      max-width: 840px;
+      border-right: 1px solid var(--border);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Sticky Frosted Glass Header (Exact X) */
+    .x-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .x-header-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-strong);
+      letter-spacing: -0.01em;
+    }
+    .x-header-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .x-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* State Badges */
+    .state-badge {
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .state-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .state-IDLE { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+    .state-RUNNING { background: var(--x-green-tint); color: var(--x-green); border: 1px solid rgba(0, 186, 124, 0.45); }
+    .state-PAUSED { background: var(--x-yellow-tint); color: var(--x-yellow); border: 1px solid rgba(255, 212, 0, 0.45); }
+    .state-STOPPING, .state-ERROR { background: var(--x-red-tint); color: var(--x-red); border: 1px solid rgba(244, 33, 46, 0.45); }
+
+    /* X Sub-tabs (Bottom blue indicator bar) */
+    .x-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.65);
+    }
+    .x-tab {
+      flex: 1;
+      text-align: center;
+      padding: 14px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.16s, color 0.16s;
+      font-family: var(--font-x);
+    }
+    .x-tab:hover { background: rgba(231, 233, 234, 0.06); color: var(--text); }
+    .x-tab.active { color: var(--text-strong); font-weight: 700; }
+    .x-tab.active::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 56px;
+      height: 4px;
+      border-radius: 9999px;
+      background: var(--x-blue);
+    }
+
+    /* Page View Containers */
+    .view-page { display: none; }
+    .view-page.active { display: block; }
+
+    /* Content Padding inside Main Column */
+    .x-section {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .x-section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* --- Metrics Strip (Clean X-Bordered 4-Up Grid) --- */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+    }
+    .metric-cell {
+      padding: 14px 16px;
+      border-right: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .metric-cell:last-child { border-right: none; }
+    .metric-cell:hover { background: rgba(255, 255, 255, 0.02); }
+    .mc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .mc-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .mc-value { font-size: 22px; font-weight: 700; color: var(--text-strong); letter-spacing: -0.02em; line-height: 1.25; font-variant-numeric: tabular-nums; }
+    .mc-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    /* Info Strip */
+    .x-info-bar {
+      padding: 9px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(29, 155, 240, 0.04);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* --- Buttons (Authentic X Pills) --- */
+    .x-btn {
+      padding: 8px 16px;
+      border-radius: 9999px;
+      font-family: var(--font-x);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.16s, border-color 0.16s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .x-btn:hover { background: rgba(231, 233, 234, 0.1); border-color: #536471; }
+    .x-btn:active { transform: scale(0.98); }
+
+    .x-btn-sm { padding: 4px 12px; font-size: 12px; }
+    .x-btn-xs { padding: 3px 9px; font-size: 11px; }
+
+    .x-btn-primary {
+      background: var(--x-blue);
+      color: #fff;
+      border-color: transparent;
+    }
+    .x-btn-primary:hover { background: var(--x-blue-hover); border-color: transparent; }
+
+    .x-btn-white {
+      background: #eff3f4;
+      color: #0f1419;
+      border-color: transparent;
+      font-weight: 700;
+    }
+    .x-btn-white:hover { background: #d7dbdc; border-color: transparent; }
+
+    .x-btn-green {
+      background: var(--x-green);
+      color: #000;
+      border-color: transparent;
+      font-weight: 700;
+    }
+    .x-btn-green:hover { background: #00a36c; border-color: transparent; }
+
+    .x-btn-yellow {
+      background: var(--x-yellow);
+      color: #000;
+      border-color: transparent;
+      font-weight: 700;
+    }
+    .x-btn-yellow:hover { background: #e6bf00; border-color: transparent; }
+
+    .x-btn-danger {
+      background: var(--x-red);
+      color: #fff;
+      border-color: transparent;
+      font-weight: 700;
+    }
+    .x-btn-danger:hover { background: var(--x-red-hover); border-color: transparent; }
+
+    .x-btn-danger-outline {
+      background: transparent;
+      color: var(--x-red);
+      border-color: rgba(244, 33, 46, 0.4);
+    }
+    .x-btn-danger-outline:hover { background: var(--x-red-tint); border-color: var(--x-red); }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .action-bar .x-btn {
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* --- Authentic X Inputs & Selects --- */
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .form-row { display: flex; gap: 10px; }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%;
+      background: #000;
+      border: 1px solid #333639;
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: var(--font-x);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.16s, box-shadow 0.16s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--x-blue);
+      box-shadow: 0 0 0 1px var(--x-blue);
+    }
+    input::placeholder, textarea::placeholder { color: #536471; }
+    select option { background: #16181c; color: var(--text); }
+
+    /* Authentic X Toggle Switch */
+    .x-switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 10px 0 6px;
+      flex-wrap: wrap;
+    }
+    .x-switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      user-select: none;
+    }
+    .x-switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .x-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .x-switch-slider {
+      position: absolute;
+      inset: 0;
+      background: #333639;
+      border-radius: 9999px;
+      transition: background 0.2s;
+    }
+    .x-switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .x-switch input:checked + .x-switch-slider { background: var(--x-blue); }
+    .x-switch input:checked + .x-switch-slider::before { transform: translateX(16px); }
+    .x-switch.turbo input:checked + .x-switch-slider { background: var(--x-red); }
+
+    .turbo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: var(--x-red-tint);
+      border: 1px solid rgba(244, 33, 46, 0.35);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--x-red);
+      user-select: none;
+    }
+
+    /* Segmented X Radio Pills */
+    .x-segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .x-seg-item {
+      position: relative;
+      cursor: pointer;
+    }
+    .x-seg-item input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .x-seg-item span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 8px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all 0.16s;
+    }
+    .x-seg-item input:checked + span {
+      background: #000;
+      color: var(--text-strong);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+      border: 1px solid var(--border);
+    }
+
+    /* --- Chips & Badges --- */
+    .chip-mode {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      background: var(--x-blue-tint);
+      color: var(--x-blue);
+      border: 1px solid rgba(29, 155, 240, 0.28);
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .chip-green {
+      background: var(--x-green-tint);
+      color: var(--x-green);
+      border-color: rgba(0, 186, 124, 0.3);
+    }
+    .chip-yellow {
+      background: var(--x-yellow-tint);
+      color: var(--x-yellow);
+      border-color: rgba(255, 212, 0, 0.3);
+    }
+    .chip-red {
+      background: var(--x-red-tint);
+      color: var(--x-red);
+      border-color: rgba(244, 33, 46, 0.3);
+    }
+    .chip-muted {
+      background: var(--surface);
+      color: var(--muted);
+      border-color: var(--border);
+    }
+
+    /* --- Authentic X Tweet Thread Radar Stage --- */
+    .radar-status-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--x-blue-tint);
+      border: 1px solid rgba(29, 155, 240, 0.25);
+      color: var(--x-blue);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--x-blue);
+      box-shadow: 0 0 8px var(--x-blue);
+      flex-shrink: 0;
+      animation: pulseLive 1.8s infinite;
+    }
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .x-thread-card {
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      transition: border-color 0.18s;
+    }
+    .x-thread-card:hover { border-color: #3e4144; }
+    .x-post-row {
+      display: flex;
+      gap: 12px;
+    }
+    .x-thread-gutter {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .x-thread-line {
+      width: 2px;
+      flex: 1;
+      min-height: 20px;
+      background: #333639;
+      margin: 4px 0;
+      border-radius: 2px;
+    }
+    .x-post-body { flex: 1; min-width: 0; padding-bottom: 12px; }
+    .x-post-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .x-post-author-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .x-post-author {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-strong);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .x-post-id { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .x-post-text {
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.5;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .x-peers-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .peer-tag {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #b0b6be;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+    }
+    .x-reply-box {
+      padding-top: 2px;
+    }
+    .x-reply-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--x-green);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    /* --- Authentic X Composer Box (Post Studio) --- */
+    .x-composer {
+      display: flex;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .x-composer-body { flex: 1; min-width: 0; }
+    .x-composer-textarea {
+      width: 100%;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      color: var(--text-strong);
+      font-size: 18px;
+      line-height: 1.45;
+      resize: none;
+      padding: 6px 0 !important;
+      min-height: 92px;
+    }
+    .x-composer-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      margin-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .x-char-ring-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* --- Tables (Clean X List Style) --- */
+    .x-table-wrap {
+      overflow-x: auto;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      position: sticky;
+      top: 0;
+      background: #000;
+      z-index: 2;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr { transition: background 0.14s; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+    .col-mode { width: 130px; min-width: 120px; text-align: center; white-space: nowrap; }
+
+    /* --- Right Rail (X "What's happening" Sidebar) --- */
+    .x-right-rail {
+      width: 340px;
+      flex-shrink: 0;
+      padding: 12px 18px 24px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .x-rail-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .x-rail-card-header {
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-strong);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .x-rail-card-body { padding: 12px 16px; }
+
+    .x-module-status-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: background 0.15s;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .x-module-status-item:last-child { border-bottom: none; }
+    .x-module-status-item:hover { background: var(--surface-hover); }
+    .x-msi-title { font-size: 13px; font-weight: 700; color: var(--text-strong); }
+    .x-msi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Live Log Console */
+    .log-console {
+      height: 260px;
+      overflow-y: auto;
+      background: #000;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+    }
+    .log-item {
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(47, 51, 54, 0.4);
+      word-break: break-word;
+    }
+    .log-SUCCESS { color: var(--x-green); }
+    .log-WARN { color: var(--x-yellow); }
+    .log-ERROR { color: var(--x-red); }
+    .log-INFO { color: #8ecdf8; }
+
+    /* Provider & Schedule Cards */
+    .x-list-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .x-list-card:hover { background: var(--surface-hover); }
+    .x-list-card.active {
+      border-color: var(--x-blue);
+      background: rgba(29, 155, 240, 0.05);
+    }
+
+    /* ===================================================================
+       AUTHENTIC X MODALS & TOASTS (Replaces all alert() / confirm())
+       =================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--x-backdrop);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeIn 0.15s ease-out;
+    }
+    .modal-overlay.show { display: flex; }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .modal-box {
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 24px 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      animation: scaleIn 0.16s ease-out;
+    }
+    .modal-box.wide { max-width: 560px; }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .modal-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+    .modal-close-btn:hover { background: rgba(231, 233, 234, 0.1); }
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-bottom: 8px;
+    }
+    .modal-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+      white-space: pre-line;
+    }
+    .modal-stack-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-stack-actions .x-btn {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 15px;
+    }
+
+    /* X-Style Bottom Toast */
+    #xToastContainer {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .x-toast {
+      background: var(--x-blue);
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      pointer-events: auto;
+      animation: toastUp 0.22s ease-out;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .x-toast.success { background: var(--x-green); color: #000; }
+    .x-toast.error { background: var(--x-red); color: #fff; }
+    .x-toast.warn { background: var(--x-yellow); color: #000; }
+    @keyframes toastUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive Breakpoints */
+    .x-rail-toggle-btn { display: none; }
+    @media (max-width: 1200px) {
+      .x-right-rail { width: 300px; }
+      .x-sidebar { width: 225px; }
+    }
+    @media (max-width: 1024px) {
+      .x-rail-toggle-btn { display: inline-flex; }
+      .x-right-rail {
+        display: none;
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 340px;
+        max-width: 90vw;
+        background: #000;
+        border-left: 1px solid var(--border);
+        z-index: 150;
+        box-shadow: -12px 0 40px rgba(0, 0, 0, 0.85);
+      }
+      .x-right-rail.drawer-open { display: flex; }
+      .x-main { max-width: none; border-right: none; }
+    }
+    @media (max-width: 768px) {
+      .x-sidebar { width: 72px; padding: 8px; align-items: center; }
+      .x-nav-item span.nav-label, .x-nav-pill-count, .x-account-meta, .x-sidebar-quick-actions { display: none; }
+      .x-nav-item { padding: 12px; justify-content: center; }
+      .x-compose-cta span.cta-label { display: none; }
+      .x-compose-cta { width: 48px; height: 48px; padding: 0; }
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+      .metric-cell:nth-child(2) { border-right: none; }
+      .metric-cell:nth-child(1), .metric-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="xToastContainer"></div>
+
+  <!-- ===================================================================
+       MODAL 0: FULL-PAGE INTERACTIVE ONBOARDING TOUR (新手引导)
+       =================================================================== -->
+  <div id="onboardingModal" class="modal-overlay">
+    <div class="modal-box wide" style="max-width: 580px; padding: 24px 28px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: var(--x-blue);"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+          <span style="font-size: 15px; font-weight: 700; color: #fff;">X-Growth Studio · 新手操作向导</span>
+        </div>
+        <span id="tourStepBadge" class="chip-mode chip-muted" style="font-size: 11px;">1 / 5</span>
+      </div>
+
+      <!-- Slide Content -->
+      <div id="tourSlideContent" style="min-height: 190px; padding: 12px 4px;">
+        <!-- Injected via JavaScript -->
+      </div>
+
+      <!-- Tour Bottom Bar -->
+      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 10px;">
+        <button class="x-btn x-btn-xs" style="color: var(--muted);" onclick="closeOnboardingTour()">跳过引导</button>
+        <div style="display: flex; gap: 8px;">
+          <button id="tourPrevBtn" class="x-btn x-btn-sm" onclick="prevTourStep()" style="display: none;">上一步</button>
+          <button id="tourNextBtn" class="x-btn x-btn-primary x-btn-sm" onclick="nextTourStep()">下一步 ➔</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 1: X-STYLE LOGIN / ENTRY GATE
+       =================================================================== -->
+  <div id="entryGateModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 420px; padding: 32px 36px; text-align: center;">
+      <svg viewBox="0 0 24 24" style="width: 36px; height: 36px; fill: #fff; margin-bottom: 18px;">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+      </svg>
+      <h2 style="font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 6px;">登录 X-Growth Studio</h2>
+      <p style="font-size: 13px; color: var(--muted); margin-bottom: 24px;">安全凭证验证 · AES-256 密钥库保护</p>
+      <div class="form-group" style="text-align: left;">
+        <label>主管理密码</label>
+        <input type="password" id="gateInputPwd" placeholder="输入管理密码 (默认: admin123)" onkeyup="if(event.key==='Enter') verifyAndEnter()">
+      </div>
+      <div id="gateErrorTip" style="font-size: 12px; color: var(--x-red); margin-bottom: 14px; min-height: 16px; text-align: left;"></div>
+      <button class="x-btn x-btn-white" style="width: 100%; padding: 12px; font-size: 15px;" onclick="verifyAndEnter()">
+        下一步
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 2: X-STYLE CONFIRMATION DIALOG (Replaces window.confirm)
+       =================================================================== -->
+  <div id="xConfirmModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 360px;">
+      <div class="modal-title" id="xConfirmTitle">确认操作</div>
+      <div class="modal-desc" id="xConfirmMessage">确定要执行此操作吗？</div>
+      <div class="modal-stack-actions">
+        <button id="xConfirmOkBtn" class="x-btn x-btn-danger">确认</button>
+        <button id="xConfirmCancelBtn" class="x-btn">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 3: X-STYLE UNLOCK API KEY MODAL
+       =================================================================== -->
+  <div id="pwdPromptModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span style="font-size: 18px; font-weight: 700; color: #fff;">安全解密验证</span>
+        <button class="modal-close-btn" onclick="closeUnlockModal()" title="关闭">✕</button>
+      </div>
+      <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">API 密钥采用 PBKDF2 + AES-256 加密存储，请输入主密码查看明文：</p>
+      <div class="form-group">
+        <input type="password" id="unlockPwdInput" placeholder="输入主密码" onkeyup="if(event.key==='Enter') confirmUnlockKey()">
+      </div>
+      <div id="unlockResultBox" style="margin-bottom: 16px; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-family: var(--font-mono); font-size: 13px; word-break: break-all; color: var(--x-green); display: none;"></div>
+      <div style="display: flex; gap: 10px;">
+        <button class="x-btn x-btn-white" style="flex: 1;" onclick="confirmUnlockKey()">验证并查看</button>
+        <button id="copyUnlockedKeyBtn" class="x-btn x-btn-primary" style="display: none;" onclick="copyUnlockedKey()">复制密钥</button>
+        <button class="x-btn" onclick="closeUnlockModal()">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 4: X-STYLE QUICK COMPOSE POST MODAL
+       =================================================================== -->
+  <div id="quickComposeModal" class="modal-overlay">
+    <div class="modal-box wide" style="padding: 16px 20px 20px;">
+      <div class="modal-header" style="margin-bottom: 10px;">
+        <button class="modal-close-btn" onclick="closeQuickCompose()" title="关闭">✕</button>
+        <button class="x-btn x-btn-sm" style="color: var(--x-blue); border-color: rgba(29, 155, 240, 0.35);" onclick="generateQuickModalCopy()">✨ AI 帮我写一条</button>
+      </div>
+      <div style="display: flex; gap: 12px;">
+        <div class="x-avatar"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:#fff;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></div>
+        <div style="flex: 1;">
+          <textarea id="quickComposeText" class="x-composer-textarea" rows="4" placeholder="有什么新鲜事？！" oninput="updateQuickComposeCount()"></textarea>
+          <div class="x-composer-toolbar">
+            <span id="quickComposeCount" style="font-size: 12px; color: var(--muted);">0 / 280 字</span>
+            <div style="display: flex; gap: 8px;">
+              <button class="x-btn x-btn-sm" onclick="quickAddToQueue()">加入待发队列</button>
+              <button class="x-btn x-btn-primary x-btn-sm" style="padding: 8px 18px;" onclick="quickPublishNow()">发布推文</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MAIN 3-COLUMN X LAYOUT
+       =================================================================== -->
+  <div class="x-shell">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="x-sidebar">
+      <div>
+        <!-- Official X SVG Brand Button -->
+        <button class="x-brand-logo" onclick="switchView('dashboard')" title="X-Growth Studio 首页">
+          <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+        </button>
+
+        <!-- Vertical X Navigation -->
+        <nav class="x-nav-list">
+          <button id="navBtnDashboard" class="x-nav-item active" onclick="switchView('dashboard')">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+            <span id="navDotDashboard" class="nav-dot"></span>
+            <span class="nav-label">时间线抢评</span>
+          </button>
+
+          <button id="navBtnPost" class="x-nav-item" onclick="switchView('post')">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 3.487a2.25 2.25 0 1 1 3.182 3.182L7.5 19.213 3 21l1.787-4.5L16.862 3.487z"/></svg>
+            <span id="navDotPost" class="nav-dot"></span>
+            <span class="nav-label">独立发帖区</span>
+            <span id="navQueuePill" class="x-nav-pill-count">0</span>
+          </button>
+
+          <button id="navBtnProfileRep" class="x-nav-item" onclick="switchView('profileRep')">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0zM4.5 20.118a7.5 7.5 0 0 1 15 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.5-1.632z"/></svg>
+            <span id="navDotProfileRep" class="nav-dot"></span>
+            <span class="nav-label">主帖评论回复</span>
+          </button>
+
+          <button id="navBtnNotif" class="x-nav-item" onclick="switchView('notif')">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
+            <span id="navDotNotif" class="nav-dot"></span>
+            <span class="nav-label">通知互动区</span>
+          </button>
+
+          <button id="navBtnSchedule" class="x-nav-item" onclick="switchView('schedule')">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/></svg>
+            <span class="nav-label">工作安排表</span>
+            <span id="navSchedPill" class="x-nav-pill-count">0</span>
+          </button>
+
+          <button id="navBtnSettings" class="x-nav-item" onclick="switchView('settings')">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 0 1 0 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 0 1 0-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>
+            <span class="nav-label">设置与密钥库</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Quick Controls + Status -->
+      <div>
+        <div class="x-sidebar-quick-actions" style="margin-bottom: 8px;">
+          <button class="x-sidebar-mini-btn" onclick="startOnboardingTour()" title="查看全站新手引导" style="color: var(--x-blue); border-color: rgba(29, 155, 240, 0.35);">💡 新手引导</button>
+          <button class="x-sidebar-mini-btn" onclick="openInChrome()" title="使用 Google Chrome 打开">Chrome</button>
+          <button class="x-sidebar-mini-btn danger" onclick="shutdownApp()" title="彻底关闭服务">关闭</button>
+        </div>
+        <div class="x-account-card" onclick="switchView('settings')" title="点击进入设置与密钥库" style="padding: 8px 12px;">
+          <div class="x-avatar x-avatar-sm" style="background: #202327; border: 1px solid var(--border);">
+            <svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: currentColor;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+          </div>
+          <div class="x-account-meta">
+            <div class="x-account-name" style="font-size: 13px;">
+              <span id="sidebarUserNameDisplay">X-Growth Studio</span>
+              <span id="topModePill" style="margin-left: auto; font-size: 10px; color: var(--x-blue); background: var(--x-blue-tint); padding: 1px 6px; border-radius: 9999px; font-weight: 700;">本地</span>
+            </div>
+            <div class="x-account-handle" id="sidebarHandleDisplay" style="font-size: 11px;">点击自定义账号信息</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER MAIN COLUMN -->
+    <main class="x-main">
+
+      <!-- Sticky View Header -->
+      <header class="x-header">
+        <div>
+          <div class="x-header-title" id="mainHeaderTitle">时间线抢评</div>
+          <div class="x-header-sub" id="mainHeaderSub">自动扫描主页时间线 · 研判评论共识 · 高情商接话</div>
+        </div>
+        <div class="x-header-right">
+          <button class="x-btn x-btn-xs x-rail-toggle-btn" onclick="toggleRightRailDrawer()">态势 / 日志</button>
+          <span id="currentActiveProviderTag" class="chip-mode">本地深度推理</span>
+          <span id="stateBadge" class="state-badge state-IDLE">IDLE</span>
+        </div>
+      </header>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 1: DASHBOARD (时间线抢评) -->
+      <!-- ============================================================== -->
+      <div id="viewDashboard" class="view-page active">
+        <!-- 4 Key Metrics Strip -->
+        <section class="metrics-grid">
+          <div class="metric-cell">
+            <div class="mc-top">
+              <span class="mc-label">本次批次进度</span>
+              <button class="x-btn x-btn-xs" onclick="resetSessionProgress()" title="重置本轮进度为 0">重置</button>
+            </div>
+            <div class="mc-value" id="statSession">0 / 800</div>
+            <div class="mc-sub" id="statAvgCycleSub">单条平均: 等待测算...</div>
+          </div>
+          <div class="metric-cell">
+            <div class="mc-top">
+              <span class="mc-label">实时速率</span>
+              <span id="statNextCalcBadge" class="chip-mode chip-muted" style="font-size: 10px; padding: 1px 6px;">待定标</span>
+            </div>
+            <div class="mc-value" id="statSpeed" style="color: var(--x-blue); font-size: 19px;">-- 条/分</div>
+            <div class="mc-sub" id="statEta" style="color: var(--x-green); font-weight: 700;">预计耗时: 测算中...</div>
+          </div>
+          <div class="metric-cell">
+            <div class="mc-top"><span class="mc-label">永久累计已回复</span></div>
+            <div class="mc-value" id="statTotalReplied" style="color: var(--x-green);">0</div>
+            <div class="mc-sub">跨重启永久累计已发送</div>
+          </div>
+          <div class="metric-cell">
+            <div class="mc-top"><span class="mc-label">防重 ID / 跳过</span></div>
+            <div class="mc-value" id="statTotalDedup" style="color: var(--x-blue);">0</div>
+            <div class="mc-sub">本次跳过: <span id="statSkipped" style="color: var(--x-yellow); font-weight: 700;">0</span></div>
+          </div>
+        </section>
+
+        <!-- Sub-bar -->
+        <div class="x-info-bar">
+          <span>首条回复定标端到端基准耗时，每 20 条自动加权精算，关闭软件保留进度</span>
+          <span id="statAvgCycleDetail" style="color: var(--text); font-weight: 700; white-space: nowrap;">单条平均: -- s</span>
+        </div>
+
+        <!-- Live X Thread Radar -->
+        <section class="x-section">
+          <div class="x-section-title">
+            <span>实时时间线研判雷达</span>
+            <span class="chip-mode" id="currTopic">-</span>
+          </div>
+          <div class="radar-status-bar">
+            <span class="dot-live"></span>
+            <span id="currStep">就绪（点击下方「启动任务」开跑）</span>
+          </div>
+
+          <!-- X Post + Thread Reply Preview -->
+          <div class="x-thread-card">
+            <div class="x-post-row">
+              <div class="x-thread-gutter">
+                <div class="x-avatar x-avatar-sm" id="currAuthorAvatar" style="background: #2f3336;">?</div>
+                <div class="x-thread-line"></div>
+              </div>
+              <div class="x-post-body">
+                <div class="x-post-head">
+                  <div class="x-post-author-wrap">
+                    <span class="x-post-author" id="currAuthor">等待扫描时间线推文...</span>
+                    <span class="x-post-id" id="currId"></span>
+                  </div>
+                </div>
+                <div class="x-post-text" id="currText">启动后自动在时间线定位推文，点击进入详情研判网友评论，顺应现场氛围生成高情商接话。</div>
+                <div class="x-peers-wrap" id="currPeers"></div>
+              </div>
+            </div>
+            <div class="x-post-row">
+              <div class="x-thread-gutter">
+                <div class="x-avatar x-avatar-sm"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:#fff;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></div>
+              </div>
+              <div class="x-reply-box">
+                <div class="x-post-head">
+                  <div class="x-post-author-wrap">
+                    <span class="x-post-author" style="font-size: 14px;">拟定回复</span>
+                  </div>
+                </div>
+                <div class="x-reply-text" id="currReply">-</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Task Controls Section -->
+        <section class="x-section">
+          <div class="x-section-title">
+            <span>任务参数控制</span>
+            <span style="font-size: 12px; color: var(--muted); font-weight: 500;">支持暂停后改参应用继续</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="flex: 1.2;">
+              <label>本次目标回复条数</label>
+              <input type="number" id="targetCount" value="800" min="1" max="5000">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>最小呼吸间隔 (秒)</label>
+              <input type="number" id="minDelay" value="1" min="0" max="120" onchange="syncSpeed()" oninput="syncSpeed()">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>最大呼吸间隔 (秒)</label>
+              <input type="number" id="maxDelay" value="1" min="0" max="180" onchange="syncSpeed()" oninput="syncSpeed()">
+            </div>
+          </div>
+
+          <div class="x-switch-row">
+            <label class="x-switch-label">
+              <span class="x-switch">
+                <input type="checkbox" id="doLike" checked>
+                <span class="x-switch-slider"></span>
+              </span>
+              <span>顺手点赞原帖</span>
+            </label>
+
+            <label class="turbo-pill">
+              <span class="x-switch turbo" style="width: 34px; height: 19px;">
+                <input type="checkbox" id="timelineTurbo" onchange="toggleTimelineTurbo()">
+                <span class="x-switch-slider"></span>
+              </span>
+              <span>⚡ 极速抢评模式</span>
+            </label>
+          </div>
+
+          <div class="action-bar">
+            <button id="timelineBtnStart" class="x-btn x-btn-primary" onclick="startTask()">▶ 启动任务</button>
+            <button class="x-btn x-btn-yellow" onclick="pauseTask()">⏸ 暂停</button>
+            <button class="x-btn x-btn-danger" onclick="stopTask()">⏹ 停止</button>
+          </div>
+        </section>
+
+        <!-- Quick Thinker Sandbox -->
+        <section class="x-section">
+          <div class="x-section-title">
+            <span>思考引擎沙盒演练</span>
+            <span style="font-size: 12px; color: var(--muted); font-weight: 500;">不发帖，仅本地测试回复效果</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="flex: 1.3;">
+              <input type="text" id="testTweet" placeholder="主贴内容：例「如果重来一次选文字还是视频？」">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <input type="text" id="testPeers" placeholder="网友热评（斜杠分隔）：文字 / 图文更稳">
+            </div>
+            <button class="x-btn x-btn-white" style="height: 39px; flex-shrink: 0;" onclick="testThinker()">演练思考</button>
+          </div>
+          <div id="testResult" style="font-size: 13px; color: var(--x-green); font-weight: 700; min-height: 18px;"></div>
+        </section>
+
+        <!-- History Table -->
+        <section class="x-section" style="border-bottom: none;">
+          <div class="x-section-title">
+            <span>已回复记录审计</span>
+            <button class="x-btn x-btn-xs x-btn-danger-outline" onclick="clearAllHistory()">清空全部记录</button>
+          </div>
+          <div class="x-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>作者</th>
+                  <th>主贴摘要</th>
+                  <th>热评参考</th>
+                  <th class="col-mode">思考模式</th>
+                  <th>发送回复</th>
+                  <th style="text-align: right;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 2: POST STUDIO (独立发帖区) -->
+      <!-- ============================================================== -->
+      <div id="viewPost" class="view-page">
+        <section class="metrics-grid">
+          <div class="metric-cell">
+            <div class="mc-top">
+              <span class="mc-label">本次发帖进度</span>
+              <button class="x-btn x-btn-xs" onclick="resetPostSession()">重置</button>
+            </div>
+            <div class="mc-value" id="postStatSession">0 / 10</div>
+            <div class="mc-sub">跨重启保留当前计数</div>
+          </div>
+          <div class="metric-cell">
+            <div class="mc-top"><span class="mc-label">待发推文队列</span></div>
+            <div class="mc-value" id="postStatQueue" style="color: var(--x-blue);">0 篇</div>
+            <div class="mc-sub">队列推文优先发布</div>
+          </div>
+          <div class="metric-cell">
+            <div class="mc-top"><span class="mc-label">历史累计发布</span></div>
+            <div class="mc-value" id="postStatTotal" style="color: var(--x-green);">0</div>
+            <div class="mc-sub">独立原创推文总计</div>
+          </div>
+          <div class="metric-cell">
+            <div class="mc-top"><span class="mc-label">发帖呼吸保护</span></div>
+            <div class="mc-value" id="postStatSpeed" style="color: var(--x-yellow); font-size: 19px;">30~60s</div>
+            <div class="mc-sub">纯 API 原创驱动</div>
+          </div>
+        </section>
+
+        <!-- Authentic X Inline Composer -->
+        <section class="x-composer">
+          <div class="x-avatar"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:#fff;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></div>
+          <div class="x-composer-body">
+            <textarea id="manualPostContent" class="x-composer-textarea" rows="3" placeholder="有什么新鲜事？！输入推文正文，或点击「AI 构思文案」自动写稿..." oninput="updateMainComposeCount()"></textarea>
+            <div class="x-composer-toolbar">
+              <div class="x-char-ring-wrap">
+                <button class="x-btn x-btn-sm" style="color: var(--x-blue); border-color: rgba(29, 155, 240, 0.35);" onclick="generatePostCopy()">✨ AI 构思文案</button>
+                <span id="mainComposeCount">0 / 280 字</span>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button class="x-btn x-btn-sm" onclick="addToPostQueue()">📥 加入队列</button>
+                <button class="x-btn x-btn-primary x-btn-sm" style="padding: 7px 18px;" onclick="publishPostNow()">立即发布</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Auto Post Controls -->
+        <section class="x-section">
+          <div class="x-section-title">
+            <span>全自动批量发帖控制</span>
+            <span class="chip-mode">⚡ 纯 API 驱动</span>
+          </div>
+
+          <div class="form-group">
+            <label>发帖主题预设 (可单选，亦可不选)</label>
+            <select id="postCategorySelect" onchange="onPostCategoryChange()">
+              <option value="">-- 不指定预设类型 (仅按下方描述或自由创作) --</option>
+              <option value="𝕏创作者抱团与浇水互助">🌱 𝕏创作者抱团与浇水互助 (求浇/回访/抱团起号破万粉)</option>
+              <option value="打工人日常与摸鱼哲学" selected>☕ 打工人日常与摸鱼哲学 (职场毒舌/松弛反卷)</option>
+              <option value="独立开发与副业搞钱">💻 独立开发与副业搞钱 (Build in Public/实战痛点)</option>
+              <option value="AI工具与硬核生产力">🤖 AI工具与硬核生产力 (效率倍增/提示词心得)</option>
+              <option value="当代年轻人生活松弛感">🌿 当代年轻人生活松弛感 (公园效应/断舍离心境)</option>
+              <option value="互联网与信息茧房暴论">🔥 互联网与信息茧房暴论 (犀利观察/认知差)</option>
+              <option value="搞笑段子与冷幽默观察">🤣 搞笑段子与冷幽默观察 (生活嘴替/神反转)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>补充 / 自定义细节描述 (可选)</label>
+            <input type="text" id="postTopic" value="" placeholder="例如：聊聊周日晚上不想上班的心情，留空则全自动发挥">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="flex: 1;">
+              <label>本次目标篇数</label>
+              <input type="number" id="postTargetCount" value="10" min="1" max="500">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>最小呼吸间隔 (秒)</label>
+              <input type="number" id="postMinDelay" value="30" min="1" max="300" onchange="syncPostSpeed()">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>最大呼吸间隔 (秒)</label>
+              <input type="number" id="postMaxDelay" value="60" min="1" max="600" onchange="syncPostSpeed()">
+            </div>
+          </div>
+
+          <div class="x-switch-row" style="justify-content: flex-end;">
+            <label class="turbo-pill">
+              <span class="x-switch turbo" style="width: 34px; height: 19px;">
+                <input type="checkbox" id="postTurbo" onchange="togglePostTurbo()">
+                <span class="x-switch-slider"></span>
+              </span>
+              <span>⚡ 极速发帖模式</span>
+            </label>
+          </div>
+
+          <div class="action-bar">
+            <button class="x-btn x-btn-primary" id="postBtnStart" onclick="startPostTask()">▶ 启动自动发帖</button>
+            <button class="x-btn x-btn-yellow" onclick="pausePostTask()">⏸ 暂停</button>
+            <button class="x-btn x-btn-danger" onclick="stopPostTask()">⏹ 停止</button>
+          </div>
+        </section>
+
+        <!-- Post Monitor + Queue -->
+        <section class="x-section">
+          <div class="x-section-title">
+            <span>发帖执行监视器</span>
+            <span class="chip-mode chip-green" id="postCurrTopic">-</span>
+          </div>
+          <div class="radar-status-bar">
+            <span class="dot-live"></span>
+            <span id="postCurrStep">等待发帖指令...</span>
+          </div>
+          <div class="x-thread-card" style="margin-bottom: 16px;">
+            <div class="x-post-row">
+              <div class="x-avatar x-avatar-sm"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:#fff;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></div>
+              <div class="x-post-body" style="padding-bottom: 0;">
+                <div class="x-post-head">
+                  <span class="x-post-author" style="font-size: 14px;" id="postPreviewAuthor">当前绑定账号</span>
+                  <span style="font-size: 11px; color: var(--x-green); font-weight: 700;">✔ 真人模态注入</span>
+                </div>
+                <div class="x-post-text" id="postCurrContent" style="min-height: 54px;">尚未开始发帖。启动后自动通过 AdsPower 打开推文编写框，逐字自然输入并发送。</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="x-section-title">
+            <span>待发推文队列</span>
+            <button class="x-btn x-btn-xs x-btn-danger-outline" onclick="clearPostQueue()">清空队列</button>
+          </div>
+          <div id="postQueueList" style="border: 1px solid var(--border); border-radius: 12px; max-height: 180px; overflow-y: auto; background: #000;">
+            <div style="color: var(--muted); font-size: 12px; text-align: center; padding: 14px;">队列为空，启动引擎将全自动构思发帖</div>
+          </div>
+        </section>
+
+        <!-- Post History -->
+        <section class="x-section" style="border-bottom: none;">
+          <div class="x-section-title">
+            <span>发帖历史审计记录</span>
+            <button class="x-btn x-btn-xs x-btn-danger-outline" onclick="clearPostHistory()">清空发帖记录</button>
+          </div>
+          <div class="x-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 130px;">发帖类型</th>
+                  <th>推文正文</th>
+                  <th style="width: 90px; text-align: center;">状态</th>
+                  <th style="width: 150px;">时间</th>
+                </tr>
+              </thead>
+              <tbody id="postHistoryBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 3: PROFILE REPLIES (主帖评论回复) -->
+      <!-- ============================================================== -->
+      <div id="viewProfileRep" class="view-page">
+        <section class="metrics-grid">
+          <div class="metric-cell">
+            <div class="mc-top">
+              <span class="mc-label">本次主帖回复</span>
+              <button class="x-btn x-btn-xs" onclick="resetProfileRepSession()">重置</button>
+            </div>
+            <div class="mc-value" id="profileRepStatSession">0 / 30</div>
+            <div class="mc-sub" id="profileRepStatAvgSub">单条平均: 等待测算...</div>
+          </div>
+          <div class="metric-cell">
+            <div class="mc-top">
+              <span class="mc-label">实时速率</span>
+              <span id="profileRepNextCalcBadge" class="chip-mode chip-muted" style="font-size: 10px; padding: 1px 6px;">待定标</span>
+            </div>
+            <div class="mc-value" id="profileRepStatSpeed" style="color: var(--x-blue); font-size: 19px;">-- 条/分</div>
+            <div class="mc-sub" id="profileRepStatEta" style="color: var(--x-green); font-weight: 700;">首条定标中...</div>
+          </div>
+          <div class="metric-cell">
+            <div class="mc-top"><span class="mc-label">累计回主帖评论</span></div>
+            <div class="mc-value" id="profileRepStatTotal" style="color: var(--x-green);">0</div>
+            <div class="mc-sub">专攻本人原创主帖</div>
+          </div>
+          <div class="metric-cell">
+            <div class="mc-top"><span class="mc-label">保护性跳过</span></div>
+            <div class="mc-value" id="profileRepStatSkipped" style="color: var(--x-yellow);">0</div>
+            <div class="mc-sub">严格一回一防重</div>
+          </div>
+        </section>
+
+        <!-- Profile Radar -->
+        <section class="x-section">
+          <div class="x-section-title">
+            <span>主帖评论研判雷达</span>
+            <span class="chip-mode">博主专属接话</span>
+          </div>
+          <div class="radar-status-bar">
+            <span class="dot-live"></span>
+            <span id="profileRepCurrStep">等待启动主帖评论回复任务...</span>
+          </div>
+          <div class="x-thread-card">
+            <div class="x-post-row">
+              <div class="x-thread-gutter">
+                <div class="x-avatar x-avatar-sm" style="background: #2f3336;">粉</div>
+                <div class="x-thread-line"></div>
+              </div>
+              <div class="x-post-body">
+                <div class="x-post-head">
+                  <span class="x-post-author" id="profileRepCurrAuthor">等待扫描主帖下的网友留言...</span>
+                  <span class="x-post-id" id="profileRepCurrId"></span>
+                </div>
+                <div class="x-post-text" id="profileRepCurrText">启动后自动定位个人主页，深度巡查所有原创推文底部的评论区，专挑别人的留言进行高情商互动。</div>
+              </div>
+            </div>
+            <div class="x-post-row">
+              <div class="x-thread-gutter"><div class="x-avatar x-avatar-sm"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:#fff;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></div></div>
+              <div class="x-reply-box">
+                <div class="x-post-head"><span class="x-post-author" style="font-size: 14px;">博主拟定回复</span></div>
+                <div class="x-reply-text" id="profileRepCurrReply">-</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Profile Controls -->
+        <section class="x-section">
+          <div class="x-section-title"><span>主帖评论回复控制</span></div>
+          <div class="form-group">
+            <label>思考引擎模式 (API vs 本地)</label>
+            <div class="x-segmented">
+              <label class="x-seg-item">
+                <input type="radio" name="profileRepModeRadio" id="profileRepModeInherit" value="inherit" checked onchange="changeProfileRepMode('inherit')">
+                <span>🌐 跟随全局</span>
+              </label>
+              <label class="x-seg-item">
+                <input type="radio" name="profileRepModeRadio" id="profileRepModeApi" value="api" onchange="changeProfileRepMode('api')">
+                <span>⚡ 大模型 API</span>
+              </label>
+              <label class="x-seg-item">
+                <input type="radio" name="profileRepModeRadio" id="profileRepModeLocal" value="local" onchange="changeProfileRepMode('local')">
+                <span>🧠 本地思考</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="flex: 1.2;">
+              <label>目标回复数量</label>
+              <input type="number" id="profileRepTargetCount" value="30" min="1" max="1000">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>最小呼吸间隔 (秒)</label>
+              <input type="number" id="profileRepMinDelay" value="12" min="1" max="120" onchange="syncProfileRepSpeed()">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>最大呼吸间隔 (秒)</label>
+              <input type="number" id="profileRepMaxDelay" value="22" min="1" max="240" onchange="syncProfileRepSpeed()">
+            </div>
+          </div>
+
+          <div class="x-switch-row">
+            <label class="x-switch-label">
+              <span class="x-switch">
+                <input type="checkbox" id="profileRepDoLike" checked>
+                <span class="x-switch-slider"></span>
+              </span>
+              <span>顺手点赞网友评论</span>
+            </label>
+            <label class="turbo-pill">
+              <span class="x-switch turbo" style="width: 34px; height: 19px;">
+                <input type="checkbox" id="profileRepTurbo" onchange="toggleProfileRepTurbo()">
+                <span class="x-switch-slider"></span>
+              </span>
+              <span>⚡ 极速互动模式</span>
+            </label>
+          </div>
+
+          <div class="action-bar">
+            <button class="x-btn x-btn-primary" id="profileRepBtnStart" onclick="startProfileRepTask()">▶ 启动主帖评论回复</button>
+            <button class="x-btn x-btn-yellow" onclick="pauseProfileRepTask()">⏸ 暂停</button>
+            <button class="x-btn x-btn-danger" onclick="stopProfileRepTask()">⏹ 停止</button>
+          </div>
+        </section>
+
+        <!-- Profile History -->
+        <section class="x-section" style="border-bottom: none;">
+          <div class="x-section-title">
+            <span>主帖评论回复审计</span>
+            <button class="x-btn x-btn-xs x-btn-danger-outline" onclick="clearProfileRepHistory()">清空主帖回复记录</button>
+          </div>
+          <div class="x-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 130px;">评论网友</th>
+                  <th>网友原评论</th>
+                  <th>博主回复</th>
+                  <th class="col-mode">思考模式</th>
+                  <th style="width: 110px;">时间</th>
+                </tr>
+              </thead>
+              <tbody id="profileRepHistoryBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 4: NOTIFICATION & MENTIONS (通知互动区) -->
+      <!-- ============================================================== -->
+      <div id="viewNotif" class="view-page">
+        <section class="metrics-grid">
+          <div class="metric-cell">
+            <div class="mc-top">
+              <span class="mc-label">本次通知回复</span>
+              <button class="x-btn x-btn-xs" onclick="resetNotifSession()">重置</button>
+            </div>
+            <div class="mc-value" id="notifStatSession">0 / 50</div>
+            <div class="mc-sub" id="notifStatAvgSub">单条平均: 等待测算...</div>
+          </div>
+          <div class="metric-cell">
+            <div class="mc-top"><span class="mc-label">互动速率与 ETA</span></div>
+            <div class="mc-value" id="notifStatSpeed" style="color: var(--x-blue); font-size: 19px;">-- 条/分</div>
+            <div class="mc-sub" id="notifStatEta" style="color: var(--x-green); font-weight: 700;">首条定标中...</div>
+          </div>
+          <div class="metric-cell">
+            <div class="mc-top"><span class="mc-label">累计回复通知</span></div>
+            <div class="mc-value" id="notifStatTotal" style="color: var(--x-green);">0</div>
+            <div class="mc-sub">已互动的 @提及 总数</div>
+          </div>
+          <div class="metric-cell">
+            <div class="mc-top"><span class="mc-label">保护性跳过</span></div>
+            <div class="mc-value" id="notifStatSkipped" style="color: var(--x-yellow);">0</div>
+            <div class="mc-sub">锁评防刷与防重保护</div>
+          </div>
+        </section>
+
+        <!-- Notification Radar -->
+        <section class="x-section">
+          <div class="x-section-title">
+            <span>通知实时研判雷达</span>
+            <span class="chip-mode">自动巡查 @提及</span>
+          </div>
+          <div class="radar-status-bar">
+            <span class="dot-live"></span>
+            <span id="notifCurrStep">等待启动通知互动...</span>
+          </div>
+          <div class="x-thread-card">
+            <div class="x-post-row">
+              <div class="x-thread-gutter">
+                <div class="x-avatar x-avatar-sm" style="background: #2f3336;">@</div>
+                <div class="x-thread-line"></div>
+              </div>
+              <div class="x-post-body">
+                <div class="x-post-head">
+                  <span class="x-post-author" id="notifCurrAuthor">等待扫描通知消息...</span>
+                  <span class="x-post-id" id="notifCurrId"></span>
+                </div>
+                <div class="x-post-text" id="notifCurrText">启动后自动定位到 x.com/notifications/mentions，智能识别提及本号或评论你的真实粉丝，给予拟人化高情商互动。</div>
+              </div>
+            </div>
+            <div class="x-post-row">
+              <div class="x-thread-gutter"><div class="x-avatar x-avatar-sm"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:#fff;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></div></div>
+              <div class="x-reply-box">
+                <div class="x-post-head"><span class="x-post-author" style="font-size: 14px;">拟定接话回复</span></div>
+                <div class="x-reply-text" id="notifCurrReply">-</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Notification Controls -->
+        <section class="x-section">
+          <div class="x-section-title"><span>通知回复控制</span></div>
+          <div class="form-group">
+            <label>互动思考引擎模式 (API vs 本地)</label>
+            <div class="x-segmented">
+              <label class="x-seg-item">
+                <input type="radio" name="notifModeRadio" id="notifModeInherit" value="inherit" checked onchange="changeNotifMode('inherit')">
+                <span>🌐 跟随全局</span>
+              </label>
+              <label class="x-seg-item">
+                <input type="radio" name="notifModeRadio" id="notifModeApi" value="api" onchange="changeNotifMode('api')">
+                <span>⚡ 大模型 API</span>
+              </label>
+              <label class="x-seg-item">
+                <input type="radio" name="notifModeRadio" id="notifModeLocal" value="local" onchange="changeNotifMode('local')">
+                <span>🧠 本地思考</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="flex: 1.2;">
+              <label>目标互动数量</label>
+              <input type="number" id="notifTargetCount" value="50" min="1" max="1000">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>最小呼吸间隔 (秒)</label>
+              <input type="number" id="notifMinDelay" value="10" min="1" max="120" onchange="syncNotifSpeed()">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>最大呼吸间隔 (秒)</label>
+              <input type="number" id="notifMaxDelay" value="20" min="1" max="240" onchange="syncNotifSpeed()">
+            </div>
+          </div>
+
+          <div class="x-switch-row">
+            <label class="x-switch-label">
+              <span class="x-switch">
+                <input type="checkbox" id="notifDoLike" checked>
+                <span class="x-switch-slider"></span>
+              </span>
+              <span>顺手点赞原帖</span>
+            </label>
+            <label class="turbo-pill">
+              <span class="x-switch turbo" style="width: 34px; height: 19px;">
+                <input type="checkbox" id="notifTurbo" onchange="toggleNotifTurbo()">
+                <span class="x-switch-slider"></span>
+              </span>
+              <span>⚡ 极速互动模式</span>
+            </label>
+          </div>
+
+          <div class="action-bar">
+            <button class="x-btn x-btn-primary" id="notifBtnStart" onclick="startNotifTask()">▶ 启动通知互动</button>
+            <button class="x-btn x-btn-yellow" onclick="pauseNotifTask()">⏸ 暂停</button>
+            <button class="x-btn x-btn-danger" onclick="stopNotifTask()">⏹ 停止</button>
+          </div>
+        </section>
+
+        <!-- Test Mention Reply -->
+        <section class="x-section">
+          <div class="x-section-title"><span>模拟测试粉丝接话</span></div>
+          <div class="form-row">
+            <div class="form-group" style="flex: 0.7;">
+              <input type="text" id="testNotifUser" value="Alex" placeholder="粉丝用户名">
+            </div>
+            <div class="form-group" style="flex: 1.5;">
+              <input type="text" id="testNotifText" value="非常赞同这个观点！" placeholder="模拟粉丝评论/提及内容">
+            </div>
+            <button class="x-btn x-btn-white" style="height: 39px; flex-shrink: 0;" onclick="testNotifReply()">生成测试</button>
+          </div>
+          <div id="testNotifResult" style="font-size: 13px; color: var(--x-green); font-weight: 700; min-height: 18px;"></div>
+        </section>
+
+        <!-- Notification History -->
+        <section class="x-section" style="border-bottom: none;">
+          <div class="x-section-title">
+            <span>通知互动回复审计</span>
+            <button class="x-btn x-btn-xs x-btn-danger-outline" onclick="clearNotifHistory()">清空通知记录</button>
+          </div>
+          <div class="x-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 130px;">互动对象</th>
+                  <th>粉丝提及内容</th>
+                  <th>发送回复</th>
+                  <th class="col-mode">思考模式</th>
+                  <th style="width: 110px;">时间</th>
+                </tr>
+              </thead>
+              <tbody id="notifHistoryBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 5: SCHEDULE (工作安排表) -->
+      <!-- ============================================================== -->
+      <div id="viewSchedule" class="view-page">
+        <section class="metrics-grid">
+          <div class="metric-cell">
+            <div class="mc-top">
+              <span class="mc-label">日程调度状态</span>
+              <span id="schedManagerBadge" class="chip-mode chip-muted">已暂停</span>
+            </div>
+            <div class="mc-value" id="schedActiveCount" style="color: var(--x-blue);">0 项开启</div>
+            <div class="mc-sub">独占锁自动防冲突</div>
+          </div>
+          <div class="metric-cell">
+            <div class="mc-top"><span class="mc-label">当前占用引擎</span></div>
+            <div class="mc-value" id="schedCurrentWorker" style="font-size: 16px;">空闲</div>
+            <div class="mc-sub">单时刻单任务安全操作</div>
+          </div>
+          <div class="metric-cell">
+            <div class="mc-top"><span class="mc-label">规则总数</span></div>
+            <div class="mc-value" id="schedTotalRules" style="color: var(--x-green);">0</div>
+            <div class="mc-sub">覆盖全部四大模块</div>
+          </div>
+          <div class="metric-cell">
+            <div class="mc-top"><span class="mc-label">最近执行</span></div>
+            <div class="mc-value" id="schedLastTaskName" style="font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">-</div>
+            <div class="mc-sub" id="schedLastTaskTime">等待排程触发</div>
+          </div>
+        </section>
+
+        <!-- Schedule List -->
+        <section class="x-section">
+          <div class="x-section-title">
+            <span>全天候工作安排清单</span>
+            <button id="btnToggleSchedMgr" class="x-btn x-btn-sm x-btn-white" onclick="toggleScheduleManager()">▶ 开启自动调度</button>
+          </div>
+          <div id="scheduleListContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </section>
+
+        <!-- Add New Schedule -->
+        <section class="x-section" style="border-bottom: none;">
+          <div class="x-section-title">
+            <span>安排新工作计划</span>
+            <span class="chip-mode">支持每天定时 / 周期循环</span>
+          </div>
+
+          <div class="form-group">
+            <label>计划名称</label>
+            <input type="text" id="newSchedName" placeholder="例如：晚高峰主帖爆款发布">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="flex: 1;">
+              <label>任务工作类型</label>
+              <select id="newSchedTaskType" onchange="onSchedTaskTypeChange()">
+                <option value="post">✍️ 原创发帖 (主帖发布)</option>
+                <option value="profile_rep">👑 主帖评论回复 (专回自己的主帖)</option>
+                <option value="timeline">🎛️ 时间线抢评 (为你推荐互动)</option>
+                <option value="notif">🔔 通知艾特回复 (回网友提及)</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>触发方式</label>
+              <select id="newSchedType" onchange="onSchedTypeChange()">
+                <option value="daily_time">⏰ 每天固定时刻 (如 14:30)</option>
+                <option value="interval">⏱️ 间隔周期执行 (如 每60分钟)</option>
+                <option value="hourly">🕐 每小时固定分 (如 第15分)</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex: 0.9;">
+              <label id="lblSchedTimeConfig">触发时间 (HH:MM)</label>
+              <input type="text" id="newSchedTimeConfig" value="14:30" placeholder="例如: 14:30">
+            </div>
+          </div>
+
+          <!-- Dynamic Parameter Boxes -->
+          <div id="schedParamBoxPost" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px;">
+            <div style="font-size: 12px; font-weight: 700; color: var(--x-blue); margin-bottom: 8px;">发帖定制参数</div>
+            <div class="form-row">
+              <div class="form-group" style="flex: 1;">
+                <label>发布篇数</label>
+                <input type="number" id="schedPostCount" value="3" min="1" max="50">
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label>呼吸间隔 (秒)</label>
+                <input type="text" id="schedPostDelays" value="40~80">
+              </div>
+              <div class="form-group" style="flex: 1.6;">
+                <label>推文主题 (留空优先消费队列)</label>
+                <input type="text" id="schedPostTopic" placeholder="例如: 搞钱与反内卷思考">
+              </div>
+            </div>
+          </div>
+
+          <div id="schedParamBoxProfile" style="display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px;">
+            <div style="font-size: 12px; font-weight: 700; color: var(--x-green); margin-bottom: 8px;">主帖评论回复参数</div>
+            <div class="form-row">
+              <div class="form-group" style="flex: 1;">
+                <label>目标回复条数</label>
+                <input type="number" id="schedProfileCount" value="20" min="1" max="100">
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label>顺手点赞评论</label>
+                <select id="schedProfileDoLike">
+                  <option value="1">是 (点赞)</option>
+                  <option value="0">否 (不点赞)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="schedParamBoxTimeline" style="display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px;">
+            <div style="font-size: 12px; font-weight: 700; color: var(--x-yellow); margin-bottom: 8px;">时间线互动参数</div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label>目标互动数量 (条)</label>
+              <input type="number" id="schedTimelineCount" value="50" min="1" max="500">
+            </div>
+          </div>
+
+          <div id="schedParamBoxNotif" style="display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px;">
+            <div style="font-size: 12px; font-weight: 700; color: var(--x-blue); margin-bottom: 8px;">通知艾特回复参数</div>
+            <div class="form-row">
+              <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                <label>目标互动数量 (条)</label>
+                <input type="number" id="schedNotifCount" value="15" min="1" max="200">
+              </div>
+              <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                <label>顺手点赞原帖</label>
+                <select id="schedNotifDoLike">
+                  <option value="1">是 (点赞)</option>
+                  <option value="0">否 (不点赞)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button class="x-btn x-btn-primary" style="width: 100%; padding: 11px;" onclick="addNewSchedule()">保存并加入工作安排表</button>
+        </section>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 6: SETTINGS & ENCRYPTED API VAULT (设置与密钥库) -->
+      <!-- ============================================================== -->
+      <div id="viewSettings" class="view-page">
+        <!-- Custom Profile & Handle -->
+        <section class="x-section">
+          <div class="x-section-title"><span>账号与展示信息自定义</span></div>
+          <p style="font-size: 12px; color: var(--muted); margin-bottom: 12px;">自定义当前工作台展示的博主昵称与 𝕏 Handle（例如 @YourAccount）：</p>
+          <div class="form-row">
+            <div class="form-group" style="flex: 1;">
+              <label>博主昵称</label>
+              <input type="text" id="settingProfileName" placeholder="例如: X-Growth 增长实验室">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>𝕏 用户名 Handle</label>
+              <input type="text" id="settingProfileHandle" placeholder="例如: @growth_hacker">
+            </div>
+          </div>
+          <button class="x-btn x-btn-primary" style="width: 100%; padding: 9px;" onclick="saveProfileCustomSettings()">保存账号信息</button>
+        </section>
+
+        <!-- Think Mode Selection -->
+        <section class="x-section">
+          <div class="x-section-title"><span>思考引擎全局切换</span></div>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <label class="x-list-card" style="margin-bottom: 0; cursor: pointer;" onclick="document.getElementById('radioLocal').click()">
+              <div style="display: flex; align-items: flex-start; gap: 12px;">
+                <input type="radio" name="thinkModeRadio" value="local" id="radioLocal" style="margin-top: 4px; accent-color: var(--x-blue);" onchange="updateThinkMode('local')">
+                <div>
+                  <div style="font-weight: 700; font-size: 14px; color: var(--text-strong);">本地深度语境思考 (免 API，零花费)</div>
+                  <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">自动提取主贴主旨与评论区前排梗，融合自学习 API 话术库，不依赖外网。</div>
+                </div>
+              </div>
+            </label>
+            <label class="x-list-card" style="margin-bottom: 0; cursor: pointer;" onclick="document.getElementById('radioApi').click()">
+              <div style="display: flex; align-items: flex-start; gap: 12px;">
+                <input type="radio" name="thinkModeRadio" value="api" id="radioApi" style="margin-top: 4px; accent-color: var(--x-blue);" onchange="updateThinkMode('api')">
+                <div>
+                  <div style="font-weight: 700; font-size: 14px; color: var(--text-strong);">多提供商大模型 API 驱动 (DeepSeek / OpenAI 等)</div>
+                  <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">调用下方「当前活跃」的加密大模型进行实时上下文推理，异常时自动回落本地。</div>
+                </div>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- Encrypted API Vault -->
+        <section class="x-section">
+          <div class="x-section-title">
+            <span>API 密钥加密库</span>
+            <span class="chip-mode chip-green">🔒 AES-256 加密保护</span>
+          </div>
+
+          <div id="providersList" style="margin-bottom: 18px;"></div>
+
+          <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px;">
+            <div style="font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text-strong);">添加新的大模型提供商</div>
+            <div class="form-row">
+              <div class="form-group" style="flex: 1;">
+                <label>预设模板</label>
+                <select id="presetSelect" onchange="applyPreset()">
+                  <option value="deepseek">DeepSeek 官方 API</option>
+                  <option value="openai">OpenAI (ChatGPT)</option>
+                  <option value="siliconflow">硅基流动 (SiliconFlow)</option>
+                  <option value="qwen">阿里通义千问 (DashScope)</option>
+                  <option value="moonshot">月之暗面 (Kimi)</option>
+                  <option value="custom">自定义兼容接口</option>
+                </select>
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label>显示别名</label>
+                <input type="text" id="newApiName" placeholder="例如: DeepSeek主力">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex: 1.4;">
+                <label>API Base URL</label>
+                <input type="text" id="newApiBase" value="https://api.deepseek.com/v1">
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label>模型代码 (Model)</label>
+                <input type="text" id="newApiModel" value="deepseek-chat">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex: 1.3;">
+                <label>API Key</label>
+                <input type="password" id="newApiKey" placeholder="输入 sk-xxxxxxxx">
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label>主密码确认加密</label>
+                <input type="password" id="newApiMasterPwd" placeholder="留空自动使用当前会话密码">
+              </div>
+            </div>
+            <button class="x-btn x-btn-primary" style="width: 100%; padding: 10px;" onclick="addNewProvider()">🔒 加密并保存至密钥库</button>
+            <div id="addProviderTip" style="font-size: 12px; margin-top: 8px; text-align: center;"></div>
+          </div>
+        </section>
+
+        <!-- Master Password -->
+        <section class="x-section" style="border-bottom: none;">
+          <div class="x-section-title"><span>修改系统主管理密码</span></div>
+          <p style="font-size: 12px; color: var(--muted); margin-bottom: 12px;">主密码用于进站验证以及解密已存 API 密钥（默认初始密码：admin123）：</p>
+          <div class="form-row">
+            <div class="form-group" style="flex: 1;">
+              <label>原密码</label>
+              <input type="password" id="oldMasterPwd" placeholder="输入当前主密码">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>新密码 (至少4位)</label>
+              <input type="password" id="newMasterPwd" placeholder="输入新密码">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>确认新密码</label>
+              <input type="password" id="confirmMasterPwd" placeholder="再次输入新密码">
+            </div>
+          </div>
+          <button class="x-btn x-btn-white" style="width: 100%; padding: 10px;" onclick="changeMasterPassword()">更新主密码</button>
+          <div id="pwdChangeTip" style="font-size: 12px; margin-top: 8px; text-align: center;"></div>
+        </section>
+      </div>
+
+    </main>
+
+    <!-- RIGHT RAIL (Authentic X "What's happening" Sidebar) -->
+    <aside id="xRightRail" class="x-right-rail">
+
+      <!-- Card 1: Engine Matrix Overview -->
+      <div class="x-rail-card">
+        <div class="x-rail-card-header">
+          <span>全域引擎实时态势</span>
+          <span id="learnedCountBadge" class="chip-mode chip-green" style="font-size: 10px;">自学 0 条</span>
+        </div>
+        <div>
+          <div class="x-module-status-item" onclick="switchView('dashboard')">
+            <div>
+              <div class="x-msi-title">时间线抢评</div>
+              <div class="x-msi-sub" id="railTimelineSub">0 / 800</div>
+            </div>
+            <span id="railTimelineState" class="chip-mode chip-muted">IDLE</span>
+          </div>
+          <div class="x-module-status-item" onclick="switchView('post')">
+            <div>
+              <div class="x-msi-title">独立原创发帖</div>
+              <div class="x-msi-sub" id="railPostSub">0 / 10 · 队列 0</div>
+            </div>
+            <span id="railPostState" class="chip-mode chip-muted">IDLE</span>
+          </div>
+          <div class="x-module-status-item" onclick="switchView('profileRep')">
+            <div>
+              <div class="x-msi-title">主帖评论回复</div>
+              <div class="x-msi-sub" id="railProfileSub">0 / 30</div>
+            </div>
+            <span id="railProfileState" class="chip-mode chip-muted">IDLE</span>
+          </div>
+          <div class="x-module-status-item" onclick="switchView('notif')">
+            <div>
+              <div class="x-msi-title">通知艾特互动</div>
+              <div class="x-msi-sub" id="railNotifSub">0 / 50</div>
+            </div>
+            <span id="railNotifState" class="chip-mode chip-muted">IDLE</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Account Limitation Detector -->
+      <div class="x-rail-card">
+        <div class="x-rail-card-header">
+          <span>风控与限制探测</span>
+          <span id="detectorStatusBadge" class="chip-mode chip-muted">空闲</span>
+        </div>
+        <div class="x-rail-card-body">
+          <div class="form-row" style="margin-bottom: 10px;">
+            <div class="form-group" style="flex: 1; margin-bottom: 0;">
+              <label style="font-size: 11px;">间隔 (秒)</label>
+              <input type="number" id="detectorInterval" value="180" min="10" max="1800" style="padding: 6px 8px; font-size: 13px;">
+            </div>
+            <div class="form-group" style="flex: 1; margin-bottom: 0;">
+              <label style="font-size: 11px;">检测轮次</label>
+              <input type="number" id="detectorMaxChecks" value="5" min="1" max="100" style="padding: 6px 8px; font-size: 13px;">
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="x-btn x-btn-primary x-btn-sm" style="flex: 1;" onclick="startDetector()">开始检测</button>
+            <button class="x-btn x-btn-sm" onclick="stopDetector()">停止</button>
+          </div>
+          <div id="detectorDetails" style="margin-top: 8px; font-size: 11px; color: var(--muted); line-height: 1.45;">
+            自动探查账号是否处于冷却或限制状态。
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Live Engine Logs -->
+      <div class="x-rail-card" style="flex: 1; display: flex; flex-direction: column; min-height: 240px;">
+        <div class="x-rail-card-header">
+          <span>引擎底层实时日志</span>
+          <button class="x-btn x-btn-xs" onclick="clearAllLogs()">清空</button>
+        </div>
+        <div class="log-console" id="logBox" style="flex: 1;"></div>
+      </div>
+
+    </aside>
+  </div>
+
+  <script>
+    // ===================================================================
+    // STATE & UTILITIES
+    // ===================================================================
+    let sessionUnlockedPwd = '';
+    let pendingUnlockProviderId = null;
+    let lastUnlockedRawKey = '';
+    let isScheduleManagerRunning = false;
+    let currentViewName = 'dashboard';
+
+    const VIEW_META = {
+      dashboard: { title: '时间线抢评', sub: '自动扫描主页时间线 · 研判评论共识 · 高情商接话' },
+      post: { title: '独立发帖区', sub: '纯大模型 API 原创写稿 · 队列优先 · 真人全键程发布' },
+      profileRep: { title: '主帖评论回复', sub: '巡检本人主页推文评论区 · 博主身份一对一高转化互动' },
+      notif: { title: '通知互动区', sub: '自动扫描 @提及 与回帖通知 · 精准防重高情商接话' },
+      schedule: { title: '工作安排表', sub: '全天候自动定时与周期调度 · 独占锁防页面冲突' },
+      settings: { title: '设置与密钥库', sub: '全局思考引擎切换 · AES-256 加密多提供商密钥管理' }
+    };
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('xToastContainer');
+      const el = document.createElement('div');
+      el.className = 'x-toast' + (type !== 'info' ? ' ' + type : '');
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function xConfirm(title, message, okText = '确认', isDanger = true) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('xConfirmModal');
+        const okBtn = document.getElementById('xConfirmOkBtn');
+        const cancelBtn = document.getElementById('xConfirmCancelBtn');
+        document.getElementById('xConfirmTitle').textContent = title;
+        document.getElementById('xConfirmMessage').textContent = message;
+        okBtn.textContent = okText;
+        okBtn.className = 'x-btn ' + (isDanger ? 'x-btn-danger' : 'x-btn-white');
+        modal.classList.add('show');
+
+        const cleanup = (result) => {
+          modal.classList.remove('show');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(result);
+        };
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+      });
+    }
+
+    async function apiCall(path, method = 'GET', body = null) {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(path, opts);
+      return await res.json();
+    }
+
+    // ===================================================================
+    // ENTRY GATE
+    // ===================================================================
+    function checkGate() {
+      const saved = sessionStorage.getItem('xgrowth_pwd');
+      if (saved) {
+        sessionUnlockedPwd = saved;
+        document.getElementById('entryGateModal').classList.remove('show');
+        initApp();
+      } else {
+        document.getElementById('entryGateModal').classList.add('show');
+        setTimeout(() => document.getElementById('gateInputPwd')?.focus(), 100);
+      }
+    }
+
+    async function verifyAndEnter() {
+      const pwd = document.getElementById('gateInputPwd').value.trim();
+      const tip = document.getElementById('gateErrorTip');
+      if (!pwd) {
+        tip.textContent = '请输入主管理密码';
+        return;
+      }
+      try {
+        const res = await apiCall('/api/auth/verify', 'POST', { password: pwd });
+        if (res.ok) {
+          sessionUnlockedPwd = pwd;
+          sessionStorage.setItem('xgrowth_pwd', pwd);
+          document.getElementById('entryGateModal').classList.remove('show');
+          showToast('欢迎回来，已解锁 X-Growth Studio', 'success');
+          initApp();
+        } else {
+          tip.textContent = '密码错误，请重试';
+        }
+      } catch (e) {
+        tip.textContent = '无法连接后台服务，请确认服务已启动';
+      }
+    }
+
+    // ===================================================================
+    // NAVIGATION
+    // ===================================================================
+    function switchView(viewName) {
+      currentViewName = viewName;
+      const views = ['dashboard', 'post', 'profileRep', 'notif', 'schedule', 'settings'];
+      views.forEach(v => {
+        const cap = v.charAt(0).toUpperCase() + v.slice(1);
+        const el = document.getElementById('view' + cap);
+        const btn = document.getElementById('navBtn' + cap);
+        if (el) el.classList.toggle('active', viewName === v);
+        if (btn) btn.classList.toggle('active', viewName === v);
+      });
+      const meta = VIEW_META[viewName] || VIEW_META.dashboard;
+      document.getElementById('mainHeaderTitle').textContent = meta.title;
+      document.getElementById('mainHeaderSub').textContent = meta.sub;
+      document.getElementById('xRightRail')?.classList.remove('drawer-open');
+      if (viewName === 'settings') loadProviders();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // ===================================================================
+    // QUICK COMPOSE MODAL
+    // ===================================================================
+    function openQuickCompose() {
+      document.getElementById('quickComposeModal').classList.add('show');
+      setTimeout(() => document.getElementById('quickComposeText')?.focus(), 80);
+    }
+    function closeQuickCompose() {
+      document.getElementById('quickComposeModal').classList.remove('show');
+    }
+    function updateQuickComposeCount() {
+      const len = (document.getElementById('quickComposeText').value || '').length;
+      const el = document.getElementById('quickComposeCount');
+      el.textContent = `${len} / 280 字`;
+      el.style.color = len > 280 ? 'var(--x-red)' : 'var(--muted)';
+    }
+    function updateMainComposeCount() {
+      const len = (document.getElementById('manualPostContent').value || '').length;
+      const el = document.getElementById('mainComposeCount');
+      el.textContent = `${len} / 280 字`;
+      el.style.color = len > 280 ? 'var(--x-red)' : 'var(--muted)';
+    }
+    async function generateQuickModalCopy() {
+      const ta = document.getElementById('quickComposeText');
+      ta.value = 'AI 正在构思高互动推文...';
+      const res = await apiCall('/api/post/generate_copy', 'POST', { topic: getEffectivePostTopic() });
+      if (res.ok) {
+        ta.value = res.content;
+        updateQuickComposeCount();
+      } else {
+        ta.value = '';
+        showToast('生成文案失败，请检查 API 配置', 'error');
+      }
+    }
+    async function quickAddToQueue() {
+      const content = document.getElementById('quickComposeText').value.trim();
+      if (!content) return showToast('推文内容不能为空', 'warn');
+      const res = await apiCall('/api/post/queue/add', 'POST', { content, topic: getEffectivePostTopic() });
+      if (res.ok) {
+        document.getElementById('quickComposeText').value = '';
+        updateQuickComposeCount();
+        closeQuickCompose();
+        showToast('已加入待发推文队列', 'success');
+        pollState();
+      }
+    }
+    async function quickPublishNow() {
+      const content = document.getElementById('quickComposeText').value.trim();
+      if (!content) return showToast('请输入或先生成推文正文', 'warn');
+      const ok = await xConfirm('立即发布推文', '确认立即在已连接的 AdsPower 窗口中发布这条推文？', '立即发布', false);
+      if (!ok) return;
+      const res = await apiCall('/api/post/publish_now', 'POST', { content, topic: getEffectivePostTopic() });
+      showToast(res.message || (res.ok ? '已发送发布指令' : '发布失败'), res.ok ? 'success' : 'error');
+      if (res.ok) {
+        document.getElementById('quickComposeText').value = '';
+        updateQuickComposeCount();
+        closeQuickCompose();
+        pollState();
+      }
+    }
+
+    // ===================================================================
+    // PROVIDERS & API VAULT
+    // ===================================================================
+    const PRESETS = {
+      deepseek: { name: 'DeepSeek 官方', base: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
+      openai: { name: 'OpenAI 官方', base: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+      siliconflow: { name: '硅基流动', base: 'https://api.siliconflow.cn/v1', model: 'deepseek-ai/DeepSeek-V3' },
+      qwen: { name: '阿里千问', base: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus' },
+      moonshot: { name: 'Kimi Moonshot', base: 'https://api.moonshot.cn/v1', model: 'moonshot-v1-8k' },
+      custom: { name: '自定义提供商', base: 'https://api.example.com/v1', model: 'custom-model' }
+    };
+
+    function applyPreset() {
+      const p = PRESETS[document.getElementById('presetSelect').value];
+      if (p) {
+        document.getElementById('newApiName').value = p.name;
+        document.getElementById('newApiBase').value = p.base;
+        document.getElementById('newApiModel').value = p.model;
+      }
+    }
+
+    async function loadProviders() {
+      const res = await apiCall('/api/providers');
+      const list = res.providers || [];
+      const cont = document.getElementById('providersList');
+      if (list.length === 0) {
+        cont.innerHTML = '<div style="color: var(--muted); font-size: 13px; padding: 16px; border: 1px dashed var(--border); border-radius: 12px; text-align: center;">暂无保存的 API 提供商，请在下方添加</div>';
+        return;
+      }
+      cont.innerHTML = list.map(item => `
+        <div class="x-list-card ${item.is_active ? 'active' : ''}">
+          <div style="min-width: 0;">
+            <div style="font-weight: 700; font-size: 14px; color: var(--text-strong); display: flex; align-items: center; gap: 8px;">
+              <span>${escapeHtml(item.name)}</span>
+              ${item.is_active ? '<span class="chip-mode chip-green">当前活跃</span>' : ''}
+            </div>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 3px; font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              ${escapeHtml(item.model)} · ${escapeHtml(item.api_base)}
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+            ${!item.is_active ? `<button class="x-btn x-btn-xs x-btn-white" onclick="setActiveProvider(${item.id})">设为活跃</button>` : ''}
+            <button class="x-btn x-btn-xs" style="color: var(--x-blue);" onclick="openUnlockModal(${item.id})">查看 Key</button>
+            <button class="x-btn x-btn-xs x-btn-danger-outline" onclick="deleteProvider(${item.id})">删除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function addNewProvider() {
+      const name = document.getElementById('newApiName').value.trim();
+      const ptype = document.getElementById('presetSelect').value;
+      const api_base = document.getElementById('newApiBase').value.trim();
+      const model = document.getElementById('newApiModel').value.trim();
+      const api_key = document.getElementById('newApiKey').value.trim();
+      const master_password = document.getElementById('newApiMasterPwd').value.trim() || sessionUnlockedPwd;
+      const tip = document.getElementById('addProviderTip');
+
+      const res = await apiCall('/api/providers/add', 'POST', {
+        name, provider_type: ptype, api_base, model, api_key, master_password
+      });
+      if (res.ok) {
+        tip.style.color = 'var(--x-green)';
+        tip.textContent = '✔ ' + res.message;
+        document.getElementById('newApiKey').value = '';
+        showToast('API 提供商已加密保存', 'success');
+        loadProviders();
+        setTimeout(() => { tip.textContent = ''; }, 2500);
+      } else {
+        tip.style.color = 'var(--x-red)';
+        tip.textContent = '✖ ' + res.message;
+      }
+    }
+
+    async function setActiveProvider(id) {
+      await apiCall('/api/providers/active', 'POST', { provider_id: id });
+      showToast('已切换当前活跃 API 提供商', 'success');
+      loadProviders();
+    }
+
+    async function deleteProvider(id) {
+      if (await xConfirm('删除 API 提供商', '确认删除该加密 API 配置？删除后无法恢复。', '删除')) {
+        await apiCall('/api/providers/delete', 'POST', { provider_id: id });
+        showToast('已删除 API 配置', 'warn');
+        loadProviders();
+      }
+    }
+
+    function openUnlockModal(id) {
+      pendingUnlockProviderId = id;
+      lastUnlockedRawKey = '';
+      document.getElementById('unlockPwdInput').value = sessionUnlockedPwd;
+      const box = document.getElementById('unlockResultBox');
+      box.style.display = 'none';
+      box.textContent = '';
+      document.getElementById('copyUnlockedKeyBtn').style.display = 'none';
+      document.getElementById('pwdPromptModal').classList.add('show');
+      if (sessionUnlockedPwd) confirmUnlockKey();
+    }
+
+    function closeUnlockModal() {
+      document.getElementById('pwdPromptModal').classList.remove('show');
+      pendingUnlockProviderId = null;
+      lastUnlockedRawKey = '';
+    }
+
+    async function confirmUnlockKey() {
+      const pwd = document.getElementById('unlockPwdInput').value.trim();
+      const res = await apiCall('/api/providers/unlock', 'POST', {
+        provider_id: pendingUnlockProviderId,
+        master_password: pwd
+      });
+      const box = document.getElementById('unlockResultBox');
+      box.style.display = 'block';
+      if (res.ok) {
+        lastUnlockedRawKey = res.key;
+        box.style.color = 'var(--x-green)';
+        box.textContent = res.key;
+        document.getElementById('copyUnlockedKeyBtn').style.display = 'inline-flex';
+      } else {
+        lastUnlockedRawKey = '';
+        box.style.color = 'var(--x-red)';
+        box.textContent = res.message || '解密失败';
+        document.getElementById('copyUnlockedKeyBtn').style.display = 'none';
+      }
+    }
+
+    async function copyUnlockedKey() {
+      if (!lastUnlockedRawKey) return;
+      try {
+        await navigator.clipboard.writeText(lastUnlockedRawKey);
+        showToast('密钥已复制到剪贴板', 'success');
+      } catch (e) {
+        showToast('复制失败，请手动选中复制', 'warn');
+      }
+    }
+
+    async function updateThinkMode(mode) {
+      await apiCall('/api/settings/mode', 'POST', { mode });
+      updateModeLabels(mode);
+      showToast(mode === 'api' ? '已切换至：大模型 API 驱动' : '已切换至：本地深度思考', 'success');
+    }
+
+    function updateModeLabels(mode) {
+      const isLocal = (mode === 'local');
+      const rL = document.getElementById('radioLocal');
+      const rA = document.getElementById('radioApi');
+      if (rL) rL.checked = isLocal;
+      if (rA) rA.checked = !isLocal;
+      document.getElementById('topModePill').textContent = isLocal ? '本地' : 'API';
+      document.getElementById('currentActiveProviderTag').textContent = isLocal ? '本地深度推理' : '大模型 API';
+    }
+
+    function toggleRightRailDrawer() {
+      document.getElementById('xRightRail')?.classList.toggle('drawer-open');
+    }
+
+    async function changeMasterPassword() {
+      const old_password = document.getElementById('oldMasterPwd').value.trim();
+      const new_password = document.getElementById('newMasterPwd').value.trim();
+      const confirm_pwd = document.getElementById('confirmMasterPwd').value.trim();
+      const tip = document.getElementById('pwdChangeTip');
+
+      if (new_password !== confirm_pwd) {
+        tip.style.color = 'var(--x-red)';
+        tip.textContent = '两次输入的新密码不一致';
+        return;
+      }
+      const res = await apiCall('/api/settings/password', 'POST', { old_password, new_password });
+      if (res.ok) {
+        tip.style.color = 'var(--x-green)';
+        tip.textContent = '✔ ' + res.message;
+        sessionUnlockedPwd = new_password;
+        sessionStorage.setItem('xgrowth_pwd', new_password);
+        document.getElementById('oldMasterPwd').value = '';
+        document.getElementById('newMasterPwd').value = '';
+        document.getElementById('confirmMasterPwd').value = '';
+        showToast('主密码已更新', 'success');
+        setTimeout(() => { tip.textContent = ''; }, 2500);
+      } else {
+        tip.style.color = 'var(--x-red)';
+        tip.textContent = '✖ ' + res.message;
+      }
+    }
+
+    // ===================================================================
+    // HISTORY & LOGS
+    // ===================================================================
+    async function deleteHistoryItem(tid) {
+      await apiCall('/api/history/delete', 'POST', { tweet_id: tid });
+      showToast('已删除该条记录');
+      pollState();
+    }
+
+    async function clearAllHistory() {
+      if (await xConfirm('清空全部回复记录', '确认清空所有已处理历史与防重记录？清空后可能重复回复历史推文。', '清空全部')) {
+        await apiCall('/api/history/clear', 'POST');
+        showToast('已清空全部历史记录', 'warn');
+        pollState();
+      }
+    }
+
+    async function clearAllLogs() {
+      await apiCall('/api/logs/clear', 'POST');
+      showToast('已清空引擎日志');
+      pollState();
+    }
+
+    // ===================================================================
+    // TIMELINE WORKER ACTIONS
+    // ===================================================================
+    let speedSyncTimer = null;
+    async function syncSpeed() {
+      clearTimeout(speedSyncTimer);
+      speedSyncTimer = setTimeout(async () => {
+        const min_delay = parseInt(document.getElementById('minDelay').value || '0', 10);
+        const max_delay = parseInt(document.getElementById('maxDelay').value || '0', 10);
+        await apiCall('/api/settings/speed', 'POST', { min_delay, max_delay });
+      }, 250);
+    }
+
+    async function startTask() {
+      const target_count = parseInt(document.getElementById('targetCount').value || '800', 10);
+      const min_delay = parseInt(document.getElementById('minDelay').value || '1', 10);
+      const max_delay = parseInt(document.getElementById('maxDelay').value || '1', 10);
+      const do_like = document.getElementById('doLike').checked;
+      const res = await apiCall('/api/start', 'POST', { target_count, min_delay, max_delay, do_like });
+      showToast(res.message || '时间线任务已启动', res.ok ? 'success' : 'error');
+      pollState();
+    }
+
+    async function pauseTask() {
+      const res = await apiCall('/api/pause', 'POST');
+      showToast(res.message || '已暂停任务', 'warn');
+      pollState();
+    }
+
+    async function stopTask() {
+      const res = await apiCall('/api/stop', 'POST');
+      showToast(res.message || '已停止任务');
+      pollState();
+    }
+
+    async function resetSessionProgress() {
+      if (await xConfirm('重置本轮进度', '确认清空本次批次任务进度（已回复数归零）？\n这不会删除任何历史审计记录和防重数据库。', '重置进度', false)) {
+        const res = await apiCall('/api/session/reset', 'POST');
+        if (res.ok) {
+          showToast('本轮进度已归零', 'success');
+          pollState();
+        }
+      }
+    }
+
+    async function toggleTimelineTurbo() {
+      const enabled = document.getElementById('timelineTurbo').checked;
+      await apiCall('/api/settings/turbo', 'POST', { enabled });
+      showToast(enabled ? '⚡ 已开启极速抢评模式' : '已关闭极速抢评模式');
+    }
+
+    async function testThinker() {
+      const text = document.getElementById('testTweet').value || '如果现在让你重新做X，你会选择专门发文字还是专门发视频？';
+      const peersRaw = document.getElementById('testPeers').value;
+      const peers = peersRaw ? peersRaw.split('/').map(s => s.trim()) : ['文字，视频不太行', '图文更稳'];
+      const el = document.getElementById('testResult');
+      el.textContent = '思考中...';
+      const res = await apiCall('/api/test_thinker', 'POST', { text, peers });
+      el.textContent = `[${res.topic}] ➔ 「${res.reply}」`;
+    }
+
+    async function openInChrome() {
+      await apiCall('/api/open_chrome', 'POST');
+      showToast('正在用 Chrome 打开中控台');
+    }
+
+    async function shutdownApp() {
+      if (await xConfirm('彻底关闭 X-Growth Studio', '确认完全退出并关闭服务端及所有后台任务进程？', '确认关闭')) {
+        document.body.innerHTML = '<div style="display:flex; height:100vh; align-items:center; justify-content:center; flex-direction:column; color:#71767b; background:#000;"><svg viewBox="0 0 24 24" style="width:48px;height:48px;fill:#fff;margin-bottom:16px;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg><h2 style="color:#e7e9ea;font-weight:700;">X-Growth Studio 已彻底关闭</h2><p style="margin-top:8px;font-size:14px;">所有后台进程已终止，随时可双击桌面「𝕏 Growth Studio」重新启动。</p></div>';
+        await apiCall('/api/shutdown_app', 'POST');
+      }
+    }
+
+    // ===================================================================
+    // POST MODULE ACTIONS
+    // ===================================================================
+    function getEffectivePostTopic() {
+      const cat = document.getElementById('postCategorySelect')?.value || '';
+      const desc = document.getElementById('postTopic')?.value.trim() || '';
+      if (cat && desc) return `${cat} (重点细节: ${desc})`;
+      if (cat) return cat;
+      if (desc) return desc;
+      return '高互动率原创推文';
+    }
+    function onPostCategoryChange() {}
+
+    async function startPostTask() {
+      const target_count = parseInt(document.getElementById('postTargetCount').value || '10', 10);
+      const topic = getEffectivePostTopic();
+      const min_delay = parseInt(document.getElementById('postMinDelay').value || '30', 10);
+      const max_delay = parseInt(document.getElementById('postMaxDelay').value || '60', 10);
+      const res = await apiCall('/api/post/start', 'POST', { target_count, topic, min_delay, max_delay });
+      showToast(res.message || '自动发帖任务已启动', res.ok ? 'success' : 'error');
+      pollState();
+    }
+    async function pausePostTask() {
+      await apiCall('/api/post/pause', 'POST');
+      showToast('已暂停自动发帖', 'warn');
+      pollState();
+    }
+    async function stopPostTask() {
+      await apiCall('/api/post/stop', 'POST');
+      showToast('已停止自动发帖');
+      pollState();
+    }
+    async function resetPostSession() {
+      if (await xConfirm('重置发帖进度', '确认重置本次发帖进度为 0？（已发布的推文记录不会删除）', '重置', false)) {
+        await apiCall('/api/post/reset', 'POST');
+        showToast('发帖进度已重置', 'success');
+        pollState();
+      }
+    }
+    async function syncPostSpeed() {
+      const min_delay = parseInt(document.getElementById('postMinDelay').value || '30', 10);
+      const max_delay = parseInt(document.getElementById('postMaxDelay').value || '60', 10);
+      await apiCall('/api/post/speed', 'POST', { min_delay, max_delay });
+    }
+    async function togglePostTurbo() {
+      const enabled = document.getElementById('postTurbo').checked;
+      await apiCall('/api/post/turbo', 'POST', { enabled });
+      showToast(enabled ? '⚡ 已开启极速发帖模式' : '已关闭极速发帖模式');
+    }
+    async function generatePostCopy() {
+      const topic = getEffectivePostTopic();
+      const ta = document.getElementById('manualPostContent');
+      ta.value = 'AI 正在构思高赞文案...';
+      const res = await apiCall('/api/post/generate_copy', 'POST', { topic });
+      if (res.ok) {
+        ta.value = res.content;
+        updateMainComposeCount();
+      } else {
+        ta.value = '';
+        showToast('构思文案失败', 'error');
+      }
+    }
+    async function publishPostNow() {
+      const content = document.getElementById('manualPostContent').value.trim();
+      const topic = getEffectivePostTopic();
+      if (!content) return showToast('请输入或先生成推文正文', 'warn');
+      if (await xConfirm('立即发布推文', '确认立即在已连接的 AdsPower 窗口中发布这条推文？', '立即发布', false)) {
+        const res = await apiCall('/api/post/publish_now', 'POST', { content, topic });
+        showToast(res.message, res.ok ? 'success' : 'error');
+        if (res.ok) {
+          document.getElementById('manualPostContent').value = '';
+          updateMainComposeCount();
+          pollState();
+        }
+      }
+    }
+    async function addToPostQueue() {
+      const content = document.getElementById('manualPostContent').value.trim();
+      const topic = getEffectivePostTopic();
+      if (!content) return showToast('推文内容不能为空', 'warn');
+      const res = await apiCall('/api/post/queue/add', 'POST', { content, topic });
+      if (res.ok) {
+        document.getElementById('manualPostContent').value = '';
+        updateMainComposeCount();
+        showToast('已加入待发推文队列', 'success');
+        pollState();
+      }
+    }
+    async function deleteQueueItem(id) {
+      if (await xConfirm('移出待发队列', '确认从待发队列中删除此条推文？', '删除')) {
+        await apiCall('/api/post/queue/delete', 'POST', { id });
+        showToast('已从队列删除');
+        pollState();
+      }
+    }
+    async function clearPostQueue() {
+      if (await xConfirm('清空待发队列', '确认一键清空所有待发推文队列？', '清空队列')) {
+        await apiCall('/api/post/queue/clear', 'POST');
+        showToast('待发队列已清空', 'warn');
+        pollState();
+      }
+    }
+    async function clearPostHistory() {
+      if (await xConfirm('清空发帖记录', '确认清空所有已发布的推文历史审计记录？', '清空记录')) {
+        await apiCall('/api/history/clear', 'POST', { module_type: 'poster' });
+        showToast('已清空发帖记录', 'warn');
+        pollState();
+      }
+    }
+
+    // ===================================================================
+    // PROFILE REPLIES MODULE ACTIONS
+    // ===================================================================
+    async function startProfileRepTask() {
+      const target_count = parseInt(document.getElementById('profileRepTargetCount').value || '30', 10);
+      const do_like = document.getElementById('profileRepDoLike').checked;
+      const min_delay = parseInt(document.getElementById('profileRepMinDelay').value || '12', 10);
+      const max_delay = parseInt(document.getElementById('profileRepMaxDelay').value || '22', 10);
+      const res = await apiCall('/api/profile_rep/start', 'POST', { target_count, do_like, min_delay, max_delay });
+      showToast(res.message || '主帖评论回复已启动', res.ok ? 'success' : 'error');
+      pollState();
+    }
+    async function pauseProfileRepTask() {
+      await apiCall('/api/profile_rep/pause', 'POST');
+      showToast('已暂停主帖评论回复', 'warn');
+      pollState();
+    }
+    async function stopProfileRepTask() {
+      await apiCall('/api/profile_rep/stop', 'POST');
+      showToast('已停止主帖评论回复');
+      pollState();
+    }
+    async function resetProfileRepSession() {
+      if (await xConfirm('重置主帖回复进度', '确认重置主帖回复进度为 0？（已回复记录不删除）', '重置', false)) {
+        await apiCall('/api/profile_rep/reset', 'POST');
+        showToast('主帖回复进度已重置', 'success');
+        pollState();
+      }
+    }
+    async function syncProfileRepSpeed() {
+      const min_delay = parseInt(document.getElementById('profileRepMinDelay').value || '12', 10);
+      const max_delay = parseInt(document.getElementById('profileRepMaxDelay').value || '22', 10);
+      await apiCall('/api/profile_rep/speed', 'POST', { min_delay, max_delay });
+    }
+    async function toggleProfileRepTurbo() {
+      const enabled = document.getElementById('profileRepTurbo').checked;
+      await apiCall('/api/profile_rep/turbo', 'POST', { enabled });
+      showToast(enabled ? '⚡ 已开启主帖极速互动' : '已关闭主帖极速互动');
+    }
+    async function changeProfileRepMode(mode) {
+      await apiCall('/api/profile_rep/mode', 'POST', { mode });
+      showToast('已更新主帖回复思考引擎');
+    }
+    async function clearProfileRepHistory() {
+      if (await xConfirm('清空主帖回复记录', '确认清空主帖评论回复审计记录？', '清空记录')) {
+        await apiCall('/api/history/clear', 'POST', { module_type: 'profile_replier' });
+        showToast('已清空主帖回复记录', 'warn');
+        pollState();
+      }
+    }
+
+    // ===================================================================
+    // NOTIFICATION MODULE ACTIONS
+    // ===================================================================
+    async function startNotifTask() {
+      const target_count = parseInt(document.getElementById('notifTargetCount').value || '50', 10);
+      const do_like = document.getElementById('notifDoLike').checked;
+      const min_delay = parseInt(document.getElementById('notifMinDelay').value || '10', 10);
+      const max_delay = parseInt(document.getElementById('notifMaxDelay').value || '20', 10);
+      const res = await apiCall('/api/notif/start', 'POST', { target_count, do_like, min_delay, max_delay });
+      showToast(res.message || '通知互动已启动', res.ok ? 'success' : 'error');
+      pollState();
+    }
+    async function pauseNotifTask() {
+      await apiCall('/api/notif/pause', 'POST');
+      showToast('已暂停通知互动', 'warn');
+      pollState();
+    }
+    async function stopNotifTask() {
+      await apiCall('/api/notif/stop', 'POST');
+      showToast('已停止通知互动');
+      pollState();
+    }
+    async function resetNotifSession() {
+      if (await xConfirm('重置通知互动进度', '确认重置通知互动进度为 0？（已回复记录不删除）', '重置', false)) {
+        await apiCall('/api/notif/reset', 'POST');
+        showToast('通知互动进度已重置', 'success');
+        pollState();
+      }
+    }
+    async function toggleNotifTurbo() {
+      const enabled = document.getElementById('notifTurbo').checked;
+      await apiCall('/api/notif/turbo', 'POST', { enabled });
+      showToast(enabled ? '⚡ 已开启通知极速互动' : '已关闭通知极速互动');
+    }
+    async function changeNotifMode(mode) {
+      await apiCall('/api/notif/mode', 'POST', { mode });
+      showToast('已更新通知回复思考引擎');
+    }
+    async function syncNotifSpeed() {
+      const min_delay = parseInt(document.getElementById('notifMinDelay').value || '10', 10);
+      const max_delay = parseInt(document.getElementById('notifMaxDelay').value || '20', 10);
+      await apiCall('/api/notif/speed', 'POST', { min_delay, max_delay });
+    }
+    async function testNotifReply() {
+      const user = document.getElementById('testNotifUser').value.trim() || 'Alex';
+      const text = document.getElementById('testNotifText').value.trim() || '感谢大佬分享！';
+      const mode = document.querySelector('input[name="notifModeRadio"]:checked')?.value || 'inherit';
+      const el = document.getElementById('testNotifResult');
+      el.textContent = '生成中...';
+      const res = await apiCall('/api/notif/test_reply', 'POST', { user, text, mode });
+      if (res.ok) el.textContent = `[${res.topic}] ➔ 「${res.reply}」`;
+    }
+    async function clearNotifHistory() {
+      if (await xConfirm('清空通知互动记录', '确认仅清空通知互动模块的回复审计记录？', '清空记录')) {
+        await apiCall('/api/history/clear', 'POST', { module_type: 'notifier' });
+        showToast('已清空通知互动记录', 'warn');
+        pollState();
+      }
+    }
+
+    // ===================================================================
+    // LIMITATION DETECTOR
+    // ===================================================================
+    async function startDetector() {
+      const interval_seconds = parseInt(document.getElementById('detectorInterval').value || '180', 10);
+      const max_checks = parseInt(document.getElementById('detectorMaxChecks').value || '5', 10);
+      const res = await apiCall('/api/detector/start', 'POST', { interval_seconds, max_checks });
+      showToast(res.message || '已启动风控探测', res.ok ? 'success' : 'error');
+      pollState();
+    }
+    async function stopDetector() {
+      await apiCall('/api/detector/stop', 'POST');
+      showToast('已停止风控探测');
+      pollState();
+    }
+
+    // ===================================================================
+    // SCHEDULE MANAGER
+    // ===================================================================
+    function onSchedTaskTypeChange() {
+      const tt = document.getElementById('newSchedTaskType').value;
+      document.getElementById('schedParamBoxPost').style.display = (tt === 'post') ? 'block' : 'none';
+      document.getElementById('schedParamBoxProfile').style.display = (tt === 'profile_rep') ? 'block' : 'none';
+      document.getElementById('schedParamBoxTimeline').style.display = (tt === 'timeline') ? 'block' : 'none';
+      document.getElementById('schedParamBoxNotif').style.display = (tt === 'notif') ? 'block' : 'none';
+    }
+
+    function onSchedTypeChange() {
+      const st = document.getElementById('newSchedType').value;
+      const lbl = document.getElementById('lblSchedTimeConfig');
+      const inp = document.getElementById('newSchedTimeConfig');
+      if (st === 'daily_time') {
+        lbl.textContent = '触发时间 (HH:MM)';
+        inp.placeholder = '例如: 09:30';
+        inp.value = '14:30';
+      } else if (st === 'interval') {
+        lbl.textContent = '循环间隔 (分钟)';
+        inp.placeholder = '例如: 60';
+        inp.value = '60';
+      } else if (st === 'hourly') {
+        lbl.textContent = '每小时第几分 (0~59)';
+        inp.placeholder = '例如: 15';
+        inp.value = '15';
+      }
+    }
+
+    async function addNewSchedule() {
+      const name = document.getElementById('newSchedName').value.trim() || '未命名排程';
+      const task_type = document.getElementById('newSchedTaskType').value;
+      const schedule_type = document.getElementById('newSchedType').value;
+      const time_config = document.getElementById('newSchedTimeConfig').value.trim();
+      if (!time_config) return showToast('请输入有效的触发时间设置', 'warn');
+
+      let params = {};
+      if (task_type === 'post') {
+        params.target_count = parseInt(document.getElementById('schedPostCount').value || '3', 10);
+        params.topic = document.getElementById('schedPostTopic').value.trim();
+        const d = (document.getElementById('schedPostDelays').value || '40~80').split('~');
+        params.min_delay = parseInt(d[0], 10) || 40;
+        params.max_delay = parseInt(d[1] || d[0], 10) || 80;
+      } else if (task_type === 'profile_rep') {
+        params.target_count = parseInt(document.getElementById('schedProfileCount').value || '20', 10);
+        params.do_like = document.getElementById('schedProfileDoLike').value === '1';
+        params.min_delay = 12;
+        params.max_delay = 22;
+      } else if (task_type === 'timeline') {
+        params.target_count = parseInt(document.getElementById('schedTimelineCount').value || '50', 10);
+        params.min_delay = 15;
+        params.max_delay = 25;
+        params.do_like = true;
+      } else if (task_type === 'notif') {
+        params.target_count = parseInt(document.getElementById('schedNotifCount').value || '15', 10);
+        params.do_like = document.getElementById('schedNotifDoLike').value === '1';
+        params.min_delay = 10;
+        params.max_delay = 20;
+      }
+
+      const res = await apiCall('/api/schedules/add', 'POST', {
+        name, task_type, schedule_type, time_config, params_json: params
+      });
+      if (res.ok) {
+        document.getElementById('newSchedName').value = '';
+        showToast('排程计划已保存', 'success');
+        pollState();
+      }
+    }
+
+    async function toggleScheduleItem(id, is_enabled) {
+      await apiCall('/api/schedules/toggle', 'POST', { id, is_enabled });
+      showToast(is_enabled ? '已启用该排程' : '已暂停该排程');
+      pollState();
+    }
+
+    async function deleteScheduleItem(id) {
+      if (await xConfirm('删除排程任务', '确认删除该工作排程？', '删除')) {
+        await apiCall('/api/schedules/delete', 'POST', { id });
+        showToast('已删除排程', 'warn');
+        pollState();
+      }
+    }
+
+    async function runScheduleNow(id) {
+      const res = await apiCall('/api/schedules/run_now', 'POST', { id });
+      showToast(res.message || (res.ok ? '已触发立即执行' : '触发失败'), res.ok ? 'success' : 'error');
+      pollState();
+    }
+
+    async function toggleScheduleManager() {
+      const res = await apiCall('/api/schedules/manager_toggle', 'POST', { enabled: !isScheduleManagerRunning });
+      if (res.ok) {
+        isScheduleManagerRunning = !!res.is_running;
+        showToast(isScheduleManagerRunning ? '已开启全自动日程调度' : '已暂停日程调度', isScheduleManagerRunning ? 'success' : 'warn');
+        pollState();
+      }
+    }
+
+    // ===================================================================
+    // TELEMETRY HELPERS
+    // ===================================================================
+    function setStateChip(elId, state) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = state || 'IDLE';
+      el.className = 'chip-mode ' + (
+        state === 'RUNNING' ? 'chip-green' :
+        state === 'PAUSED' ? 'chip-yellow' :
+        (state === 'ERROR' || state === 'STOPPING') ? 'chip-red' : 'chip-muted'
+      );
+    }
+
+    function setNavDot(elId, state) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.className = 'nav-dot' + (state === 'RUNNING' ? ' running' : (state === 'PAUSED' ? ' paused' : ''));
+    }
+
+    function styleStartButton(btn, state, idleText, runText, pauseText) {
+      if (!btn) return;
+      if (state === 'PAUSED') {
+        btn.textContent = pauseText;
+        btn.className = 'x-btn x-btn-green';
+      } else if (state === 'RUNNING') {
+        btn.textContent = runText;
+        btn.className = 'x-btn';
+        btn.style.background = 'rgba(0, 186, 124, 0.16)';
+        btn.style.color = 'var(--x-green)';
+        btn.style.borderColor = 'rgba(0, 186, 124, 0.45)';
+      } else {
+        btn.textContent = idleText;
+        btn.className = 'x-btn x-btn-primary';
+        btn.style.background = '';
+        btn.style.color = '';
+        btn.style.borderColor = '';
+      }
+    }
+
+    // ===================================================================
+    // MAIN POLLING LOOP
+    // ===================================================================
+    async function pollState() {
+      try {
+        const data = await apiCall('/api/status');
+        const st = data.status || {};
+        const pst = data.post_status || {};
+        const prst = data.profile_status || {};
+        const nst = data.notif_status || {};
+
+        // Active header state reflects current view's worker
+        const activeStateMap = {
+          dashboard: st.state || 'IDLE',
+          post: pst.state || 'IDLE',
+          profileRep: prst.state || 'IDLE',
+          notif: nst.state || 'IDLE',
+          schedule: data.schedule_manager_running ? 'RUNNING' : 'IDLE',
+          settings: st.state || 'IDLE'
+        };
+        const headerState = activeStateMap[currentViewName] || 'IDLE';
+        const badge = document.getElementById('stateBadge');
+        badge.className = 'state-badge state-' + headerState;
+        badge.textContent = headerState;
+
+        // Sidebar live dots
+        setNavDot('navDotDashboard', st.state);
+        setNavDot('navDotPost', pst.state);
+        setNavDot('navDotProfileRep', prst.state);
+        setNavDot('navDotNotif', nst.state);
+
+        // Right rail status matrix
+        setStateChip('railTimelineState', st.state);
+        document.getElementById('railTimelineSub').textContent = `${st.session_completed || 0} / ${st.target_count || 0}`;
+        setStateChip('railPostState', pst.state);
+        const qLen = (data.post_queue || []).length;
+        document.getElementById('railPostSub').textContent = `${pst.session_completed || 0} / ${pst.target_count || 0} · 队列 ${qLen}`;
+        setStateChip('railProfileState', prst.state);
+        document.getElementById('railProfileSub').textContent = `${prst.session_completed || 0} / ${prst.target_count || 0}`;
+        setStateChip('railNotifState', nst.state);
+        document.getElementById('railNotifSub').textContent = `${nst.session_completed || 0} / ${nst.target_count || 0}`;
+
+        const qPill = document.getElementById('navQueuePill');
+        if (qPill) {
+          qPill.textContent = qLen;
+          qPill.classList.toggle('show', qLen > 0);
+        }
+
+        // Learned count
+        const lBadge = document.getElementById('learnedCountBadge');
+        if (lBadge && data.learned_count !== undefined) {
+          lBadge.textContent = `自学 ${data.learned_count} 条`;
+        }
+
+        // Detector
+        const dst = data.detector_status;
+        if (dst) {
+          const dBadge = document.getElementById('detectorStatusBadge');
+          const dDetails = document.getElementById('detectorDetails');
+          if (dBadge) {
+            if (dst.state === 'RUNNING') {
+              dBadge.textContent = `探测中 ${dst.current_check}/${dst.max_checks}`;
+              dBadge.className = 'chip-mode chip-yellow';
+            } else if (dst.is_restricted) {
+              dBadge.textContent = '账号受限';
+              dBadge.className = 'chip-mode chip-red';
+            } else if (dst.state === 'COMPLETED') {
+              dBadge.textContent = '状态正常';
+              dBadge.className = 'chip-mode chip-green';
+            } else {
+              dBadge.textContent = '空闲';
+              dBadge.className = 'chip-mode chip-muted';
+            }
+          }
+          if (dDetails && dst.details) dDetails.textContent = dst.details;
+        }
+
+        // --- Timeline Dashboard ---
+        styleStartButton(
+          document.getElementById('timelineBtnStart'),
+          st.state,
+          '▶ 启动任务',
+          '● 运行中 (可动态改参)',
+          '▶ 应用新参数并继续'
+        );
+
+        document.getElementById('statSession').textContent = `${st.session_completed || 0} / ${st.target_count || 800}`;
+        document.getElementById('statSkipped').textContent = st.session_skipped || 0;
+        document.getElementById('statTotalReplied').textContent = st.db_stats ? st.db_stats.total_replied : 0;
+        document.getElementById('statTotalDedup').textContent = st.db_stats ? st.db_stats.total_dedup_ids : 0;
+
+        const tlTurboEl = document.getElementById('timelineTurbo');
+        if (tlTurboEl && document.activeElement !== tlTurboEl) tlTurboEl.checked = !!st.turbo_mode;
+
+        const avgSec = st.avg_cycle_seconds || 0;
+        const etaSec = st.eta_seconds || 0;
+        const spMin = st.speed_per_min || 0;
+        const nextIn = (st.next_calc_in !== undefined) ? st.next_calc_in : 1;
+        const sampleCount = st.sample_count || 0;
+
+        const nextBadge = document.getElementById('statNextCalcBadge');
+        if (nextBadge) {
+          if (sampleCount === 0) {
+            nextBadge.textContent = '待首条定标';
+            nextBadge.className = 'chip-mode chip-yellow';
+          } else if (nextIn === 0) {
+            nextBadge.textContent = '✔ 已精算';
+            nextBadge.className = 'chip-mode chip-green';
+          } else {
+            nextBadge.textContent = `距精算: ${nextIn} 条`;
+            nextBadge.className = 'chip-mode chip-muted';
+          }
+        }
+
+        document.getElementById('statAvgCycleSub').textContent = avgSec > 0 ? `单条周期: ${avgSec}s / 条` : '单条周期: 首条测算中...';
+        document.getElementById('statAvgCycleDetail').textContent = avgSec > 0 ? `单条平均: ${avgSec}s (样本 ${sampleCount} 条)` : '单条平均: 首条测算中...';
+        document.getElementById('statSpeed').textContent = spMin > 0 ? `${spMin} 条/分` : '-- 条/分';
+
+        if ((st.session_completed || 0) >= (st.target_count || 1)) {
+          document.getElementById('statEta').textContent = '✔ 本批次已全部达成';
+        } else if (etaSec > 0) {
+          const remCount = Math.max(0, (st.target_count || 0) - (st.session_completed || 0));
+          if (etaSec >= 3600) {
+            const hrs = Math.floor(etaSec / 3600);
+            const mins = Math.round((etaSec % 3600) / 60);
+            document.getElementById('statEta').textContent = `预计 ${hrs}h${mins}m (剩 ${remCount} 条)`;
+          } else {
+            const mins = Math.max(1, Math.round(etaSec / 60));
+            document.getElementById('statEta').textContent = `预计 ${mins} 分钟 (剩 ${remCount} 条)`;
+          }
+        } else {
+          document.getElementById('statEta').textContent = `剩 ${Math.max(0, (st.target_count || 0) - (st.session_completed || 0))} 条 · 定标中`;
+        }
+
+        updateModeLabels(data.think_mode || 'local');
+
+        const ct = st.current_tweet || {};
+        document.getElementById('currStep').textContent = ct.step || '就绪';
+        const authorName = ct.author || '等待扫描时间线推文...';
+        document.getElementById('currAuthor').textContent = authorName;
+        document.getElementById('currAuthorAvatar').textContent = ct.author ? ct.author.replace(/^@/, '').charAt(0).toUpperCase() : '?';
+        document.getElementById('currId').textContent = ct.tweet_id ? `#${ct.tweet_id}` : '';
+        document.getElementById('currText').textContent = ct.text || '点击「启动任务」后将自动在 AdsPower 中扫描并互动...';
+        document.getElementById('currTopic').textContent = ct.topic || '-';
+        document.getElementById('currReply').textContent = ct.reply || '-';
+
+        const peersDiv = document.getElementById('currPeers');
+        if (ct.peers && ct.peers.length > 0) {
+          peersDiv.innerHTML = ct.peers.map(p => `<span class="peer-tag">💬 ${escapeHtml(p.slice(0, 34))}</span>`).join('');
+        } else {
+          peersDiv.innerHTML = '';
+        }
+
+        // Dashboard History
+        const tbody = document.getElementById('historyBody');
+        const hist = data.history || [];
+        if (hist.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">暂无回复记录</td></tr>';
+        } else {
+          tbody.innerHTML = hist.map(row => {
+            const rawMode = (row.topic_category || '').trim();
+            const hasMode = rawMode && rawMode !== '-' && rawMode !== '分析中...';
+            const modeHtml = hasMode ? `<span class="chip-mode">${escapeHtml(rawMode)}</span>` : '<span style="color:var(--muted);">-</span>';
+            const hasReply = row.reply_sent && row.reply_sent !== '-';
+            const replyHtml = hasReply ? `<span style="color:var(--x-green); font-weight:700;">${escapeHtml(row.reply_sent)}</span>` : '<span style="color:var(--muted);">-</span>';
+            const safeTid = escapeHtml(row.tweet_id || '');
+            return `
+              <tr>
+                <td style="white-space:nowrap; font-weight:700;">${escapeHtml((row.author || '').slice(0, 14))}</td>
+                <td style="color:#b0b6be;">${escapeHtml((row.tweet_text || '').slice(0, 26))}${(row.tweet_text || '').length > 26 ? '...' : ''}</td>
+                <td style="color:var(--muted);">${escapeHtml((row.peer_summary || '-').slice(0, 18))}</td>
+                <td class="col-mode">${modeHtml}</td>
+                <td>${replyHtml}</td>
+                <td style="text-align:right;">
+                  <button class="x-btn x-btn-xs x-btn-danger-outline" onclick="deleteHistoryItem('${safeTid}')">删除</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // Live Logs
+        const logBox = document.getElementById('logBox');
+        if (logBox) {
+          const isNearBottom = (logBox.scrollHeight - logBox.scrollTop - logBox.clientHeight) < 40;
+          logBox.innerHTML = (data.logs || []).map(l => {
+            const d = new Date(l.created_at * 1000).toTimeString().slice(0, 8);
+            const lvl = escapeHtml(l.level || 'INFO');
+            return `<div class="log-item log-${lvl}">[${d}] [${lvl}] ${escapeHtml(l.message)}</div>`;
+          }).join('');
+          if (isNearBottom) logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        // --- Post Module ---
+        styleStartButton(
+          document.getElementById('postBtnStart'),
+          pst.state,
+          '▶ 启动自动发帖',
+          '● 发帖运行中',
+          '▶ 应用参数并继续发帖'
+        );
+        document.getElementById('postStatSession').textContent = `${pst.session_completed || 0} / ${pst.target_count || 10}`;
+        document.getElementById('postStatQueue').textContent = `${qLen} 篇`;
+        document.getElementById('postStatTotal').textContent = pst.db_stats ? pst.db_stats.total_posted : 0;
+        document.getElementById('postStatSpeed').textContent = pst.turbo_mode ? '极速抢发' : `${pst.min_delay || 30}~${pst.max_delay || 60}s`;
+
+        const pTurboEl = document.getElementById('postTurbo');
+        if (pTurboEl && document.activeElement !== pTurboEl) pTurboEl.checked = !!pst.turbo_mode;
+
+        const cp = pst.current_post || {};
+        document.getElementById('postCurrStep').textContent = cp.step || '就绪';
+        document.getElementById('postCurrTopic').textContent = cp.topic || pst.topic || '-';
+        document.getElementById('postCurrContent').textContent = cp.content || '等待发帖指令...';
+
+        const qList = document.getElementById('postQueueList');
+        if (qList) {
+          const q = data.post_queue || [];
+          if (q.length === 0) {
+            qList.innerHTML = '<div style="color:var(--muted); font-size:12px; text-align:center; padding:14px;">待发队列为空，启动引擎将全自动构思发帖</div>';
+          } else {
+            qList.innerHTML = q.map(it => `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border-bottom:1px solid var(--border-subtle); font-size:12px; gap:10px;">
+                <span style="color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">#${it.id} [${escapeHtml(it.topic || '自定义')}] ${escapeHtml(it.content)}</span>
+                <button class="x-btn x-btn-xs x-btn-danger-outline" onclick="deleteQueueItem(${it.id})">删除</button>
+              </div>
+            `).join('');
+          }
+        }
+
+        const phBody = document.getElementById('postHistoryBody');
+        if (phBody) {
+          const ph = data.post_history || [];
+          if (ph.length === 0) {
+            phBody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:24px;">暂无发帖记录</td></tr>';
+          } else {
+            phBody.innerHTML = ph.map(row => `
+              <tr>
+                <td><span class="chip-mode">${escapeHtml(row.topic_category || '原创推文')}</span></td>
+                <td style="color:var(--text);">${escapeHtml(row.tweet_text)}</td>
+                <td style="text-align:center; color:var(--x-green); font-weight:700;">✔ 已发布</td>
+                <td style="color:var(--muted); font-size:12px;">${new Date(row.created_at * 1000).toLocaleString()}</td>
+              </tr>
+            `).join('');
+          }
+        }
+
+        // --- Profile Replies Module ---
+        styleStartButton(
+          document.getElementById('profileRepBtnStart'),
+          prst.state,
+          '▶ 启动主帖评论回复',
+          '● 互动运行中',
+          '▶ 应用参数并继续互动'
+        );
+        document.getElementById('profileRepStatSession').textContent = `${prst.session_completed || 0} / ${prst.target_count || 30}`;
+        document.getElementById('profileRepStatTotal').textContent = prst.db_stats ? (prst.db_stats.total_profile_replied || 0) : 0;
+        document.getElementById('profileRepStatSkipped').textContent = prst.session_skipped || 0;
+        const prAvg = prst.avg_cycle_seconds || 0;
+        const prSp = prst.speed_per_min || 0;
+        document.getElementById('profileRepStatAvgSub').textContent = prAvg > 0 ? `单条端到端: ${prAvg}s` : '单条平均: 等待测算...';
+        document.getElementById('profileRepStatSpeed').textContent = prSp > 0 ? `${prSp} 条/分` : '-- 条/分';
+        document.getElementById('profileRepStatEta').textContent = prst.eta_seconds > 0 ? `预计约 ${Math.max(1, Math.round(prst.eta_seconds / 60))} 分钟` : '首条定标中...';
+
+        const prBadge = document.getElementById('profileRepNextCalcBadge');
+        if (prBadge) {
+          if ((prst.sample_count || 0) > 0) {
+            prBadge.textContent = `样本 ${prst.sample_count}`;
+            prBadge.className = 'chip-mode chip-green';
+          } else if (prSp > 0 || prAvg > 0) {
+            prBadge.textContent = '已定标';
+            prBadge.className = 'chip-mode chip-green';
+          } else {
+            prBadge.textContent = '待定标';
+            prBadge.className = 'chip-mode chip-yellow';
+          }
+        }
+
+        const prMode = prst.think_mode || 'inherit';
+        ['Inherit', 'Api', 'Local'].forEach(k => {
+          const el = document.getElementById('profileRepMode' + k);
+          if (el && document.activeElement !== el) el.checked = (prMode === k.toLowerCase());
+        });
+        const prTurboEl = document.getElementById('profileRepTurbo');
+        if (prTurboEl && document.activeElement !== prTurboEl) prTurboEl.checked = !!prst.turbo_mode;
+
+        const cpr = prst.current_task || {};
+        document.getElementById('profileRepCurrStep').textContent = cpr.step || '就绪';
+        document.getElementById('profileRepCurrAuthor').textContent = cpr.author || '等待扫描主帖下的网友留言...';
+        document.getElementById('profileRepCurrId').textContent = cpr.comment_id ? `#${cpr.comment_id}` : '';
+        document.getElementById('profileRepCurrText').textContent = cpr.comment_text || '启动后自动巡查个人主页推文评论区...';
+        document.getElementById('profileRepCurrReply').textContent = cpr.reply || '-';
+
+        const prhBody = document.getElementById('profileRepHistoryBody');
+        if (prhBody) {
+          const prh = data.profile_history || [];
+          if (prh.length === 0) {
+            prhBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:24px;">暂无主帖评论回复记录</td></tr>';
+          } else {
+            prhBody.innerHTML = prh.map(row => `
+              <tr>
+                <td style="font-weight:700;">${escapeHtml(row.author || '评论网友')}</td>
+                <td style="color:#b0b6be;">${escapeHtml((row.tweet_text || '').slice(0, 30))}...</td>
+                <td style="color:var(--x-green); font-weight:700;">${escapeHtml(row.reply_sent || '-')}</td>
+                <td class="col-mode"><span class="chip-mode">${escapeHtml(row.topic_category || '博主回复')}</span></td>
+                <td style="color:var(--muted); font-size:12px;">${new Date(row.created_at * 1000).toLocaleTimeString()}</td>
+              </tr>
+            `).join('');
+          }
+        }
+
+        // --- Notification Module ---
+        styleStartButton(
+          document.getElementById('notifBtnStart'),
+          nst.state,
+          '▶ 启动通知互动',
+          '● 互动运行中',
+          '▶ 应用参数并继续互动'
+        );
+        document.getElementById('notifStatSession').textContent = `${nst.session_completed || 0} / ${nst.target_count || 50}`;
+        document.getElementById('notifStatTotal').textContent = nst.db_stats ? nst.db_stats.total_notified : 0;
+        document.getElementById('notifStatSkipped').textContent = nst.session_skipped || 0;
+        const nAvg = nst.avg_cycle_seconds || 0;
+        const nSp = nst.speed_per_min || 0;
+        document.getElementById('notifStatAvgSub').textContent = nAvg > 0 ? `单条端到端: ${nAvg}s` : '单条平均: 等待测算...';
+        document.getElementById('notifStatSpeed').textContent = nSp > 0 ? `${nSp} 条/分` : '-- 条/分';
+        document.getElementById('notifStatEta').textContent = nst.eta_seconds > 0 ? `预计约 ${Math.max(1, Math.round(nst.eta_seconds / 60))} 分钟` : '首条定标中...';
+
+        const nMode = nst.think_mode || 'inherit';
+        ['Inherit', 'Api', 'Local'].forEach(k => {
+          const el = document.getElementById('notifMode' + k);
+          if (el && document.activeElement !== el) el.checked = (nMode === k.toLowerCase());
+        });
+        const nTurboEl = document.getElementById('notifTurbo');
+        if (nTurboEl && document.activeElement !== nTurboEl) nTurboEl.checked = !!nst.turbo_mode;
+
+        const cn = nst.current_notif || {};
+        document.getElementById('notifCurrStep').textContent = cn.step || '就绪';
+        document.getElementById('notifCurrAuthor').textContent = cn.author || '等待扫描通知...';
+        document.getElementById('notifCurrId').textContent = cn.tweet_id ? `#${cn.tweet_id}` : '';
+        document.getElementById('notifCurrText').textContent = cn.text || '启动后自动巡查通知与 @ 提及...';
+        document.getElementById('notifCurrReply').textContent = cn.reply || '-';
+
+        const nhBody = document.getElementById('notifHistoryBody');
+        if (nhBody) {
+          const nh = data.notif_history || [];
+          if (nh.length === 0) {
+            nhBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:24px;">暂无通知互动记录</td></tr>';
+          } else {
+            nhBody.innerHTML = nh.map(row => `
+              <tr>
+                <td style="font-weight:700;">${escapeHtml(row.author || '互动网友')}</td>
+                <td style="color:#b0b6be;">${escapeHtml((row.tweet_text || '').slice(0, 30))}...</td>
+                <td style="color:var(--x-green); font-weight:700;">${escapeHtml(row.reply_sent || '-')}</td>
+                <td class="col-mode"><span class="chip-mode">${escapeHtml(row.topic_category || '通知接话')}</span></td>
+                <td style="color:var(--muted); font-size:12px;">${new Date(row.created_at * 1000).toLocaleTimeString()}</td>
+              </tr>
+            `).join('');
+          }
+        }
+
+        // --- Schedule Module ---
+        isScheduleManagerRunning = !!data.schedule_manager_running;
+        const sList = data.schedules || [];
+        const activeCnt = sList.filter(s => s.is_enabled).length;
+        document.getElementById('schedActiveCount').textContent = `${activeCnt} 项开启`;
+        document.getElementById('schedTotalRules').textContent = sList.length;
+
+        const navSchedPill = document.getElementById('navSchedPill');
+        if (navSchedPill) {
+          navSchedPill.textContent = activeCnt;
+          navSchedPill.classList.toggle('show', isScheduleManagerRunning && activeCnt > 0);
+        }
+
+        const smBadge = document.getElementById('schedManagerBadge');
+        if (smBadge) {
+          smBadge.textContent = isScheduleManagerRunning ? '监控中' : '已暂停';
+          smBadge.className = isScheduleManagerRunning ? 'chip-mode chip-green' : 'chip-mode chip-muted';
+        }
+        const btnMgr = document.getElementById('btnToggleSchedMgr');
+        if (btnMgr) {
+          btnMgr.textContent = isScheduleManagerRunning ? '⏸ 暂停自动调度' : '▶ 开启自动调度';
+          btnMgr.className = isScheduleManagerRunning ? 'x-btn x-btn-sm x-btn-yellow' : 'x-btn x-btn-sm x-btn-white';
+        }
+
+        let activeWorkerStr = '全部待命 (空闲)';
+        let activeColor = 'var(--muted)';
+        if (pst.state === 'RUNNING') { activeWorkerStr = '原创发帖运行中'; activeColor = 'var(--x-blue)'; }
+        else if (prst.state === 'RUNNING') { activeWorkerStr = '主帖回复运行中'; activeColor = 'var(--x-green)'; }
+        else if (st.state === 'RUNNING') { activeWorkerStr = '时间线抢评中'; activeColor = 'var(--x-yellow)'; }
+        else if (nst.state === 'RUNNING') { activeWorkerStr = '通知互动运行中'; activeColor = 'var(--x-blue)'; }
+        const curWEl = document.getElementById('schedCurrentWorker');
+        if (curWEl) {
+          curWEl.textContent = activeWorkerStr;
+          curWEl.style.color = activeColor;
+        }
+
+        const sortedByRun = [...sList].filter(s => s.last_run_at > 0).sort((a, b) => b.last_run_at - a.last_run_at);
+        if (sortedByRun.length > 0) {
+          const lastS = sortedByRun[0];
+          document.getElementById('schedLastTaskName').textContent = lastS.name;
+          const diffMin = Math.round((Date.now() / 1000 - lastS.last_run_at) / 60);
+          const timeTxt = diffMin <= 1 ? '刚刚' : `${diffMin} 分钟前`;
+          document.getElementById('schedLastTaskTime').textContent = `${timeTxt} (${lastS.last_status || 'DONE'})`;
+        }
+
+        const sCont = document.getElementById('scheduleListContainer');
+        if (sCont) {
+          if (sList.length === 0) {
+            sCont.innerHTML = '<div style="color:var(--muted); font-size:13px; text-align:center; padding:24px; border:1px dashed var(--border); border-radius:12px;">暂无排程计划，请在下方添加</div>';
+          } else {
+            const TASK_LABELS = { post: '原创发帖', profile_rep: '主帖回复', timeline: '时间线抢评', notif: '通知互动' };
+            sCont.innerHTML = sList.map(s => {
+              let triggerDesc = '';
+              if (s.schedule_type === 'daily_time') triggerDesc = `每天 ${s.time_config}`;
+              else if (s.schedule_type === 'interval') triggerDesc = `每 ${s.time_config} 分钟`;
+              else if (s.schedule_type === 'hourly') triggerDesc = `每小时第 ${s.time_config} 分`;
+              const isRunningThis = s.last_status === 'RUNNING';
+              return `
+                <div class="x-list-card" style="margin-bottom: 0;">
+                  <div style="min-width: 0;">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                      <span style="font-weight:700; font-size:14px; color:${s.is_enabled ? 'var(--text-strong)' : 'var(--muted)'};">${escapeHtml(s.name)}</span>
+                      <span class="chip-mode">${escapeHtml(TASK_LABELS[s.task_type] || s.task_type)}</span>
+                      <span class="chip-mode chip-muted">${escapeHtml(triggerDesc)}</span>
+                      ${isRunningThis ? '<span class="chip-mode chip-green">● 执行中</span>' : ''}
+                    </div>
+                    <div style="font-size:12px; color:var(--muted);">
+                      ${s.is_enabled ? '<span style="color:var(--x-green);">已激活</span>' : '已停用'} ·
+                      上次触发: ${s.last_run_at ? new Date(s.last_run_at * 1000).toLocaleTimeString() : '尚未触发'} ·
+                      标记: ${escapeHtml(s.last_status || 'IDLE')}
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                    <button class="x-btn x-btn-xs x-btn-primary" onclick="runScheduleNow(${s.id})">立即执行</button>
+                    <button class="x-btn x-btn-xs" style="color:${s.is_enabled ? 'var(--x-yellow)' : 'var(--x-green)'};" onclick="toggleScheduleItem(${s.id}, ${!s.is_enabled})">${s.is_enabled ? '暂停' : '启用'}</button>
+                    <button class="x-btn x-btn-xs x-btn-danger-outline" onclick="deleteScheduleItem(${s.id})">删除</button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+      } catch (e) {
+        // Silent retry on transient network error
+      }
+    }
+
+    // ===================================================================
+    // ONBOARDING TOUR LOGIC
+    // ===================================================================
+    let tourCurrentStep = 0;
+    const TOUR_SLIDES = [
+      {
+        title: "欢迎使用 X-Growth Studio 增长工作台",
+        tag: "系统总览",
+        html: `
+          <div style="font-size: 14px; color: var(--text); line-height: 1.6;">
+            <p style="margin-bottom: 10px;"><b>X-Growth Studio</b> 专为 𝕏 个人创作者、独立开发者量身打造，涵盖四大核心自动化作业能力：</p>
+            <ul style="padding-left: 20px; color: var(--muted); display: flex; flex-direction: column; gap: 6px;">
+              <li><b style="color:var(--text);">时间线抢评</b>：毫秒级抓取最新高赞贴，结合上下文与热评梗高情商插话</li>
+              <li><b style="color:var(--text);">独立发帖区</b>：全自动原创写稿、待发推文队列管理、真人全键程拟人发布</li>
+              <li><b style="color:var(--text);">主帖评论回复</b>：自动巡检本人原创推文底下的留言，一对一博主回复拉升权重</li>
+              <li><b style="color:var(--text);">通知艾特互动</b>：自动扫描回复 @提及 与点赞互动，精准防重复</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        title: "第一步：连接 AdsPower 浏览器环境",
+        tag: "环境配置",
+        html: `
+          <div style="font-size: 14px; color: var(--text); line-height: 1.6;">
+            <p style="margin-bottom: 10px;">系统基于 <b>Playwright CDP</b> 驱动原生指纹浏览器，完全模拟真实鼠标轨迹与逐字击键：</p>
+            <ol style="padding-left: 20px; color: var(--muted); display: flex; flex-direction: column; gap: 8px;">
+              <li>在本地启动 <b>AdsPower 指纹浏览器</b> 客户端，并开启 Local API（默认端口 <code style="color:var(--x-blue);">50325</code>）</li>
+              <li>在 AdsPower 中启动已登录 𝕏 账号的浏览器环境</li>
+              <li>在配置文件 <code style="color:var(--x-green);">.env</code> 或环境变量中指定对应的 <code style="color:var(--x-green);">ADSPOWER_PROFILE_ID</code></li>
+              <li>后端通过 CDP 自动接管，完全免除无头浏览器封号风险</li>
+            </ol>
+          </div>
+        `
+      },
+      {
+        title: "第二步：选择双引擎（本地思考 / 大模型 API）",
+        tag: "思考大脑",
+        html: `
+          <div style="font-size: 14px; color: var(--text); line-height: 1.6;">
+            <p style="margin-bottom: 10px;">系统支持两大思考模式，可在左侧导航随时点击「设置与密钥库」自由切换：</p>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 12px;">
+                <b style="color:var(--x-green);">🧠 本地深度语境思考 (零成本)</b>
+                <div style="font-size:12px; color:var(--muted); margin-top:3px;">基于自然语言规则引擎与评论区共识，结合自学吸收的话术库生成，无需任何 API Key 与外网连接。</div>
+              </div>
+              <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 12px;">
+                <b style="color:var(--x-blue);">⚡ 大模型 API 驱动 (DeepSeek / OpenAI 等)</b>
+                <div style="font-size:12px; color:var(--muted); margin-top:3px;">支持 AES-256 加密保存你的 API Key，实时大模型深度推理，发生网络异常自动回退本地，保证任务永不卡死。</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        title: "第三步：极速模式、防重与呼吸间隔保护",
+        tag: "防风控机制",
+        html: `
+          <div style="font-size: 14px; color: var(--text); line-height: 1.6;">
+            <p style="margin-bottom: 8px;">为确保账号长期健康成长，系统内建多重安全防护机制：</p>
+            <ul style="padding-left: 20px; color: var(--muted); display: flex; flex-direction: column; gap: 6px;">
+              <li><b style="color:var(--text);">严格 SQLite 防重机制</b>：所有互动推文 ID 自动入库持久化，永不向同一推文重复发帖</li>
+              <li><b style="color:var(--text);">呼吸随机间隔</b>：在设置的最小/最大呼吸秒数之间拟人化随机等待</li>
+              <li><b style="color:var(--x-red);">⚡ 极速模式</b>：开启后零延迟极速抢评/发帖，适合快速起号或突发热点</li>
+              <li><b style="color:var(--x-yellow);">🛡️ 账号受限探测器</b>：右侧栏实时探查账号是否处于冷却或受限状态</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        title: "第四步：开启全自动日程工作安排",
+        tag: "全自动运营",
+        html: `
+          <div style="font-size: 14px; color: var(--text); line-height: 1.6;">
+            <p style="margin-bottom: 10px;">点击左侧导航 <b>「工作安排表」</b>，即可实现全天候 24 小时无人值守：</p>
+            <ul style="padding-left: 20px; color: var(--muted); display: flex; flex-direction: column; gap: 6px;">
+              <li>支持<b>每天定时</b>（如 09:30 发帖）、<b>周期循环</b>（如 每60分钟抢评50条）</li>
+              <li>内建<b>独占锁防冲突调度机制</b>，同一时刻自动协调浏览器，防止页面打架</li>
+              <li>随时可点击「⚡ 立即执行」单次测试，或点击「暂停/启用」灵活排程</li>
+            </ul>
+            <p style="margin-top: 14px; color: var(--x-green); font-weight: 700;">一切准备就绪！现在就开始你的 𝕏 自动化增长之旅吧。</p>
+          </div>
+        `
+      }
+    ];
+
+    function renderTourSlide() {
+      const slide = TOUR_SLIDES[tourCurrentStep];
+      document.getElementById('tourStepBadge').textContent = `${tourCurrentStep + 1} / ${TOUR_SLIDES.length}`;
+      document.getElementById('tourPrevBtn').style.display = tourCurrentStep > 0 ? 'inline-flex' : 'none';
+      document.getElementById('tourNextBtn').textContent = (tourCurrentStep === TOUR_SLIDES.length - 1) ? '完成并开始体验' : '下一步 ➔';
+      document.getElementById('tourSlideContent').innerHTML = `
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+          <span class="chip-mode chip-green" style="font-size:11px;">${slide.tag}</span>
+          <h3 style="font-size:17px; font-weight:700; color:#fff;">${slide.title}</h3>
+        </div>
+        ${slide.html}
+      `;
+    }
+
+    function startOnboardingTour() {
+      tourCurrentStep = 0;
+      renderTourSlide();
+      document.getElementById('onboardingModal').classList.add('show');
+    }
+
+    function nextTourStep() {
+      if (tourCurrentStep < TOUR_SLIDES.length - 1) {
+        tourCurrentStep++;
+        renderTourSlide();
+      } else {
+        closeOnboardingTour();
+        localStorage.setItem('xgrowth_onboarded', '1');
+        showToast('新手引导已完成，随时可点击左下角「新手引导」重新查看', 'success');
+      }
+    }
+
+    function prevTourStep() {
+      if (tourCurrentStep > 0) {
+        tourCurrentStep--;
+        renderTourSlide();
+      }
+    }
+
+    function closeOnboardingTour() {
+      document.getElementById('onboardingModal').classList.remove('show');
+      localStorage.setItem('xgrowth_onboarded', '1');
+    }
+
+    // Custom Profile settings load & save
+    function loadProfileCustomSettings() {
+      const name = localStorage.getItem('xgrowth_profile_name') || 'X-Growth Studio';
+      const handle = localStorage.getItem('xgrowth_profile_handle') || '@MyAccount';
+      const nameEl = document.getElementById('sidebarUserNameDisplay');
+      const handleEl = document.getElementById('sidebarHandleDisplay');
+      const inputName = document.getElementById('settingProfileName');
+      const inputHandle = document.getElementById('settingProfileHandle');
+      const postAuthor = document.getElementById('postPreviewAuthor');
+
+      if (nameEl) nameEl.textContent = name;
+      if (handleEl) handleEl.textContent = handle;
+      if (inputName) inputName.value = name;
+      if (inputHandle) inputHandle.value = handle;
+      if (postAuthor) postAuthor.textContent = handle;
+    }
+
+    function saveProfileCustomSettings() {
+      const name = document.getElementById('settingProfileName').value.trim() || 'X-Growth Studio';
+      const handle = document.getElementById('settingProfileHandle').value.trim() || '@MyAccount';
+      localStorage.setItem('xgrowth_profile_name', name);
+      localStorage.setItem('xgrowth_profile_handle', handle);
+      loadProfileCustomSettings();
+      showToast('自定义账号展示信息已保存', 'success');
+    }
+
+    function initApp() {
+      applyPreset();
+      loadProviders();
+      loadProfileCustomSettings();
+      setInterval(pollState, 1500);
+      pollState();
+      if (!localStorage.getItem('xgrowth_onboarded')) {
+        setTimeout(startOnboardingTour, 400);
+      }
+    }
+
+    // Close modals on backdrop click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay && overlay.id !== 'entryGateModal') {
+          overlay.classList.remove('show');
+        }
+      });
+    });
+
+    checkGate();
+  </script>
+</body>
+</html>
