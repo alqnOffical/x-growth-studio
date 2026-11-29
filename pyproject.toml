@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "x-growth-studio"
+version = "1.0.0"
+description = "High-Fidelity 𝕏 (Twitter) Autonomous Growth & Marketing Automation Studio"
+readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "alqnOffical", email = "alqnOffical@users.noreply.github.com" }
+]
+requires-python = ">=3.9"
+dependencies = [
+    "playwright>=1.40.0",
+    "cryptography>=41.0.0",
+    "requests>=2.31.0",
+    "pillow>=10.0.0",
+]
+keywords = ["twitter", "x", "automation", "growth", "cdp", "llm", "social-media"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Communications",
+]
+
+[project.scripts]
+xgrowth = "app:run_app"
+xgrowth-server = "app:run_app"
+xgrowth-launcher = "launcher:main"
+
+[project.urls]
+Homepage = "https://github.com/alqnOffical/x-growth-studio"
+Repository = "https://github.com/alqnOffical/x-growth-studio"
+Issues = "https://github.com/alqnOffical/x-growth-studio/issues"
+
+[tool.setuptools]
+py-modules = ["app", "launcher"]
+packages = ["core"]
+
+[tool.setuptools.package-data]
+"*" = ["ui/*", "ui/assets/*", "*.ico", "*.png", ".env.example"]

@@ -24,6 +24,9 @@ xgrowth.db
 # Build & PyInstaller
 build/
 dist/
+dist-release/
+*.egg-info/
+*.whl
 *.spec
 X-Growth-Launcher/
 
