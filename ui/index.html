@@ -1220,6 +1220,12 @@
             <span id="navSchedPill" class="x-nav-pill-count">0</span>
           </button>
 
+          <button id="navBtnGrowthLab" class="x-nav-item" onclick="switchView('growthLab')">
+            <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.59 14.37a6 6 0 0 1-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 0 0 6.16-12.12A14.98 14.98 0 0 0 9.631 8.41m5.96 5.96a14.926 14.926 0 0 1-5.841 2.58m-.119-8.54a6 6 0 0 0-7.381 5.84h4.8m2.58-5.84a14.927 14.927 0 0 0-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 0 1-2.448-2.448 14.9 14.9 0 0 1 .06-.312m-2.24 2.39a4.493 4.493 0 0 0-1.757 4.306 4.493 4.493 0 0 0 4.306-1.758M16.5 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg>
+            <span class="nav-label">增长实验室</span>
+            <span class="x-nav-pill-count show" style="background: linear-gradient(135deg, #1d9bf0, #00ba7c);">PRO</span>
+          </button>
+
           <button id="navBtnSettings" class="x-nav-item" onclick="switchView('settings')">
             <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 0 1 0 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 0 1 0-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>
             <span class="nav-label">设置与密钥库</span>
@@ -2052,6 +2058,174 @@
       </div>
 
       <!-- ============================================================== -->
+      <!-- VIEW: GROWTH LAB (增长实验室 - 爆款雷达 & 狙击手) -->
+      <!-- ============================================================== -->
+      <div id="viewGrowthLab" class="view-page">
+        <!-- Growth Lab Sub Nav Tabs -->
+        <div style="display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px; flex-wrap: wrap;">
+          <button class="x-btn x-btn-primary" id="growthTabBtnSnipers" onclick="switchGrowthTab('snipers')" style="padding: 7px 16px; font-size: 13px;">⚡ KOL 前排狙击</button>
+          <button class="x-btn x-btn-secondary" id="growthTabBtnHooks" onclick="switchGrowthTab('hooks')" style="padding: 7px 16px; font-size: 13px;">🔥 爆款钩子库</button>
+          <button class="x-btn x-btn-secondary" id="growthTabBtnPersonas" onclick="switchGrowthTab('personas')" style="padding: 7px 16px; font-size: 13px;">🎭 语气人设克隆</button>
+          <button class="x-btn x-btn-secondary" id="growthTabBtnPlugs" onclick="switchGrowthTab('plugs')" style="padding: 7px 16px; font-size: 13px;">🚀 爆款追评漏斗</button>
+        </div>
+
+        <!-- SUB TAB 1: KOL SNIPERS -->
+        <div id="growthSubSnipers" class="growth-sub-pane">
+          <section class="x-section" style="border-left: 3px solid var(--x-blue);">
+            <div class="x-section-title"><span>⚡ 目标 KOL 前排狙击手</span></div>
+            <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.6;">
+              锁定你所在赛道的高权重顶尖 KOL（如 @elonmusk, @sama, @paulg 等）。当其发布新推文的 15~30 秒内，双引擎秒级研判发帖语义并生成高价值硬核见解评论，<strong>抢占第一排高赞沙发</strong>，持续被动收割千万级精准曝光与粉丝转化！
+            </p>
+            <div class="form-row">
+              <div class="form-group" style="flex: 1.2;">
+                <label>目标账号 Handle (带 @)</label>
+                <input type="text" id="sniperInputHandle" placeholder="例如: @elonmusk">
+              </div>
+              <div class="form-group" style="flex: 1.2;">
+                <label>目标博主备注/姓名</label>
+                <input type="text" id="sniperInputName" placeholder="例如: Elon Musk">
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label>狙击优先级</label>
+                <select id="sniperInputPriority">
+                  <option value="CRITICAL">⚡ 秒级极速 (CRITICAL)</option>
+                  <option value="HIGH" selected>高频监控 (HIGH)</option>
+                  <option value="NORMAL">常规轮询 (NORMAL)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>专属回复策略切入视角</label>
+              <input type="text" id="sniperInputAngle" value="技术底层逻辑剖析与硬核共鸣" placeholder="例如: 逆向颠覆思考、幽默风趣赞同、引申行动指南">
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <button class="x-btn x-btn-primary" style="padding: 8px 20px;" onclick="addSniperTarget()">+ 添加对标监控账号</button>
+              <div style="display: flex; gap: 6px; font-size: 12px; color: var(--muted); align-items: center;">
+                <span>快捷对标：</span>
+                <span class="x-badge" style="cursor: pointer; background: var(--surface);" onclick="quickFillSniper('@elonmusk', 'Elon Musk')">@elonmusk</span>
+                <span class="x-badge" style="cursor: pointer; background: var(--surface);" onclick="quickFillSniper('@sama', 'Sam Altman')">@sama</span>
+                <span class="x-badge" style="cursor: pointer; background: var(--surface);" onclick="quickFillSniper('@paulg', 'Paul Graham')">@paulg</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="x-section">
+            <div class="x-section-title"><span>当前对标监控列表</span><span id="sniperCountBadge" class="x-badge" style="margin-left: 8px;">0 个监控中</span></div>
+            <div id="sniperListContainer" style="display: flex; flex-direction: column; gap: 10px;">
+              <div style="padding: 20px; text-align: center; color: var(--muted); font-size: 13px;">暂无监控账号，请在上方添加</div>
+            </div>
+          </section>
+        </div>
+
+        <!-- SUB TAB 2: VIRAL HOOKS -->
+        <div id="growthSubHooks" class="growth-sub-pane" style="display: none;">
+          <section class="x-section" style="border-left: 3px solid var(--x-green);">
+            <div class="x-section-title"><span>🔥 爆款推文开头钩子库 (Viral Hook Vault)</span></div>
+            <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.6;">
+              收集数百万高赞推文的<strong>强心理刺激钩子模板</strong>。选定任意模板，输入你的行业主题，大模型自动结合当前激活的人设语气，秒级生成引发疯狂收藏与转发的完整高质量推文！
+            </p>
+            <div style="display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap;">
+              <button class="x-btn x-btn-primary hook-cat-pill" onclick="filterHookCategory('', this)" style="padding: 4px 12px; font-size: 12px;">全部模板</button>
+              <button class="x-btn x-btn-secondary hook-cat-pill" onclick="filterHookCategory('反常识反直觉', this)" style="padding: 4px 12px; font-size: 12px;">反常识反直觉</button>
+              <button class="x-btn x-btn-secondary hook-cat-pill" onclick="filterHookCategory('从0到1复盘', this)" style="padding: 4px 12px; font-size: 12px;">从0到1复盘</button>
+              <button class="x-btn x-btn-secondary hook-cat-pill" onclick="filterHookCategory('神级工具清单', this)" style="padding: 4px 12px; font-size: 12px;">神级工具清单</button>
+              <button class="x-btn x-btn-secondary hook-cat-pill" onclick="filterHookCategory('避坑避雷指南', this)" style="padding: 4px 12px; font-size: 12px;">避坑避雷指南</button>
+              <button class="x-btn x-btn-secondary hook-cat-pill" onclick="filterHookCategory('未来趋势洞察', this)" style="padding: 4px 12px; font-size: 12px;">未来趋势洞察</button>
+            </div>
+            <div id="hookGridContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin-bottom: 20px;">
+              <!-- Dynamic Hooks -->
+            </div>
+          </section>
+
+          <!-- Interactive Writer Modal / Drawer -->
+          <section class="x-section" id="hookWriterSection" style="display: none; background: rgba(0, 186, 124, 0.05); border: 1px solid rgba(0, 186, 124, 0.3);">
+            <div class="x-section-title"><span style="color: var(--x-green);">⚡ 选定钩子仿写工作台</span></div>
+            <div class="form-group">
+              <label>当前所选钩子模板</label>
+              <input type="text" id="hookWriterTemplate" style="background: var(--surface); color: var(--x-green); font-weight: bold;" readonly>
+            </div>
+            <div class="form-group">
+              <label>拟写的主题 / 核心事实 / 产品痛点</label>
+              <input type="text" id="hookWriterTopic" placeholder="例如: 独立开发海外微 SaaS 月入 $5000 心得">
+            </div>
+            <button class="x-btn x-btn-primary" style="padding: 9px 22px; background: var(--x-green);" onclick="executeHookGeneration()">✨ 立即由 AI 扩写完整推文</button>
+            
+            <div id="hookWriterResultBox" style="display: none; margin-top: 14px;">
+              <label style="font-size: 12px; font-weight: bold; color: var(--muted);">生成推文预览 (可直接修改)：</label>
+              <textarea id="hookWriterResultText" style="width: 100%; height: 120px; margin-top: 6px; padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text-strong); font-family: var(--font-x);"></textarea>
+              <div style="display: flex; gap: 10px; margin-top: 8px;">
+                <button class="x-btn x-btn-primary" onclick="sendHookTweetToQueue()">🚀 一键送入原创发帖队列</button>
+                <button class="x-btn x-btn-secondary" onclick="navigator.clipboard.writeText(document.getElementById('hookWriterResultText').value); showToast('已复制推文内容！', 'success');">📋 复制内容</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- SUB TAB 3: VOICE PERSONA CLONER -->
+        <div id="growthSubPersonas" class="growth-sub-pane" style="display: none;">
+          <section class="x-section" style="border-left: 3px solid #9d4edd;">
+            <div class="x-section-title"><span>🎭 创作者专属语气人设克隆器</span></div>
+            <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.6;">
+              彻底告别千篇一律的机械 AI 味。粘贴你在 𝕏 上最满意的 2~3 条原创推文样本，系统将自动提炼你的<strong>语言指纹（词汇倾向、短句节奏、反讽/共情度、Emoji 使用习惯）</strong>，让自动发布的推文与回复拥有纯正的个人灵魂！
+            </p>
+            <div class="form-group">
+              <label>粘贴你历史最受欢迎的高互动推文（2~3条，每条换行分隔）：</label>
+              <textarea id="personaSampleInput" placeholder="例如：
+别再给自己的拖延找借口了。真正的增长往往来自于把最枯燥的那几件事连续做上100天。
+做产品最忌讳的，是把自嗨当成了用户需求。上线第一天，哪怕只有3个人骂你，也是真实的反馈。" style="width: 100%; height: 100px; padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text-strong);"></textarea>
+            </div>
+            <button class="x-btn x-btn-primary" style="padding: 9px 22px; background: #9d4edd;" onclick="cloneVoicePersona()">✨ 一键提取语言指纹并克隆人设</button>
+          </section>
+
+          <section class="x-section">
+            <div class="x-section-title"><span>已配置语气人设库</span></div>
+            <div id="personaListContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px;">
+              <!-- Dynamic Personas -->
+            </div>
+          </section>
+        </div>
+
+        <!-- SUB TAB 4: AUTO PLUG FUNNEL -->
+        <div id="growthSubPlugs" class="growth-sub-pane" style="display: none;">
+          <section class="x-section" style="border-left: 3px solid #f59e0b;">
+            <div class="x-section-title"><span>🚀 爆款追加评论漏斗 (Auto-Plug Funnel)</span></div>
+            <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.6;">
+              高转化推特博主核心秘诀：<strong>不在主推文中塞推广链接以免被限流</strong>！当某条推文爆火（浏览量或点赞突破预设阈值）时，系统自动在该推文下方追加一条评论，挂载你的产品、Newsletter 或开源项目，将公域流量精准沉淀为私域用户！
+            </p>
+            <div class="form-row">
+              <div class="form-group" style="flex: 1;">
+                <label>触发指标类型</label>
+                <select id="plugTriggerType">
+                  <option value="views">推文浏览量 (Views)</option>
+                  <option value="likes">点赞量 (Likes)</option>
+                  <option value="retweets">转推数 (Retweets)</option>
+                </select>
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label>触发阈值</label>
+                <input type="number" id="plugTriggerThreshold" value="1000" min="50" max="100000">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>自动追评文案 (支持包含链接)</label>
+              <textarea id="plugInputText" placeholder="例如: 如果你觉得这条推文有启发：
+1. 关注我获取更多独立出海与 AI 增长干货
+2. 本项目开源地址：https://github.com/alqnOffical/x-growth-studio
+收藏备用！" style="width: 100%; height: 80px; padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text-strong);"></textarea>
+            </div>
+            <button class="x-btn x-btn-primary" style="padding: 8px 20px; background: #f59e0b;" onclick="addAutoPlugRule()">+ 保存自动追评漏斗规则</button>
+          </section>
+
+          <section class="x-section">
+            <div class="x-section-title"><span>活跃的追评漏斗规则</span></div>
+            <div id="plugListContainer" style="display: flex; flex-direction: column; gap: 10px;">
+              <!-- Dynamic Plugs -->
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ============================================================== -->
       <!-- VIEW 6: SETTINGS & ENCRYPTED API VAULT (设置与密钥库) -->
       <!-- ============================================================== -->
       <div id="viewSettings" class="view-page">
@@ -2271,6 +2445,7 @@
       profileRep: { title: '主帖评论回复', sub: '巡检本人主页推文评论区 · 博主身份一对一高转化互动' },
       notif: { title: '通知互动区', sub: '自动扫描 @提及 与回帖通知 · 精准防重高情商接话' },
       schedule: { title: '工作安排表', sub: '全天候自动定时与周期调度 · 独占锁防页面冲突' },
+      growthLab: { title: '增长实验室', sub: 'KOL 对标狙击 · 爆款推文钩子库 · 语气人设克隆 · 自动引流漏斗' },
       settings: { title: '设置与密钥库', sub: '全局思考引擎切换 · AES-256 加密多提供商密钥管理' }
     };
 
@@ -2369,7 +2544,7 @@
     // ===================================================================
     function switchView(viewName) {
       currentViewName = viewName;
-      const views = ['dashboard', 'post', 'profileRep', 'notif', 'schedule', 'settings'];
+      const views = ['dashboard', 'post', 'profileRep', 'notif', 'schedule', 'growthLab', 'settings'];
       views.forEach(v => {
         const cap = v.charAt(0).toUpperCase() + v.slice(1);
         const el = document.getElementById('view' + cap);
@@ -2382,6 +2557,7 @@
       document.getElementById('mainHeaderSub').textContent = meta.sub;
       document.getElementById('xRightRail')?.classList.remove('drawer-open');
       if (viewName === 'settings') loadProviders();
+      if (viewName === 'growthLab') loadGrowthLabData();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
@@ -3678,6 +3854,281 @@
     function closeOnboardingTour() {
       document.getElementById('onboardingModal').classList.remove('show');
       localStorage.setItem('xgrowth_onboarded', '1');
+    }
+
+    // ===================================================================
+    // GROWTH LAB: KOL SNIPERS, VIRAL HOOKS, PERSONAS, AUTO PLUGS
+    // ===================================================================
+    let growthLabData = { snipers: [], viral_hooks: [], personas: [], active_persona: null, auto_plugs: [] };
+    let currentSelectedHook = null;
+
+    function switchGrowthTab(tab) {
+      const tabs = ['snipers', 'hooks', 'personas', 'plugs'];
+      tabs.forEach(t => {
+        const pane = document.getElementById('growthSub' + t.charAt(0).toUpperCase() + t.slice(1));
+        const btn = document.getElementById('growthTabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (pane) pane.style.display = (t === tab) ? 'block' : 'none';
+        if (btn) {
+          btn.className = (t === tab) ? 'x-btn x-btn-primary' : 'x-btn x-btn-secondary';
+        }
+      });
+    }
+
+    async function loadGrowthLabData() {
+      try {
+        const res = await apiCall('/api/growth/data', 'GET');
+        growthLabData = res;
+        renderSnipers(res.snipers || []);
+        renderHooks(res.viral_hooks || []);
+        renderPersonas(res.personas || [], res.active_persona);
+        renderPlugs(res.auto_plugs || []);
+      } catch (e) {
+        console.error('Failed to load growth lab data:', e);
+      }
+    }
+
+    function renderSnipers(list) {
+      const container = document.getElementById('sniperListContainer');
+      const badge = document.getElementById('sniperCountBadge');
+      if (badge) badge.textContent = `${list.length} 个监控中`;
+      if (!list || list.length === 0) {
+        container.innerHTML = '<div style="padding: 24px; text-align: center; color: var(--muted); font-size: 13px;">暂无监控账号，请在上方添加你所在赛道的顶尖 KOL</div>';
+        return;
+      }
+      container.innerHTML = list.map(item => `
+        <div class="x-list-card" style="display: flex; justify-content: space-between; align-items: center; gap: 14px;">
+          <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+            <div class="x-avatar x-avatar-sm" style="background: linear-gradient(135deg, #1d9bf0, #00ba7c);">${escapeHtml(item.name ? item.name.charAt(0).toUpperCase() : 'X')}</div>
+            <div style="min-width: 0;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-weight: 700; color: var(--text-strong); font-size: 14px;">${escapeHtml(item.name)}</span>
+                <span style="color: var(--x-blue); font-size: 13px; font-weight: 600;">${escapeHtml(item.handle)}</span>
+                <span class="x-badge" style="background: ${item.priority === 'CRITICAL' ? 'var(--x-red-tint); color: var(--x-red)' : 'rgba(29, 155, 240, 0.15); color: var(--x-blue)'};">${escapeHtml(item.priority)}</span>
+              </div>
+              <div style="font-size: 12px; color: var(--muted); margin-top: 3px;">
+                切入策略视角：<span style="color: var(--text);">${escapeHtml(item.angle || '技术解析与硬核共识')}</span>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
+            <label class="x-switch" title="开启/暂停监控">
+              <input type="checkbox" ${item.is_active ? 'checked' : ''} onchange="toggleSniperTarget(${item.id}, this.checked)">
+              <span class="x-switch-slider"></span>
+            </label>
+            <button class="x-btn x-btn-ghost" style="color: var(--x-red); padding: 5px 10px; font-size: 12px;" onclick="deleteSniperTarget(${item.id})">删除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function quickFillSniper(handle, name) {
+      document.getElementById('sniperInputHandle').value = handle;
+      document.getElementById('sniperInputName').value = name;
+    }
+
+    async function addSniperTarget() {
+      const handle = document.getElementById('sniperInputHandle').value.trim();
+      const name = document.getElementById('sniperInputName').value.trim();
+      const priority = document.getElementById('sniperInputPriority').value;
+      const angle = document.getElementById('sniperInputAngle').value.trim();
+      if (!handle) {
+        showToast('请输入目标账号 Handle', 'error');
+        return;
+      }
+      const res = await apiCall('/api/growth/snipers/add', 'POST', { handle, name, priority, angle });
+      if (res.ok) {
+        showToast(`已成功添加对标监控: ${handle}`, 'success');
+        document.getElementById('sniperInputHandle').value = '';
+        document.getElementById('sniperInputName').value = '';
+        loadGrowthLabData();
+      } else {
+        showToast(res.message || '添加失败', 'error');
+      }
+    }
+
+    async function toggleSniperTarget(id, isActive) {
+      await apiCall('/api/growth/snipers/toggle', 'POST', { id, is_active: isActive });
+      showToast(isActive ? '已激活对标监控' : '已暂停监控', 'info');
+    }
+
+    async function deleteSniperTarget(id) {
+      if (!confirm('确定删除该对标监控账号吗？')) return;
+      await apiCall('/api/growth/snipers/delete', 'POST', { id });
+      showToast('已删除对标账号', 'success');
+      loadGrowthLabData();
+    }
+
+    let activeHookCategoryFilter = '';
+    function filterHookCategory(cat, btn) {
+      activeHookCategoryFilter = cat;
+      document.querySelectorAll('.hook-cat-pill').forEach(p => p.className = 'x-btn x-btn-secondary hook-cat-pill');
+      if (btn) btn.className = 'x-btn x-btn-primary hook-cat-pill';
+      renderHooks(growthLabData.viral_hooks || []);
+    }
+
+    function renderHooks(list) {
+      const container = document.getElementById('hookGridContainer');
+      const filtered = activeHookCategoryFilter ? list.filter(h => h.category === activeHookCategoryFilter) : list;
+      if (!filtered || filtered.length === 0) {
+        container.innerHTML = '<div style="padding: 20px; color: var(--muted); font-size: 13px;">该分类下暂无模板</div>';
+        return;
+      }
+      container.innerHTML = filtered.map(h => `
+        <div class="x-card" style="padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span class="x-badge" style="background: rgba(0, 186, 124, 0.15); color: var(--x-green);">${escapeHtml(h.category)}</span>
+              <span style="font-size: 11px; color: var(--muted);">已仿写 ${h.usage_count} 次</span>
+            </div>
+            <div style="font-weight: 700; font-size: 14px; color: var(--text-strong); line-height: 1.45; margin-bottom: 6px;">
+              ${escapeHtml(h.hook_template)}
+            </div>
+            <div style="font-size: 12px; color: var(--muted); line-height: 1.4;">
+              💡 范例：${escapeHtml(h.example_text || '围绕痛点展开')}
+            </div>
+          </div>
+          <button class="x-btn x-btn-secondary" style="width: 100%; padding: 7px; font-size: 12px; font-weight: 600;" onclick="selectHookForGen(${h.id}, '${escapeHtml(h.hook_template).replace(/'/g, "\\'")}')">
+            ⚡ 选定此模板一键仿写
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function selectHookForGen(hookId, template) {
+      currentSelectedHook = { id: hookId, template };
+      document.getElementById('hookWriterSection').style.display = 'block';
+      document.getElementById('hookWriterTemplate').value = template;
+      document.getElementById('hookWriterTopic').focus();
+      document.getElementById('hookWriterSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function executeHookGeneration() {
+      if (!currentSelectedHook) return;
+      const topic = document.getElementById('hookWriterTopic').value.trim();
+      showToast('大模型正在结合人设语气深度构思推文...', 'info');
+      try {
+        const res = await apiCall('/api/growth/hooks/generate', 'POST', {
+          hook_id: currentSelectedHook.id,
+          hook_text: currentSelectedHook.template,
+          topic: topic
+        });
+        if (res.ok) {
+          document.getElementById('hookWriterResultBox').style.display = 'block';
+          document.getElementById('hookWriterResultText').value = res.content;
+          showToast('推文生成成功！', 'success');
+        } else {
+          showToast(res.message || '生成失败', 'error');
+        }
+      } catch (e) {
+        showToast('生成请求异常，请检查网络或模式', 'error');
+      }
+    }
+
+    async function sendHookTweetToQueue() {
+      const content = document.getElementById('hookWriterResultText').value.trim();
+      const topic = document.getElementById('hookWriterTopic').value.trim() || '爆款仿写';
+      if (!content) return;
+      const res = await apiCall('/api/post/queue/add', 'POST', { content, topic });
+      if (res.ok) {
+        showToast('已成功送入原创发帖队列，等待排程发布！', 'success');
+        pollState();
+      } else {
+        showToast(res.message || '入队失败', 'error');
+      }
+    }
+
+    function renderPersonas(list, active) {
+      const container = document.getElementById('personaListContainer');
+      if (!list || list.length === 0) return;
+      container.innerHTML = list.map(p => `
+        <div class="x-card" style="padding: 16px; border: 1px solid ${p.is_active ? 'var(--x-blue)' : 'var(--border)'}; border-radius: 12px; background: ${p.is_active ? 'rgba(29, 155, 240, 0.05)' : 'var(--surface)'};">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-weight: 700; font-size: 15px; color: var(--text-strong);">${escapeHtml(p.name)}</span>
+              ${p.is_active ? '<span class="x-badge" style="background: var(--x-blue); color: #fff;">当前使用中</span>' : ''}
+            </div>
+            ${!p.is_active ? `<button class="x-btn x-btn-ghost" style="padding: 4px 10px; font-size: 12px; color: var(--x-blue);" onclick="setActivePersona(${p.id})">设为激活</button>` : ''}
+          </div>
+          <div style="font-size: 12px; color: var(--text); margin-bottom: 6px; font-weight: 600;">
+            语气特征：<span style="color: var(--muted); font-weight: normal;">${escapeHtml(p.tone_description)}</span>
+          </div>
+          <div style="font-size: 11px; color: var(--muted); line-height: 1.4; background: rgba(0,0,0,0.3); padding: 8px; border-radius: 6px;">
+            <strong>提示词指令：</strong>${escapeHtml(p.prompt_modifiers)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function cloneVoicePersona() {
+      const samples = document.getElementById('personaSampleInput').value.trim();
+      if (!samples) {
+        showToast('请至少粘贴 1~2 条你过去撰写的高赞推文样本', 'error');
+        return;
+      }
+      showToast('正在分析推文用词特征并提炼专属语言风格...', 'info');
+      try {
+        const res = await apiCall('/api/growth/personas/clone', 'POST', { sample_texts: samples });
+        if (res.ok) {
+          showToast(`成功克隆并激活专属语气人设：${res.persona.name}`, 'success');
+          document.getElementById('personaSampleInput').value = '';
+          loadGrowthLabData();
+        } else {
+          showToast(res.message || '克隆失败', 'error');
+        }
+      } catch (e) {
+        showToast('克隆请求失败，请确认 API Key 或模式配置', 'error');
+      }
+    }
+
+    async function setActivePersona(id) {
+      await apiCall('/api/growth/personas/active', 'POST', { id });
+      showToast('已切换当前创作人设', 'success');
+      loadGrowthLabData();
+    }
+
+    function renderPlugs(list) {
+      const container = document.getElementById('plugListContainer');
+      if (!list || list.length === 0) {
+        container.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--muted); font-size: 13px;">暂无自动追评规则</div>';
+        return;
+      }
+      container.innerHTML = list.map(pl => `
+        <div class="x-list-card" style="display: flex; justify-content: space-between; align-items: center; gap: 14px;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+              <span class="x-badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">触发条件: ${escapeHtml(pl.trigger_type)} &gt; ${pl.trigger_threshold}</span>
+              <span style="font-size: 11px; color: var(--muted);">${new Date(pl.created_at * 1000).toLocaleDateString()}</span>
+            </div>
+            <div style="font-size: 13px; color: var(--text-strong); line-height: 1.4; white-space: pre-wrap;">${escapeHtml(pl.plug_text)}</div>
+          </div>
+          <button class="x-btn x-btn-ghost" style="color: var(--x-red); font-size: 12px;" onclick="deleteAutoPlugRule(${pl.id})">删除</button>
+        </div>
+      `).join('');
+    }
+
+    async function addAutoPlugRule() {
+      const trigger_type = document.getElementById('plugTriggerType').value;
+      const trigger_threshold = parseInt(document.getElementById('plugTriggerThreshold').value) || 1000;
+      const plug_text = document.getElementById('plugInputText').value.trim();
+      if (!plug_text) {
+        showToast('请输入追评引流内容', 'error');
+        return;
+      }
+      const res = await apiCall('/api/growth/plugs/add', 'POST', { trigger_type, trigger_threshold, plug_text });
+      if (res.ok) {
+        showToast('已成功创建自动追评引流规则', 'success');
+        document.getElementById('plugInputText').value = '';
+        loadGrowthLabData();
+      } else {
+        showToast(res.message || '创建失败', 'error');
+      }
+    }
+
+    async function deleteAutoPlugRule(id) {
+      if (!confirm('确定删除该追评规则吗？')) return;
+      await apiCall('/api/growth/plugs/delete', 'POST', { id });
+      showToast('已删除追评规则', 'success');
+      loadGrowthLabData();
     }
 
     // Custom Profile settings load & save

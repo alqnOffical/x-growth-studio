@@ -102,7 +102,80 @@ class Database:
                     created_at REAL
                 )
             """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS target_snipers (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    handle TEXT NOT NULL UNIQUE,
+                    name TEXT NOT NULL,
+                    priority TEXT DEFAULT 'HIGH',
+                    angle TEXT DEFAULT '技术解析与犀利共识',
+                    is_active INTEGER DEFAULT 1,
+                    last_checked REAL DEFAULT 0,
+                    created_at REAL
+                )
+            """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS viral_hooks (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    category TEXT NOT NULL,
+                    hook_template TEXT NOT NULL,
+                    example_text TEXT DEFAULT '',
+                    usage_count INTEGER DEFAULT 0,
+                    created_at REAL
+                )
+            """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS voice_personas (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL,
+                    tone_description TEXT NOT NULL,
+                    sample_texts TEXT DEFAULT '',
+                    prompt_modifiers TEXT NOT NULL,
+                    is_active INTEGER DEFAULT 0,
+                    created_at REAL
+                )
+            """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS auto_plugs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    trigger_type TEXT DEFAULT 'views',
+                    trigger_threshold INTEGER DEFAULT 1000,
+                    plug_text TEXT NOT NULL,
+                    is_active INTEGER DEFAULT 1,
+                    created_at REAL
+                )
+            """)
             conn.commit()
+
+            # Seed default viral hooks if empty
+            cur.execute("SELECT COUNT(*) as cnt FROM viral_hooks")
+            if cur.fetchone()["cnt"] == 0:
+                default_hooks = [
+                    ("反常识反直觉", "大多数人以为 [X]，但在真实实践中，真相完全相反：", "大多数人以为做产品最难的是代码，但在真实实践中，真相完全相反：最难的是把东西卖给第一个不认识你的人。", 12),
+                    ("从0到1复盘", "我是如何在没有 [资源/团队] 的情况下，用 [时间] 做到了 [成果]：", "我是如何在没有外部融资的情况下，用 4 个月打造了月入 $5k 的出海微 SaaS：以下是 7 点避坑指南：", 28),
+                    ("神级工具清单", "如果你还在手动 [重复任务]，这 [N] 个工具能帮你省下 80% 的时间：", "如果你还在手动回复推特与排程发帖，这 5 个开源自动化工具能帮你省下 80% 的时间：建议收藏备用：", 45),
+                    ("避坑避雷指南", "在过去的 [时间] 里，我踩过最大的 [N] 个坑。如果重新来过，我绝不会碰：", "在独立开发的过去 1 年里，我踩过最大的 4 个坑。如果重新来过，我绝不会碰这些虚假的 vanity metrics：", 19),
+                    ("未来趋势洞察", "未来 6-12 个月内，[行业] 将会发生这 3 个不可逆转的巨变：", "未来 6-12 个月内，个人创作者团队将会发生这 3 个不可逆转的巨变：你必须提前布局。", 33),
+                    ("效率认知突破", "停止把时间浪费在 [低效做法] 上了。聪明人只专注做好这 [N] 件事：", "停止把时间浪费在每天盲目刷时间线上。顶尖 𝕏 创作者只专注做好这 3 件事：", 52)
+                ]
+                for cat, hook, ex, u in default_hooks:
+                    cur.execute("INSERT INTO viral_hooks (category, hook_template, example_text, usage_count, created_at) VALUES (?, ?, ?, ?, ?)",
+                                (cat, hook, ex, u, time.time()))
+                conn.commit()
+
+            # Seed default personas if empty
+            cur.execute("SELECT COUNT(*) as cnt FROM voice_personas")
+            if cur.fetchone()["cnt"] == 0:
+                default_personas = [
+                    ("极客架构师 (硬核技术)", "行文冷静、直击底层架构细节、客观、逻辑严谨、推崇工程简洁性", "Talk is cheap. Show me the code.", "语气专业客观，偏好工程术语，逻辑严谨，多用数据与架构图支撑观点，不浮夸，零废话。", 1),
+                    ("敏锐商业出海者", "实战主义、关注商业闭环与现金流、真诚坦率分享数据、极具行动力", "做真实能赚钱的小生意，不追求虚假的估值。", "语气实战接地气，多谈现金流、获客成本、转化率与真实交付，推崇快速迭代验证。", 0),
+                    ("幽默毒舌观察家", "思维敏捷、幽默风趣、反讽科技圈浮夸泡沫、擅长一针见血拆台", "又一个融了 1 亿美金只为了做一个 wrapper 的伟大创业者。", "风格幽默风趣，擅长借题发挥与机智幽默的吐槽，观点犀利但态度友善，极具互动吸引力。", 0),
+                    ("温暖成长同路人", "真诚鼓励、同理心强、善于提问引发思考、积极探讨共同进步", "每一步都不算白走，大家都是这么过来的。", "充满同理心与温度，善于倾听和提出富有洞察力的问题，赞美真诚，鼓励交流与共创。", 0)
+                ]
+                for name, desc, sample, prompt_mod, is_act in default_personas:
+                    cur.execute("INSERT INTO voice_personas (name, tone_description, sample_texts, prompt_modifiers, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                                (name, desc, sample, prompt_mod, is_act, time.time()))
+                conn.commit()
 
             # Ensure master password exists (default: admin123)
             cur.execute("SELECT value FROM settings WHERE key = 'master_password_hash'")
@@ -530,6 +603,152 @@ class Database:
             conn = self._get_conn()
             cur = conn.cursor()
             cur.execute("DELETE FROM schedules WHERE id = ?", (schedule_id,))
+            conn.commit()
+            conn.close()
+            return True
+
+    # --- Growth Lab: KOL Snipers ---
+    def list_snipers(self) -> list[dict]:
+        with self._lock:
+            conn = self._get_conn()
+            cur = conn.cursor()
+            cur.execute("SELECT * FROM target_snipers ORDER BY id DESC")
+            rows = [dict(r) for r in cur.fetchall()]
+            conn.close()
+            return rows
+
+    def add_sniper(self, handle: str, name: str, priority: str = "HIGH", angle: str = "技术解析与犀利共识") -> int:
+        handle = handle.strip()
+        if not handle.startswith("@"):
+            handle = "@" + handle
+        with self._lock:
+            conn = self._get_conn()
+            cur = conn.cursor()
+            cur.execute("""
+                INSERT OR REPLACE INTO target_snipers (handle, name, priority, angle, is_active, last_checked, created_at)
+                VALUES (?, ?, ?, ?, 1, ?, ?)
+            """, (handle, name.strip() or handle, priority.strip(), angle.strip(), time.time(), time.time()))
+            sid = cur.lastrowid
+            conn.commit()
+            conn.close()
+            return sid
+
+    def delete_sniper(self, sniper_id: int) -> bool:
+        with self._lock:
+            conn = self._get_conn()
+            cur = conn.cursor()
+            cur.execute("DELETE FROM target_snipers WHERE id = ?", (sniper_id,))
+            conn.commit()
+            conn.close()
+            return True
+
+    def toggle_sniper(self, sniper_id: int, is_active: bool) -> bool:
+        with self._lock:
+            conn = self._get_conn()
+            cur = conn.cursor()
+            cur.execute("UPDATE target_snipers SET is_active = ? WHERE id = ?", (1 if is_active else 0, sniper_id))
+            conn.commit()
+            conn.close()
+            return True
+
+    # --- Growth Lab: Viral Hooks ---
+    def list_viral_hooks(self, category: str = "") -> list[dict]:
+        with self._lock:
+            conn = self._get_conn()
+            cur = conn.cursor()
+            if category:
+                cur.execute("SELECT * FROM viral_hooks WHERE category = ? ORDER BY usage_count DESC, id DESC", (category,))
+            else:
+                cur.execute("SELECT * FROM viral_hooks ORDER BY usage_count DESC, id DESC")
+            rows = [dict(r) for r in cur.fetchall()]
+            conn.close()
+            return rows
+
+    def add_viral_hook(self, category: str, hook_template: str, example_text: str = "") -> int:
+        with self._lock:
+            conn = self._get_conn()
+            cur = conn.cursor()
+            cur.execute("INSERT INTO viral_hooks (category, hook_template, example_text, usage_count, created_at) VALUES (?, ?, ?, 0, ?)",
+                        (category.strip(), hook_template.strip(), example_text.strip(), time.time()))
+            hid = cur.lastrowid
+            conn.commit()
+            conn.close()
+            return hid
+
+    def increment_hook_usage(self, hook_id: int):
+        with self._lock:
+            conn = self._get_conn()
+            cur = conn.cursor()
+            cur.execute("UPDATE viral_hooks SET usage_count = usage_count + 1 WHERE id = ?", (hook_id,))
+            conn.commit()
+            conn.close()
+
+    # --- Growth Lab: Voice Personas ---
+    def list_personas(self) -> list[dict]:
+        with self._lock:
+            conn = self._get_conn()
+            cur = conn.cursor()
+            cur.execute("SELECT * FROM voice_personas ORDER BY id ASC")
+            rows = [dict(r) for r in cur.fetchall()]
+            conn.close()
+            return rows
+
+    def set_active_persona(self, persona_id: int) -> bool:
+        with self._lock:
+            conn = self._get_conn()
+            cur = conn.cursor()
+            cur.execute("UPDATE voice_personas SET is_active = 0")
+            cur.execute("UPDATE voice_personas SET is_active = 1 WHERE id = ?", (persona_id,))
+            conn.commit()
+            conn.close()
+            return True
+
+    def get_active_persona(self) -> dict | None:
+        with self._lock:
+            conn = self._get_conn()
+            cur = conn.cursor()
+            cur.execute("SELECT * FROM voice_personas WHERE is_active = 1 LIMIT 1")
+            row = cur.fetchone()
+            conn.close()
+            return dict(row) if row else None
+
+    def add_persona(self, name: str, tone_description: str, prompt_modifiers: str, sample_texts: str = "") -> int:
+        with self._lock:
+            conn = self._get_conn()
+            cur = conn.cursor()
+            cur.execute("INSERT INTO voice_personas (name, tone_description, prompt_modifiers, sample_texts, is_active, created_at) VALUES (?, ?, ?, ?, 0, ?)",
+                        (name.strip(), tone_description.strip(), prompt_modifiers.strip(), sample_texts.strip(), time.time()))
+            pid = cur.lastrowid
+            conn.commit()
+            conn.close()
+            return pid
+
+    # --- Growth Lab: Auto Plugs ---
+    def list_auto_plugs(self) -> list[dict]:
+        with self._lock:
+            conn = self._get_conn()
+            cur = conn.cursor()
+            cur.execute("SELECT * FROM auto_plugs ORDER BY id DESC")
+            rows = [dict(r) for r in cur.fetchall()]
+            conn.close()
+            return rows
+
+    def add_auto_plug(self, trigger_type: str, trigger_threshold: int, plug_text: str) -> int:
+        with self._lock:
+            conn = self._get_conn()
+            cur = conn.cursor()
+            cur.execute("INSERT INTO auto_plugs (trigger_type, trigger_threshold, plug_text, is_active, created_at) VALUES (?, ?, ?, 1, ?)",
+                        (trigger_type.strip(), int(trigger_threshold), plug_text.strip(), time.time()))
+            aid = cur.lastrowid
+            conn.commit()
+            conn.close()
+            return aid
+
+    def delete_auto_plug(self, plug_id: int) -> bool:
+        with self._lock:
+            conn = self._get_conn()
+            cur = conn.cursor()
+            cur.execute("DELETE FROM auto_plugs WHERE id = ?", (plug_id,))
             conn.commit()
             conn.close()
             return True

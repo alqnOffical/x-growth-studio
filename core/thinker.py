@@ -505,3 +505,101 @@ class ContextualThinker:
             return ("本地·涨粉互动", random.choice(["已回，常来常往", "欢迎新朋友", "多交流多互动"]))
 
         return ("本地·高情商互动", random.choice(["哈哈说到心坎里了", "知音啊，必须握个手", "今天又是元气满满的一天", "感谢支持，常来串门"]))
+
+    # =========================================================================
+    # MODULE 4: Growth Lab Intelligence (爆款雷达 & 狙击手决策)
+    # =========================================================================
+    @classmethod
+    def generate_hook_post(cls, hook_text: str, topic: str) -> str:
+        active_persona = db.get_active_persona()
+        persona_prompt = ""
+        if active_persona:
+            persona_prompt = f"\n当前拟定语气人设：【{active_persona['name']}】 - {active_persona['prompt_modifiers']}"
+
+        prompt = f"""你是一名在 𝕏 (Twitter) 拥有数十万真实互动粉丝的顶尖知识型创作者。
+请使用以下爆款开头钩子（Hook），围绕主题「{topic or '科技出海与智能自动化'}」，创作一条极具传播力、高价值感、引发疯狂收藏与转发的完整推文。
+
+【开头必用钩子】：{hook_text}
+{persona_prompt}
+
+【严格要求】：
+1. 紧贴钩子展开，层层递进，采用清晰易读的短句，可适当带 1-2 个精准 Emoji 与换行。
+2. 严禁假大空的套话，给出具体的行动步骤、认知反差或干货清单。
+3. 结尾设置一个能引发评论区探讨的自然收尾或提问。
+4. 字数控制在 120 ~ 240 字以内。
+5. 直接输出推文正文，严禁带有引号或任何前后解释。"""
+
+        mode = db.get_setting("think_mode", "local").strip()
+        if mode == "api":
+            active_provider = db.get_decrypted_active_provider(cls.ACTIVE_SESSION_PWD)
+            if active_provider and active_provider.get("api_key"):
+                url = f"{active_provider['api_base'].rstrip('/')}/chat/completions"
+                headers = {"Content-Type": "application/json", "Authorization": f"Bearer {active_provider['api_key']}"}
+                payload = {
+                    "model": active_provider["model"],
+                    "messages": [
+                        {"role": "system", "content": "你是一名专注于高质量增长的顶级 𝕏 创作者，精通制造认知反差与高价值干货推文。"},
+                        {"role": "user", "content": prompt}
+                    ],
+                    "temperature": 0.85,
+                    "max_tokens": 400
+                }
+                try:
+                    req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
+                    with urllib.request.urlopen(req, timeout=15) as resp:
+                        res = json.loads(resp.read().decode("utf-8"))
+                        text = res["choices"][0]["message"]["content"].strip()
+                        return text.strip('"\'')
+                except Exception as e:
+                    db.log("WARN", f"API 仿写推文失败: {e}，使用本地启发式合成")
+
+        # Local fallback heuristic generator
+        return f"""{hook_text}
+
+1. 90% 的焦虑来源于低效的重复执行，而非认知不足。
+2. 搭建属于自己的轻量自动化流，把精力释放给深度思考。
+3. 建立正向反馈闭环：从解决一个具体真实的小问题开始，持续复利。
+
+你最近在哪个关键环节卡得最久？评论区交流一下避坑心得。"""
+
+    @classmethod
+    def clone_voice_persona(cls, sample_texts: str) -> dict:
+        mode = db.get_setting("think_mode", "local").strip()
+        prompt = f"""分析以下创作者在 𝕏 (Twitter) 上发表的历史推文样本，提取其独特的【语言风格指纹】并生成一个人设模型：
+
+【推文样本】：
+{sample_texts[:1500]}
+
+请严格以 JSON 格式输出以下字段，不要输出任何额外文字：
+{{
+  "name": "提炼的人设名称（如：硬核技术实战派、犀利商业观察者等，8字以内）",
+  "tone_description": "语气特征提炼（如：客观理性、短句有力、善用对比与反问、亲和力强，30字以内）",
+  "prompt_modifiers": "给大模型的语气系统微调指令（用于让AI完美克隆该风格的提示词，80字以内）"
+}}"""
+
+        if mode == "api":
+            active_provider = db.get_decrypted_active_provider(cls.ACTIVE_SESSION_PWD)
+            if active_provider and active_provider.get("api_key"):
+                url = f"{active_provider['api_base'].rstrip('/')}/chat/completions"
+                headers = {"Content-Type": "application/json", "Authorization": f"Bearer {active_provider['api_key']}"}
+                payload = {
+                    "model": active_provider["model"],
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.7,
+                    "max_tokens": 300
+                }
+                try:
+                    req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
+                    with urllib.request.urlopen(req, timeout=15) as resp:
+                        res = json.loads(resp.read().decode("utf-8"))
+                        raw_json = res["choices"][0]["message"]["content"].strip()
+                        raw_json = re.sub(r"```json\s*|\s*```", "", raw_json).strip()
+                        return json.loads(raw_json)
+                except Exception as e:
+                    db.log("WARN", f"AI 克隆人设失败: {e}，使用本地规则分析")
+
+        return {
+            "name": "深度实战派克隆",
+            "tone_description": "短句精炼，行文有穿透力，观点鲜明，极具实战说服力",
+            "prompt_modifiers": "模仿样本中的简短句式，不使用陈词滥调，多谈落地与真实数据，直接切入核心逻辑。"
+        }

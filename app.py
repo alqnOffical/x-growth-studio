@@ -128,6 +128,17 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             })
             return
 
+        # --- Module 5: Growth Lab & Sniper Data ---
+        if parsed.path == "/api/growth/data":
+            self._send_json({
+                "snipers": db.list_snipers(),
+                "viral_hooks": db.list_viral_hooks(),
+                "personas": db.list_personas(),
+                "active_persona": db.get_active_persona(),
+                "auto_plugs": db.list_auto_plugs()
+            })
+            return
+
         self._send_json({"error": "Not found"}, 404)
 
     def do_POST(self):
@@ -497,6 +508,86 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         if parsed.path == "/api/detector/stop":
             ok, msg = limitation_detector.stop()
             self._send_json({"ok": ok, "message": msg})
+            return
+
+        # --- Module 5: Growth Lab POST Handlers ---
+        if parsed.path == "/api/growth/snipers/add":
+            handle = body.get("handle", "")
+            name = body.get("name", "")
+            priority = body.get("priority", "HIGH")
+            angle = body.get("angle", "技术解析与犀利共识")
+            if not handle:
+                self._send_json({"ok": False, "message": "对标账号 Handle 不能为空"})
+                return
+            sid = db.add_sniper(handle, name, priority, angle)
+            db.log("SUCCESS", f"已成功添加 KOL 狙击对标账号: {handle} ({priority})")
+            self._send_json({"ok": True, "id": sid, "message": f"成功添加对标监控: {handle}"})
+            return
+
+        if parsed.path == "/api/growth/snipers/delete":
+            sid = int(body.get("id", 0))
+            db.delete_sniper(sid)
+            self._send_json({"ok": True})
+            return
+
+        if parsed.path == "/api/growth/snipers/toggle":
+            sid = int(body.get("id", 0))
+            is_active = bool(body.get("is_active", True))
+            db.toggle_sniper(sid, is_active)
+            self._send_json({"ok": True})
+            return
+
+        if parsed.path == "/api/growth/hooks/generate":
+            hook_id = int(body.get("hook_id", 0))
+            hook_text = body.get("hook_text", "")
+            topic = body.get("topic", "")
+            if hook_id > 0:
+                db.increment_hook_usage(hook_id)
+            generated = ContextualThinker.generate_hook_post(hook_text, topic)
+            db.log("SUCCESS", f"爆款钩子仿写成功: {topic or '自动选题'} (约 {len(generated)} 字)")
+            self._send_json({"ok": True, "content": generated})
+            return
+
+        if parsed.path == "/api/growth/personas/active":
+            pid = int(body.get("id", 0))
+            db.set_active_persona(pid)
+            db.log("INFO", f"已切换当前创作人设与语气模型 ID: {pid}")
+            self._send_json({"ok": True})
+            return
+
+        if parsed.path == "/api/growth/personas/clone":
+            sample_texts = body.get("sample_texts", "").strip()
+            if not sample_texts:
+                self._send_json({"ok": False, "message": "推文样本不能为空"})
+                return
+            clone_res = ContextualThinker.clone_voice_persona(sample_texts)
+            pid = db.add_persona(
+                name=clone_res.get("name", "个性化克隆人设"),
+                tone_description=clone_res.get("tone_description", "根据样本提炼的专属语气风格"),
+                prompt_modifiers=clone_res.get("prompt_modifiers", ""),
+                sample_texts=sample_texts[:500]
+            )
+            db.set_active_persona(pid)
+            db.log("SUCCESS", f"成功克隆并激活专属语气人设: {clone_res.get('name')}")
+            self._send_json({"ok": True, "persona": clone_res, "id": pid})
+            return
+
+        if parsed.path == "/api/growth/plugs/add":
+            ttype = body.get("trigger_type", "views")
+            thresh = int(body.get("trigger_threshold", 1000))
+            ptext = body.get("plug_text", "").strip()
+            if not ptext:
+                self._send_json({"ok": False, "message": "追评引流内容不能为空"})
+                return
+            aid = db.add_auto_plug(ttype, thresh, ptext)
+            db.log("SUCCESS", f"已添加爆款自动追评漏斗规则: 阈值 {thresh} {ttype}")
+            self._send_json({"ok": True, "id": aid})
+            return
+
+        if parsed.path == "/api/growth/plugs/delete":
+            aid = int(body.get("id", 0))
+            db.delete_auto_plug(aid)
+            self._send_json({"ok": True})
             return
 
         # --- General Testing & System ---
