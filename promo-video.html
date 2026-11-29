@@ -3,18 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>𝕏-Growth Studio | 官方震撼宣传片</title>
+  <title>𝕏-Growth Studio | 官方产品发布片</title>
   <style>
     :root {
       --bg: #000000;
+      --card-bg: rgba(22, 24, 28, 0.82);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-border-glow: rgba(29, 155, 240, 0.35);
       --accent: #1d9bf0;
-      --accent-glow: rgba(29, 155, 240, 0.6);
+      --accent-hover: #1a8cd8;
+      --accent-glow: rgba(29, 155, 240, 0.35);
       --green: #00ba7c;
-      --green-glow: rgba(0, 186, 124, 0.6);
-      --red: #f4212e;
+      --green-glow: rgba(0, 186, 124, 0.35);
       --text: #ffffff;
-      --text-sub: #8b98a5;
-      --border: #2f3336;
+      --text-muted: #8b98a5;
+      --text-dim: #64748b;
     }
 
     * {
@@ -28,17 +31,20 @@
     body, html {
       width: 100%;
       height: 100%;
-      background: #020204;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, sans-serif;
+      background: #060709;
+      /* 采用极致现代、优雅高质感字体族 */
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       color: var(--text);
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
-    /* 影院画幅与震屏容器 */
-    #stage-wrapper {
+    /* 影院画幅（保持平稳，彻底去除无休止抖动） */
+    #theater-frame {
       position: relative;
       width: 100vw;
       height: 56.25vw; /* 16:9 比例 */
@@ -46,37 +52,12 @@
       max-width: 177.78vh;
       background: var(--bg);
       overflow: hidden;
-      box-shadow: 0 0 100px rgba(0, 0, 0, 0.95), 0 0 50px rgba(29, 155, 240, 0.25);
-      border: 1px solid rgba(47, 51, 54, 0.6);
-      transform-origin: center center;
+      box-shadow: 0 0 80px rgba(0, 0, 0, 0.95), 0 0 40px rgba(29, 155, 240, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    /* 震屏动画特效 */
-    .shake-impact {
-      animation: screenShake 0.35s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    }
-    .shake-heavy {
-      animation: heavyShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    }
-
-    @keyframes screenShake {
-      10%, 90% { transform: translate3d(-3px, 2px, 0) rotate(-0.5deg); }
-      20%, 80% { transform: translate3d(4px, -3px, 0) rotate(0.8deg); }
-      30%, 50%, 70% { transform: translate3d(-5px, 4px, 0) rotate(-1deg); }
-      40%, 60% { transform: translate3d(5px, -4px, 0) rotate(0.8deg); }
-      100% { transform: translate3d(0, 0, 0) rotate(0); }
-    }
-
-    @keyframes heavyShake {
-      10%, 90% { transform: translate3d(-8px, 6px, 0) scale(1.02) rotate(-1.5deg); }
-      20%, 80% { transform: translate3d(10px, -7px, 0) scale(1.03) rotate(1.8deg); }
-      30%, 50%, 70% { transform: translate3d(-12px, 8px, 0) scale(1.01) rotate(-2deg); }
-      40%, 60% { transform: translate3d(12px, -8px, 0) scale(1.02) rotate(1.5deg); }
-      100% { transform: translate3d(0, 0, 0) scale(1) rotate(0); }
-    }
-
-    /* 3D 赛博网格与空间粒子 Canvas */
-    #cyber-canvas {
+    /* 背景柔和流光与极简网格 */
+    #ambient-canvas {
       position: absolute;
       top: 0;
       left: 0;
@@ -84,35 +65,37 @@
       height: 100%;
       z-index: 1;
       pointer-events: none;
+      opacity: 0.7;
     }
 
-    /* 全局光爆与暗角层 */
-    #flash-overlay {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: #ffffff;
-      z-index: 80;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.08s ease-out;
-    }
-
+    /* 纯净暗角与光影过渡 */
     .vignette {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
       height: 100%;
-      background: radial-gradient(circle at center, transparent 40%, rgba(0, 0, 0, 0.85) 90%);
-      z-index: 3;
+      background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.75) 100%);
+      z-index: 2;
       pointer-events: none;
     }
 
-    /* 电影场景通用容器 */
-    .scene {
+    /* 单镜头瞬间光晕（仅在主乐段切换时闪烁一次） */
+    #transition-flash {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(29, 155, 240, 0.25);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease-out;
+    }
+
+    /* 电影场景通用容器（丝滑缓动） */
+    .scene-layer {
       position: absolute;
       top: 0;
       left: 0;
@@ -123,335 +106,393 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 40px;
+      padding: 30px;
       opacity: 0;
-      transform: scale(0.92);
+      transform: scale(0.96);
       pointer-events: none;
-      transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .scene.active {
+    .scene-layer.active {
       opacity: 1;
       transform: scale(1);
       pointer-events: auto;
     }
 
-    /* 动态超大字排版 (Kinetic Typography) */
-    .kinetic-title {
-      font-size: 4.6rem;
-      font-weight: 900;
-      line-height: 1.1;
-      text-align: center;
-      letter-spacing: -0.03em;
+    /* 顶级质感标题排版 */
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      background: linear-gradient(180deg, #ffffff 30%, #a1a1aa 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-shadow: 0 0 40px rgba(255, 255, 255, 0.3);
+      background: rgba(29, 155, 240, 0.1);
+      border: 1px solid rgba(29, 155, 240, 0.35);
+      color: #38bdf8;
       margin-bottom: 20px;
     }
 
-    .kinetic-word {
-      display: inline-block;
-      transition: transform 0.2s, color 0.2s;
-    }
-
-    .neon-cyan {
-      background: linear-gradient(135deg, #38bdf8 0%, #1d9bf0 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 25px rgba(29, 155, 240, 0.8));
-    }
-
-    .neon-green {
-      background: linear-gradient(135deg, #34d399 0%, #00ba7c 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 25px rgba(0, 186, 124, 0.8));
-    }
-
-    .kinetic-sub {
-      font-size: 1.55rem;
-      font-weight: 600;
-      color: #94a3b8;
+    .hero-heading {
+      font-size: 3.8rem;
+      font-weight: 800;
+      line-height: 1.15;
       text-align: center;
-      max-width: 860px;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+      background: linear-gradient(180deg, #ffffff 40%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 1.35rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      text-align: center;
+      max-width: 780px;
       line-height: 1.6;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
     }
 
-    /* 科技扫描条与雷达卡 */
-    .hud-scanner-container {
+    /* 高品质浏览器模拟框 (Mac/Win 极简质感) */
+    .browser-frame {
       width: 760px;
-      background: rgba(15, 18, 24, 0.88);
-      border: 1px solid rgba(29, 155, 240, 0.5);
-      border-radius: 16px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 40px rgba(29, 155, 240, 0.2);
-      padding: 24px;
-      position: relative;
-      overflow: hidden;
+      background: rgba(18, 20, 24, 0.92);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.8), 0 0 35px rgba(29, 155, 240, 0.15);
       margin-top: 24px;
-      backdrop-filter: blur(16px);
+      overflow: hidden;
+      backdrop-filter: blur(20px);
     }
 
-    .laser-line {
+    .browser-bar {
+      height: 36px;
+      background: rgba(28, 31, 38, 0.9);
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 8px;
+    }
+
+    .traffic-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .browser-url-pill {
+      flex: 1;
+      max-width: 380px;
+      margin: 0 auto;
+      height: 22px;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-family: "SF Mono", "Fira Code", monospace;
+      color: #94a3b8;
+    }
+
+    .browser-body {
+      padding: 24px;
+      text-align: left;
+    }
+
+    /* 真实推文交互卡片 */
+    .tweet-card {
+      background: #000000;
+      border: 1px solid rgba(47, 51, 54, 0.7);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      gap: 14px;
+      position: relative;
+    }
+
+    .tweet-scanner {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
-      height: 3px;
-      background: linear-gradient(90deg, transparent, #1d9bf0, #38bdf8, #1d9bf0, transparent);
-      box-shadow: 0 0 15px #1d9bf0, 0 0 30px #38bdf8;
-      animation: laserSweep 2s ease-in-out infinite;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #1d9bf0, #00ba7c, transparent);
+      box-shadow: 0 0 12px #1d9bf0;
+      animation: scanSweep 2s ease-in-out infinite;
     }
 
-    @keyframes laserSweep {
-      0% { top: 0%; opacity: 0.2; }
+    @keyframes scanSweep {
+      0% { top: 0%; opacity: 0.3; }
       50% { top: 96%; opacity: 1; }
-      100% { top: 0%; opacity: 0.2; }
+      100% { top: 0%; opacity: 0.3; }
     }
 
-    /* 模拟博文卡片 */
-    .mock-tweet {
-      display: flex;
-      gap: 14px;
-      text-align: left;
-    }
-
-    .mock-avatar {
-      width: 46px;
-      height: 46px;
+    .tweet-avatar {
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #1d9bf0, #00ba7c);
+      background: #1d9bf0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 900;
-      font-size: 1.2rem;
+      font-weight: 700;
       color: #fff;
     }
 
-    .mock-body {
-      flex: 1;
-    }
-
-    .mock-user {
+    .tweet-user {
+      font-size: 0.95rem;
       font-weight: 700;
-      font-size: 1rem;
       color: #e7e9ea;
       margin-bottom: 4px;
     }
 
-    .mock-handle {
-      color: #71767b;
-      font-weight: 400;
-    }
-
-    .mock-text {
+    .tweet-text {
       font-size: 1.05rem;
-      line-height: 1.5;
       color: #d1d5db;
+      line-height: 1.5;
       margin-bottom: 12px;
     }
 
-    .ai-inference-badge {
+    /* 拟真打字动态光标 */
+    .typing-reply-box {
+      background: rgba(22, 24, 28, 0.95);
+      border-left: 3px solid #00ba7c;
+      border-radius: 6px;
+      padding: 12px 16px;
+      font-size: 0.96rem;
+      color: #e7e9ea;
+      line-height: 1.5;
+    }
+
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: #00ba7c;
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* 360 度圆环增长雷达动效 */
+    .radar-showcase {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      margin-top: 24px;
+    }
+
+    .radar-circle {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      border: 1px solid rgba(29, 155, 240, 0.3);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 30px rgba(29, 155, 240, 0.1);
+    }
+
+    .radar-sweep-arm {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(29, 155, 240, 0.35) 0deg, transparent 60deg);
+      animation: rotateSweep 2.5s linear infinite;
+    }
+
+    @keyframes rotateSweep {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .radar-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      width: 440px;
+    }
+
+    .radar-stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      text-align: left;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .stat-num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 终章压轴：顶级 GitHub 玻璃拟态卡片 */
+    .github-climax-card {
+      background: radial-gradient(circle at 50% 0%, rgba(29, 155, 240, 0.18) 0%, rgba(18, 20, 24, 0.95) 75%);
+      border: 1px solid rgba(29, 155, 240, 0.4);
+      border-radius: 24px;
+      padding: 44px 50px;
+      width: 820px;
+      text-align: center;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.9), 0 0 50px rgba(29, 155, 240, 0.2);
+    }
+
+    .repo-address-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 8px;
-      background: rgba(0, 186, 124, 0.15);
-      border: 1px solid #00ba7c;
-      color: #00ba7c;
-      font-family: monospace;
-      font-size: 0.88rem;
-      font-weight: bold;
-    }
-
-    /* 4-矩阵快速冲击卡片群 */
-    .matrix-fast-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 18px;
-      width: 92%;
-      max-width: 1020px;
-      margin-top: 32px;
-    }
-
-    .matrix-card {
-      background: rgba(22, 24, 28, 0.9);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px 18px;
-      text-align: left;
-      position: relative;
+      gap: 14px;
+      background: #090a0d;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 14px 28px;
+      margin: 22px 0 28px;
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #38bdf8;
+      cursor: pointer;
       transition: all 0.25s;
     }
 
-    .matrix-card.highlight-card {
-      border-color: var(--accent);
-      box-shadow: 0 0 30px rgba(29, 155, 240, 0.4);
-      transform: translateY(-6px) scale(1.04);
-      background: rgba(29, 155, 240, 0.12);
+    .repo-address-pill:hover {
+      border-color: #38bdf8;
+      box-shadow: 0 0 25px rgba(29, 155, 240, 0.4);
+      transform: translateY(-2px);
     }
 
-    .counter-value {
-      font-size: 3.2rem;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      color: #ffffff;
-      margin-top: 8px;
-      letter-spacing: -0.03em;
-    }
-
-    /* 最终高潮 GitHub 赛博展台 */
-    .finale-box {
-      background: radial-gradient(circle at 50% 20%, rgba(29, 155, 240, 0.25) 0%, rgba(10, 12, 16, 0.98) 80%);
-      border: 2px solid rgba(29, 155, 240, 0.6);
-      border-radius: 28px;
-      padding: 48px 56px;
-      width: 900px;
-      text-align: center;
-      box-shadow: 0 30px 80px rgba(0,0,0,0.9), 0 0 80px rgba(29, 155, 240, 0.35);
-      position: relative;
-      animation: floatBreath 4s ease-in-out infinite;
-    }
-
-    @keyframes floatBreath {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-
-    .repo-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 16px;
-      background: #08090c;
-      border: 1.5px solid rgba(29, 155, 240, 0.5);
-      border-radius: 14px;
-      padding: 16px 32px;
-      margin: 24px 0 28px;
-      font-family: "Fira Code", monospace;
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: #38bdf8;
-      box-shadow: 0 0 25px rgba(29, 155, 240, 0.25);
-      cursor: pointer;
-      transition: all 0.3s;
-    }
-
-    .repo-pill:hover {
-      border-color: #ffffff;
-      box-shadow: 0 0 40px rgba(29, 155, 240, 0.6);
-      transform: scale(1.03);
-    }
-
-    .btn-group {
+    .cta-btn-row {
       display: flex;
       justify-content: center;
-      gap: 18px;
+      gap: 16px;
     }
 
-    .btn-action {
+    .cta-btn {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      padding: 16px 36px;
+      padding: 14px 34px;
       border-radius: 9999px;
-      font-size: 1.1rem;
-      font-weight: 800;
+      font-size: 1.05rem;
+      font-weight: 700;
       cursor: pointer;
       border: none;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .btn-star {
+    .btn-white {
       background: #ffffff;
       color: #000000;
-      box-shadow: 0 0 30px rgba(255, 255, 255, 0.4);
+      box-shadow: 0 4px 20px rgba(255, 255, 255, 0.3);
     }
 
-    .btn-star:hover {
-      transform: scale(1.08) translateY(-2px);
-      box-shadow: 0 0 50px rgba(255, 255, 255, 0.7);
+    .btn-white:hover {
+      background: #f1f5f9;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(255, 255, 255, 0.5);
     }
 
-    .btn-clone {
-      background: rgba(29, 155, 240, 0.15);
-      border: 1px solid var(--accent);
+    .btn-outline {
+      background: transparent;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-outline:hover {
+      border-color: #38bdf8;
       color: #38bdf8;
+      background: rgba(29, 155, 240, 0.1);
+      transform: translateY(-2px);
     }
 
-    .btn-clone:hover {
-      background: rgba(29, 155, 240, 0.35);
-      transform: scale(1.05) translateY(-2px);
-    }
-
-    /* 底部电影控制条 */
-    #bottom-bar {
+    /* 底部播放进度条 */
+    #dock-bar {
       position: absolute;
       bottom: 0;
       left: 0;
       width: 100%;
-      height: 58px;
-      background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.9) 60%);
+      height: 52px;
+      background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.9) 70%);
       z-index: 50;
       display: flex;
       align-items: center;
-      padding: 0 28px;
-      gap: 18px;
+      padding: 0 24px;
+      gap: 16px;
     }
 
-    .bar-btn {
+    .dock-btn {
       background: none;
       border: none;
       color: #fff;
       cursor: pointer;
-      width: 36px;
-      height: 36px;
+      width: 32px;
+      height: 32px;
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: 50%;
-      transition: background 0.2s, transform 0.1s;
+      transition: background 0.15s;
     }
 
-    .bar-btn:hover {
-      background: rgba(255, 255, 255, 0.2);
-      transform: scale(1.1);
+    .dock-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
     }
 
-    .track-wrap {
+    .scrub-track {
       flex: 1;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.2);
+      height: 4px;
+      background: rgba(255, 255, 255, 0.15);
       border-radius: 999px;
-      cursor: pointer;
       position: relative;
+      cursor: pointer;
     }
 
-    .track-fill {
+    .scrub-progress {
       height: 100%;
-      background: linear-gradient(90deg, #1d9bf0, #00ba7c);
+      background: #1d9bf0;
       width: 0%;
       border-radius: 999px;
-      box-shadow: 0 0 12px #1d9bf0;
+      box-shadow: 0 0 10px #1d9bf0;
     }
 
-    .timer-text {
-      font-size: 0.88rem;
-      font-family: monospace;
+    .time-digits {
+      font-size: 0.82rem;
+      font-family: "SF Mono", monospace;
       color: #94a3b8;
     }
 
-    /* 启动遮罩 */
-    #start-gate {
+    /* 启动蒙层 */
+    #start-screen {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
       height: 100%;
-      background: radial-gradient(circle at center, #0a0e17 0%, #000000 90%);
+      background: radial-gradient(circle at center, #0d1117 0%, #000000 85%);
       z-index: 100;
       display: flex;
       flex-direction: column;
@@ -461,219 +502,215 @@
       transition: opacity 0.4s ease;
     }
 
-    .giant-action-btn {
+    .start-pill-btn {
       display: inline-flex;
       align-items: center;
-      gap: 16px;
-      padding: 22px 52px;
+      gap: 12px;
+      padding: 18px 44px;
       background: #ffffff;
       color: #000000;
       border-radius: 9999px;
-      font-size: 1.45rem;
-      font-weight: 900;
-      letter-spacing: -0.01em;
-      box-shadow: 0 0 50px rgba(255, 255, 255, 0.5), 0 0 80px rgba(29, 155, 240, 0.4);
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      font-size: 1.25rem;
+      font-weight: 700;
+      box-shadow: 0 0 40px rgba(255, 255, 255, 0.4), 0 0 80px rgba(29, 155, 240, 0.25);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .giant-action-btn:hover {
-      transform: scale(1.09);
-      box-shadow: 0 0 80px rgba(255, 255, 255, 0.8), 0 0 120px rgba(29, 155, 240, 0.7);
+    .start-pill-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 60px rgba(255, 255, 255, 0.7);
     }
   </style>
 </head>
 <body>
 
-  <div id="stage-wrapper">
-    <!-- 3D 赛博穿梭 Canvas -->
-    <canvas id="cyber-canvas"></canvas>
-    <!-- 全屏光爆层 -->
-    <div id="flash-overlay"></div>
-    <!-- 电影暗角 -->
+  <div id="theater-frame">
+    <!-- 背景流光与微粒子 -->
+    <canvas id="ambient-canvas"></canvas>
+    <!-- 转场瞬间光晕层 -->
+    <div id="transition-flash"></div>
     <div class="vignette"></div>
 
-    <!-- 00:00 - 00:04 序章：悬疑与心跳引爆 -->
-    <section class="scene active" id="sc-intro">
-      <div style="font-size: 1.1rem; letter-spacing: 0.2em; color: #71767b; font-weight: 700; margin-bottom: 18px;">2026 · CREATOR EVOLUTION</div>
-      <h1 class="kinetic-title" id="intro-line-1" style="font-size: 3.8rem;">人类的精力是有极限的。</h1>
-      <p class="kinetic-sub" id="intro-line-2" style="font-size: 1.6rem; opacity: 0; transition: opacity 0.5s;">但你的影响力，<span class="neon-cyan">绝不该有上限。</span></p>
+    <!-- 00:00 - 00:06 乐章 I：痛点共鸣与引子 -->
+    <section class="scene-layer active" id="act-1">
+      <div class="hero-tag">⚡ AUTONOMOUS CREATOR AGENT</div>
+      <h1 class="hero-heading" id="act1-title">还在靠手动死磕 𝕏 增长？</h1>
+      <p class="hero-sub" id="act1-sub">精力终有上限，但你的影响力不该止步于此。<br>搭载双引擎决策系统的新一代开源增长智能体。</p>
     </section>
 
-    <!-- 00:04 - 00:11 第一幕：THE DROP · CDP 零泄漏原生直连 -->
-    <section class="scene" id="sc-drop-1">
-      <div style="display: flex; gap: 8px; margin-bottom: 16px;">
-        <span style="background: rgba(29,155,240,0.2); color:#38bdf8; padding: 4px 14px; border-radius: 999px; font-weight: bold; font-size: 0.85rem; border: 1px solid #1d9bf0;">⚡ LOCAL CDP ENGINE</span>
+    <!-- 00:06 - 00:14 乐章 II：纯本地 CDP 原生直连 -->
+    <section class="scene-layer" id="act-2">
+      <div class="hero-tag" style="border-color: rgba(0, 186, 124, 0.4); color: #00ba7c; background: rgba(0, 186, 124, 0.1);">
+        🛡️ ZERO CLOUD LEAK · 100% LOCAL CDP
       </div>
-      <h1 class="kinetic-title">
-        <span class="kinetic-word neon-cyan">纯本地直连</span> · <span class="kinetic-word neon-green">零凭据泄露</span>
-      </h1>
-      <p class="kinetic-sub">告别抓包黑盒与危险的远程密码注入。底层直通 AdsPower 原生 CDP 协议。</p>
+      <h1 class="hero-heading" style="font-size: 3.4rem;">纯本地运行 · 零凭据外发</h1>
+      <p class="hero-sub">底层直通 AdsPower 本地 CDP 协议。不碰密码，不导 Cookie，零云端封号风险。</p>
 
-      <div class="hud-scanner-container" style="max-height: 240px; text-align: left; font-family: monospace; font-size: 0.95rem; color: #94a3b8; line-height: 1.8;">
-        <div class="laser-line"></div>
-        <div style="color: #38bdf8; font-weight: bold;">[CONNECTED] ws://127.0.0.1:50325/devtools/browser/k18302_sec</div>
-        <div>&gt; Hooking DevTools protocol: Page, Runtime, Input, DOM... <span style="color:#00ba7c;">OK</span></div>
-        <div>&gt; Human-like curve typing simulation: <span style="color:#00ba7c;">85 WPM with Gaussian Jitter</span></div>
-        <div>&gt; Security Audit: <span style="color:#00ba7c; font-weight: bold;">0 COOKIES SENT TO CLOUD · ZERO PASSWORDS SAVED</span></div>
+      <div class="browser-frame">
+        <div class="browser-bar">
+          <div class="traffic-dot" style="background:#ff5f56;"></div>
+          <div class="traffic-dot" style="background:#ffbd2e;"></div>
+          <div class="traffic-dot" style="background:#27c93f;"></div>
+          <div class="browser-url-pill">http://127.0.0.1:50325 (AdsPower Local CDP)</div>
+        </div>
+        <div class="browser-body" style="font-family: 'SF Mono', monospace; font-size: 0.92rem; line-height: 1.8; color: #94a3b8;">
+          <div><span style="color: #38bdf8;">[INIT]</span> Connecting Local DevTools Session... <span style="color:#00ba7c;">OK</span></div>
+          <div><span style="color: #38bdf8;">[CDP]</span> Target Profile Attached: <span style="color: #e2e8f0;">profile_id="k18302"</span></div>
+          <div><span style="color: #38bdf8;">[AUTH]</span> Fingerprint Consistent: <span style="color:#00ba7c;">Canvas, WebGL, Audio Verified</span></div>
+          <div><span style="color: #38bdf8;">[SEC]</span> Remote Cloud Credential Export: <span style="color:#f4212e; font-weight:bold;">BLOCKED (100% Offline Mode)</span></div>
+        </div>
       </div>
     </section>
 
-    <!-- 00:11 - 00:19 第二幕：双引擎决策 · 拒绝机械死板 -->
-    <section class="scene" id="sc-brain">
-      <div style="font-size: 0.9rem; letter-spacing: 0.15em; color: #a78bfa; font-weight: bold; margin-bottom: 12px;">🧠 NEURAL SEMANTIC SYSTEM</div>
-      <h1 class="kinetic-title">不是死板脚本。<br><span class="neon-cyan">是自主思考的高智商智能体。</span></h1>
-      
-      <div class="hud-scanner-container">
-        <div class="laser-line"></div>
-        <div class="mock-tweet">
-          <div class="mock-avatar">𝕏</div>
-          <div class="mock-body">
-            <div class="mock-user">Tech Leader <span class="mock-handle">@future_builder · 2h</span></div>
-            <div class="mock-text">"2026年，AI Agent 彻底改变了软件开发与社交媒体互动，谁还在用死板的定时脚本？"</div>
-            <div style="display: flex; gap: 12px; align-items: center; margin-top: 10px;">
-              <div class="ai-inference-badge">🎯 评论区情绪洞察: 97% 认同</div>
-              <div class="ai-inference-badge" style="border-color:#38bdf8; color:#38bdf8; background:rgba(56,189,248,0.15);">🧠 深度语义共识生成完毕 (1.2s)</div>
-            </div>
-            <div style="margin-top: 14px; padding: 12px; background: rgba(0,0,0,0.6); border-left: 3px solid #00ba7c; border-radius: 4px; font-size: 0.95rem; color: #e7e9ea;">
-              <strong>智能体拟真拟定：</strong> "赞同。核心差异不仅是自动化，而是具备全帖语义共识理解与抗风控节奏感知能力。"
+    <!-- 00:14 - 00:22 乐章 III：双引擎语义决策 · 真人拟真互动 -->
+    <section class="scene-layer" id="act-3">
+      <div class="hero-tag">🧠 DUAL-ENGINE REASONING</div>
+      <h1 class="hero-heading" style="font-size: 3.2rem;">不是机械脚本。<br>是能读懂评论共识的智能体。</h1>
+
+      <div class="browser-frame" style="width: 780px;">
+        <div class="browser-body" style="padding: 18px;">
+          <div class="tweet-card">
+            <div class="tweet-scanner"></div>
+            <div class="tweet-avatar">𝕏</div>
+            <div style="flex:1;">
+              <div class="tweet-user">AI Researcher <span style="color:#71767b; font-weight:normal;">@deep_mindset · 1h</span></div>
+              <div class="tweet-text">"2026年，创作者的核心壁垒是精准输出深度见解，而不是当一台死板的发帖机器。"</div>
+              
+              <div class="typing-reply-box">
+                <div style="font-size: 0.78rem; color: #00ba7c; font-weight: bold; margin-bottom: 6px;">
+                  ⚡ 双引擎语义共识生成 (耗时 1.1s)
+                </div>
+                <span id="act3-typing-text">非常认同。真正的高价值互动需要理解全帖语境与情绪焦点，才能建立真实的粉丝信任。</span>
+                <span class="typing-cursor"></span>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 00:19 - 00:27 第三幕：全矩阵增长爆发 (High-energy Matrix) -->
-    <section class="scene" id="sc-matrix">
-      <div style="font-size: 0.9rem; letter-spacing: 0.15em; color: #f59e0b; font-weight: bold; margin-bottom: 8px;">🚀 FULL GROWTH ECOSYSTEM</div>
-      <h1 class="kinetic-title">全域覆盖 · <span class="neon-green">24/7 矩阵自动化</span></h1>
+    <!-- 00:22 - 00:28 乐章 IV：360度全矩阵增长雷达 -->
+    <section class="scene-layer" id="act-4">
+      <div class="hero-tag" style="border-color: rgba(245, 158, 11, 0.4); color: #f59e0b; background: rgba(245, 158, 11, 0.1);">
+        🚀 AUTONOMOUS GROWTH RADAR
+      </div>
+      <h1 class="hero-heading" style="font-size: 3.2rem;">全矩阵调度 · 24/7 稳健运转</h1>
 
-      <div class="matrix-fast-grid">
-        <div class="matrix-card" id="card-timeline">
-          <div style="font-size: 1.5rem; margin-bottom: 8px;">🌊</div>
-          <div style="font-weight: 700; font-size: 1.1rem;">时间线抢占</div>
-          <div style="font-size: 0.85rem; color: #71767b; margin-top: 4px;">抢占优质博主前排</div>
-          <div class="counter-value" id="val-1">+2,840</div>
+      <div class="radar-showcase">
+        <div class="radar-circle">
+          <div class="radar-sweep-arm"></div>
+          <div style="font-size: 1.8rem; z-index: 2;">𝕏</div>
         </div>
-        <div class="matrix-card" id="card-post">
-          <div style="font-size: 1.5rem; margin-bottom: 8px;">✍️</div>
-          <div style="font-weight: 700; font-size: 1.1rem;">原创定时发布</div>
-          <div style="font-size: 0.85rem; color: #71767b; margin-top: 4px;">高质量连发队列</div>
-          <div class="counter-value" id="val-2">99.8%</div>
-        </div>
-        <div class="matrix-card" id="card-comments">
-          <div style="font-size: 1.5rem; margin-bottom: 8px;">💬</div>
-          <div style="font-weight: 700; font-size: 1.1rem;">主页评论闭环</div>
-          <div style="font-size: 0.85rem; color: #71767b; margin-top: 4px;">激活存量粉丝互动</div>
-          <div class="counter-value" id="val-3">+860</div>
-        </div>
-        <div class="matrix-card" id="card-notif">
-          <div style="font-size: 1.5rem; margin-bottom: 8px;">🔔</div>
-          <div style="font-weight: 700; font-size: 1.1rem;">通知防重响应</div>
-          <div style="font-size: 0.85rem; color: #71767b; margin-top: 4px;">去重拦截保护</div>
-          <div class="counter-value" id="val-4">0 遗漏</div>
+
+        <div class="radar-stats">
+          <div class="radar-stat-card">
+            <div class="stat-label">时间线抢占互动</div>
+            <div class="stat-num" id="stat-replies">+1,420</div>
+          </div>
+          <div class="radar-stat-card">
+            <div class="stat-label">原创推文排程完成率</div>
+            <div class="stat-num" id="stat-rate">99.8%</div>
+          </div>
+          <div class="radar-stat-card">
+            <div class="stat-label">主页粉丝评论闭环</div>
+            <div class="stat-num" id="stat-engaged">+680</div>
+          </div>
+          <div class="radar-stat-card">
+            <div class="stat-label">智能防风控拦截</div>
+            <div class="stat-num" style="color:#00ba7c;">0 违规</div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 00:27 - 00:34 第四幕：安全审查 · 彻底开源 -->
-    <section class="scene" id="sc-trust">
-      <div style="font-size: 0.9rem; letter-spacing: 0.15em; color: #00ba7c; font-weight: bold; margin-bottom: 12px;">🛡️ SECURITY & TRANSPARENCY</div>
-      <h1 class="kinetic-title">代码彻底开源 · <span class="neon-cyan">经得起全球审查</span></h1>
-      <p class="kinetic-sub">拒绝闭源后门与任何可疑插件。每一行代码公开可见，官方 GitHub Actions 干净编译。</p>
-
-      <div style="display: flex; gap: 24px; margin-top: 28px;">
-        <div style="background: rgba(22,24,28,0.85); border: 1px solid #2f3336; border-radius: 14px; padding: 22px 30px; text-align: left; width: 270px;">
-          <div style="color: #00ba7c; font-weight: bold; font-size: 1.1rem; margin-bottom: 6px;">✔ MIT 官方开源协议</div>
-          <div style="color: #71767b; font-size: 0.88rem;">享有完全的自由审查、修改与私有化部署权利。</div>
-        </div>
-        <div style="background: rgba(22,24,28,0.85); border: 1px solid #2f3336; border-radius: 14px; padding: 22px 30px; text-align: left; width: 270px;">
-          <div style="color: #38bdf8; font-weight: bold; font-size: 1.1rem; margin-bottom: 6px;">✔ 全透明 CI/CD 构建</div>
-          <div style="color: #71767b; font-size: 0.88rem;">Windows 安装包直接在 GitHub 云端打包，附带 SHA256。</div>
-        </div>
-        <div style="background: rgba(22,24,28,0.85); border: 1px solid #2f3336; border-radius: 14px; padding: 22px 30px; text-align: left; width: 270px;">
-          <div style="color: #f59e0b; font-weight: bold; font-size: 1.1rem; margin-bottom: 6px;">✔ AES-256 密钥金库</div>
-          <div style="color: #71767b; font-size: 0.88rem;">本地强密码加密，严禁明文暴露 API Key。</div>
-        </div>
+    <!-- 00:28 - 00:30 乐章 V：剧场式戏剧停顿 · 彻底开源宣言 -->
+    <section class="scene-layer" id="act-5">
+      <div style="font-size: 1rem; color: #00ba7c; font-weight: 700; letter-spacing: 0.15em; margin-bottom: 16px;">
+        ✔ 100% TRANSPARENT OPEN SOURCE
       </div>
+      <h1 class="hero-heading" style="font-size: 4.2rem;">彻底开源 · 拒绝黑盒</h1>
+      <p class="hero-sub" style="font-size: 1.45rem;">每一行代码开源可审 · 官方 GitHub Actions 云端构建 · 拒绝暗桩</p>
     </section>
 
-    <!-- 00:34 - 00:44 终章：仓库大展台与立即开始 -->
-    <section class="scene" id="sc-finale">
-      <div class="finale-box">
-        <div style="display: inline-block; padding: 6px 18px; border-radius: 999px; background: rgba(29, 155, 240, 0.2); border: 1px solid #1d9bf0; color: #38bdf8; font-weight: 800; font-size: 0.9rem; margin-bottom: 14px; letter-spacing: 0.05em;">
-          ⭐ OFFICIAL OPEN-SOURCE RELEASE
+    <!-- 00:30 - 00:42 终章盛典：官方仓库专属展台 -->
+    <section class="scene-layer" id="act-6">
+      <div class="github-climax-card">
+        <div style="display:inline-flex; align-items:center; gap:8px; padding:6px 16px; border-radius:999px; background:rgba(0,186,124,0.15); border:1px solid #00ba7c; color:#00ba7c; font-size:0.85rem; font-weight:bold; margin-bottom:14px;">
+          ✔ v1.0.1 现已正式发布
         </div>
-        <h1 class="kinetic-title" style="font-size: 3.2rem; margin-bottom: 10px;">即刻解锁你的 𝕏 增长矩阵</h1>
-        <p class="kinetic-sub" style="font-size: 1.25rem;">开源代码仓库现已公开。欢迎访问、下载 Windows 便携版或参与贡献：</p>
+        <h1 class="hero-heading" style="font-size: 3rem; margin-bottom: 8px;">即刻开启自主增长之旅</h1>
+        <p class="hero-sub" style="font-size: 1.15rem; margin: 0 auto 16px;">开源代码与 Windows 免安装整合包现已全面上线：</p>
 
-        <div class="repo-pill" onclick="window.open('https://github.com/alqnOffical/x-growth-studio', '_blank')">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="#38bdf8"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        <div class="repo-address-pill" onclick="window.open('https://github.com/alqnOffical/x-growth-studio', '_blank')">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#38bdf8"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
           <span>https://github.com/alqnOffical/x-growth-studio</span>
         </div>
 
-        <div class="btn-group">
-          <button class="btn-action btn-star" onclick="window.open('https://github.com/alqnOffical/x-growth-studio', '_blank')">
-            <span>⭐ 在 GitHub 上 Star</span>
+        <div class="cta-btn-row">
+          <button class="cta-btn btn-white" onclick="window.open('https://github.com/alqnOffical/x-growth-studio', '_blank')">
+            <span>⭐ 在 GitHub 点赞支持</span>
           </button>
-          <button class="btn-action btn-clone" onclick="navigator.clipboard.writeText('git clone https://github.com/alqnOffical/x-growth-studio.git'); alert('已复制克隆命令到剪贴板！');">
+          <button class="cta-btn btn-outline" onclick="navigator.clipboard.writeText('git clone https://github.com/alqnOffical/x-growth-studio.git'); alert('已成功复制克隆命令！');">
             <span>📋 复制 Clone 命令</span>
           </button>
         </div>
 
-        <div style="margin-top: 24px; color: #64748b; font-size: 0.9rem;">
-          v1.0.1 最新发布 · 包含 Windows 免安装整合包与 Python Wheel
+        <div style="margin-top: 24px; color: #64748b; font-size: 0.85rem;">
+          MIT 开源许可 · 支持 Windows Portable 绿色便携启动与 pip 一键安装
         </div>
       </div>
     </section>
 
-    <!-- 底部时间轴 -->
-    <div id="bottom-bar">
-      <button class="bar-btn" id="btn-toggle-play" title="播放 / 暂停">
-        <svg id="svg-play" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-        <svg id="svg-pause" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+    <!-- 底部控制坞 -->
+    <div id="dock-bar">
+      <button class="dock-btn" id="dock-play-pause" title="播放 / 暂停">
+        <svg id="dock-icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        <svg id="dock-icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
       </button>
 
-      <button class="bar-btn" id="btn-restart" title="重新播放">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+      <button class="dock-btn" id="dock-replay" title="从头重播">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
       </button>
 
-      <div class="timer-text" id="play-time">00:00 / 00:44</div>
+      <div class="time-digits" id="dock-time-text">00:00 / 00:42</div>
 
-      <div class="track-wrap" id="scrub-track">
-        <div class="track-fill" id="track-progress"></div>
+      <div class="scrub-track" id="dock-track">
+        <div class="scrub-progress" id="dock-bar-fill"></div>
       </div>
 
-      <button class="bar-btn" id="btn-mute" title="声音开关">
-        <svg id="svg-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
-        <svg id="svg-sound-off" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+      <button class="dock-btn" id="dock-mute" title="声音开关">
+        <svg id="dock-vol-on" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+        <svg id="dock-vol-off" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
       </button>
     </div>
 
     <!-- 首屏启动遮罩 -->
-    <div id="start-gate" onclick="launchExperience()">
-      <div style="font-size: 1.1rem; letter-spacing: 0.25em; color: #1d9bf0; font-weight: 800; margin-bottom: 14px;">𝕏-GROWTH STUDIO</div>
-      <div style="font-size: 2.6rem; font-weight: 900; margin-bottom: 34px; letter-spacing: -0.02em;">官方沉浸式产品震撼首发</div>
-      <div class="giant-action-btn">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-        <span>立即开始播放 (135BPM 重低音立体声)</span>
+    <div id="start-screen" onclick="startMasterClockMovie()">
+      <div style="font-size: 1rem; letter-spacing: 0.2em; color: #1d9bf0; font-weight: 700; margin-bottom: 12px;">𝕏-GROWTH STUDIO</div>
+      <div style="font-size: 2.8rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 30px;">新一代自主增长智能体 · 官方发布</div>
+      <div class="start-pill-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        <span>点击开始沉浸式播放</span>
       </div>
-      <div style="margin-top: 24px; color: #64748b; font-size: 0.95rem;">
-        建议开启扬声器或佩戴耳机获得最佳视听冲击
+      <div style="margin-top: 20px; font-size: 0.9rem; color: #64748b;">
+        全硬件同步时钟驱动 · 零外部素材依赖
       </div>
     </div>
   </div>
 
   <script>
     /* ==========================================================
-       1. SYNTHWAVE / CYBERPUNK 135BPM Web Audio 高能合成引擎
+       1. 音画唯一基准：Web Audio 硬件时钟驱动系统 (Zero Drift)
        ========================================================== */
-    class CinemaAudioEngine {
+    class MasterAudioEngine {
       constructor() {
         this.ctx = null;
         this.muted = false;
-        this.beatTimer = null;
-        this.bpm = 135;
-        this.step = 0;
+        this.bpm = 120;
+        this.beatDuration = 60 / this.bpm; // 0.5 秒一拍
+        this.barDuration = this.beatDuration * 4; // 2.0 秒一个小节
+        this.startTime = 0;
+        this.isPlaying = false;
       }
 
       init() {
@@ -686,217 +723,214 @@
         }
       }
 
-      // 808 巨型重低音底鼓 (Thumping 808 Sub Kick)
-      kick(heavy = false) {
+      // 纯音暖声底鼓 (Soft Punchy Sub Kick)
+      playKick(time, gainVal = 0.6) {
         if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
 
-        osc.frequency.setValueAtTime(heavy ? 180 : 130, now);
-        osc.frequency.exponentialRampToValueAtTime(32, now + 0.16);
+        osc.frequency.setValueAtTime(120, time);
+        osc.frequency.exponentialRampToValueAtTime(38, time + 0.14);
 
-        gain.gain.setValueAtTime(heavy ? 0.9 : 0.6, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + (heavy ? 0.35 : 0.22));
+        gain.gain.setValueAtTime(gainVal, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
 
         osc.connect(gain);
         gain.connect(this.ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.4);
-
-        triggerVFX(heavy ? "heavy" : "light");
+        osc.start(time);
+        osc.stop(time + 0.25);
       }
 
-      // 军鼓与响指 (Snappy Trap/Cyber Snare)
-      snare() {
+      // 优雅金属军鼓 (Crisp Hi-Fi Snare)
+      playSnare(time) {
         if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-
-        // 音调核心
-        const osc = this.ctx.createOscillator();
-        const oscGain = this.ctx.createGain();
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(90, now + 0.1);
-        oscGain.gain.setValueAtTime(0.4, now);
-        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-        osc.connect(oscGain);
-        oscGain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.15);
-
-        // 噪声破空尾音
-        const bufferSize = this.ctx.sampleRate * 0.18;
-        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        // 噪声部分
+        const bufSize = this.ctx.sampleRate * 0.12;
+        const buffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
         const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
 
         const noise = this.ctx.createBufferSource();
         noise.buffer = buffer;
         const filter = this.ctx.createBiquadFilter();
         filter.type = "highpass";
-        filter.frequency.setValueAtTime(1000, now);
-
-        const noiseGain = this.ctx.createGain();
-        noiseGain.gain.setValueAtTime(0.35, now);
-        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-
-        noise.connect(filter);
-        filter.connect(noiseGain);
-        noiseGain.connect(this.ctx.destination);
-        noise.start(now);
-      }
-
-      // 16分音符踩镲 (Crisp Cyber Hi-Hat)
-      hihat(open = false) {
-        if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const bufferSize = this.ctx.sampleRate * (open ? 0.12 : 0.04);
-        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-
-        const noise = this.ctx.createBufferSource();
-        noise.buffer = buffer;
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = "highpass";
-        filter.frequency.setValueAtTime(7500, now);
+        filter.frequency.setValueAtTime(1800, time);
 
         const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(open ? 0.2 : 0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + (open ? 0.12 : 0.04));
+        gain.gain.setValueAtTime(0.18, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
 
         noise.connect(filter);
         filter.connect(gain);
         gain.connect(this.ctx.destination);
-        noise.start(now);
+        noise.start(time);
       }
 
-      // 电影级次重音爆发 (Sub Drop / Impact)
-      subDrop() {
+      // 极轻微高科技踩镲 (Soft Hi-Hat)
+      playHat(time) {
         if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
+        const bufSize = this.ctx.sampleRate * 0.03;
+        const buffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "highpass";
+        filter.frequency.setValueAtTime(7000, time);
+
         const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.05, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.03);
 
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(140, now);
-        osc.frequency.exponentialRampToValueAtTime(28, now + 1.2);
-
-        gain.gain.setValueAtTime(0.9, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
-
-        osc.connect(gain);
+        noise.connect(filter);
+        filter.connect(gain);
         gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 1.5);
-
-        flashScreen();
-        triggerVFX("heavy");
+        noise.start(time);
       }
 
-      // 赛博合成器琶音 (Cyber Arp Lead)
-      playArpNote(freq) {
+      // 电影级氛围合成器长音 (Warm Synth Pad Chord)
+      playPadNote(freq, time, duration = 1.9) {
         if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const filter = this.ctx.createBiquadFilter();
         const gain = this.ctx.createGain();
 
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(freq, now);
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, time);
 
         filter.type = "lowpass";
-        filter.frequency.setValueAtTime(1800, now);
-        filter.frequency.exponentialRampToValueAtTime(400, now + 0.16);
+        filter.frequency.setValueAtTime(600, time);
 
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(0.08, time + 0.3);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
 
         osc.connect(filter);
         filter.connect(gain);
         gain.connect(this.ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.2);
+        osc.start(time);
+        osc.stop(time + duration);
       }
 
-      // 启动 135BPM 强力鼓点伴奏
-      startGroove() {
-        if (this.beatTimer) return;
-        const intervalMs = (60 / this.bpm / 4) * 1000; // 16分音符
-        const arpScale = [220, 261.63, 329.63, 392, 440, 523.25, 440, 329.63]; // Am 旋律
+      // 旋律琶音晶体音 (Crystal Melody Ping)
+      playCrystalPing(freq, time) {
+        if (this.muted || !this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
 
-        this.beatTimer = setInterval(() => {
-          if (this.muted || !this.ctx || isPaused) return;
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, time);
 
-          // 仅在第 4 秒后开启主节拍
-          if (currentTime >= 4.0) {
-            // 底鼓: 1拍、3拍 (每隔 8 个 16分音符)
-            if (this.step % 8 === 0) {
-              this.kick(true);
-            }
-            // 军鼓: 2拍、4拍 (偏移 4)
-            if ((this.step - 4) % 8 === 0) {
-              this.snare();
-            }
-            // 踩镲: 8分/16分交叉
-            if (this.step % 2 === 0) {
-              this.hihat(this.step % 4 === 2);
-            }
-            // 琶音驱动
-            const note = arpScale[this.step % arpScale.length];
-            this.playArpNote(note);
-          } else {
-            // 前4秒: 心跳轰鸣
-            if (this.step % 16 === 0) {
-              this.kick(false);
-            }
+        gain.gain.setValueAtTime(0.06, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.25);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(time);
+        osc.stop(time + 0.25);
+      }
+
+      // 预先精确排程全曲 42 秒的每一拍乐符（彻底解决漂移与不同步）
+      scheduleScore(startOrigin) {
+        const t0 = startOrigin;
+        const b = this.beatDuration; // 0.5s
+
+        // 1. 乐章 I (0.0s - 6.0s / Bar 1-3): 氛围底音，静谧深邃
+        const padChords = [
+          [220, 261.63, 329.63], // Am
+          [174.61, 220, 261.63], // F
+          [196, 246.94, 293.66]  // G
+        ];
+        for (let bar = 0; bar < 3; bar++) {
+          const chord = padChords[bar];
+          chord.forEach(f => this.playPadNote(f, t0 + bar * 2.0, 1.9));
+          // 伴随极低深海心跳
+          this.playKick(t0 + bar * 2.0, 0.4);
+        }
+
+        // 2. 乐章 II (6.0s - 14.0s / Bar 4-7): CDP 直连，律动鼓点加入
+        for (let bar = 3; bar < 7; bar++) {
+          const barTime = t0 + bar * 2.0;
+          // 底鼓在 1拍、3拍
+          this.playKick(barTime, 0.55);
+          this.playKick(barTime + b * 2, 0.55);
+          // 军鼓在 2拍、4拍
+          this.playSnare(barTime + b);
+          this.playSnare(barTime + b * 3);
+          // 踩镲 8分音符
+          for (let beat = 0; beat < 4; beat++) {
+            this.playHat(barTime + beat * b);
+            this.playHat(barTime + beat * b + 0.25);
           }
+          // 和弦铺垫
+          [220, 261.63].forEach(f => this.playPadNote(f, barTime, 1.9));
+        }
 
-          this.step++;
-        }, intervalMs);
-      }
+        // 3. 乐章 III (14.0s - 22.0s / Bar 8-11): 双引擎思考，琶音晶体律动
+        const melody = [523.25, 659.25, 783.99, 659.25, 880, 783.99, 659.25, 523.25];
+        for (let bar = 7; bar < 11; bar++) {
+          const barTime = t0 + bar * 2.0;
+          this.playKick(barTime, 0.6);
+          this.playKick(barTime + b * 2, 0.6);
+          this.playSnare(barTime + b);
+          this.playSnare(barTime + b * 3);
+          for (let beat = 0; beat < 4; beat++) {
+            this.playHat(barTime + beat * b);
+            this.playHat(barTime + beat * b + 0.25);
+            // 琶音弹奏
+            const note = melody[(bar * 4 + beat) % melody.length];
+            this.playCrystalPing(note, barTime + beat * b);
+          }
+        }
 
-      stopGroove() {
-        if (this.beatTimer) {
-          clearInterval(this.beatTimer);
-          this.beatTimer = null;
+        // 4. 乐章 IV (22.0s - 28.0s / Bar 12-14): 雷达扫描全矩阵
+        for (let bar = 11; bar < 14; bar++) {
+          const barTime = t0 + bar * 2.0;
+          this.playKick(barTime, 0.65);
+          this.playKick(barTime + b * 1.5, 0.4);
+          this.playKick(barTime + b * 2, 0.65);
+          this.playSnare(barTime + b);
+          this.playSnare(barTime + b * 3);
+          for (let beat = 0; beat < 4; beat++) {
+            this.playHat(barTime + beat * b);
+            this.playHat(barTime + beat * b + 0.25);
+          }
+        }
+
+        // 5. 乐章 V (28.0s - 30.0s / Bar 15): 戏剧性悬疑收束（底鼓加促 -> 停顿）
+        const bar15 = t0 + 14 * 2.0;
+        this.playKick(bar15, 0.7);
+        this.playKick(bar15 + b, 0.7);
+        this.playKick(bar15 + b * 2, 0.8);
+        // 第 4 拍完全静音停顿 (Dramatic Cinema Drop!)
+
+        // 6. 乐章 VI (30.0s - 42.0s / Bar 16-21): 终章盛典大合奏
+        for (let bar = 15; bar < 21; bar++) {
+          const barTime = t0 + bar * 2.0;
+          this.playKick(barTime, 0.75);
+          this.playKick(barTime + b * 2, 0.75);
+          this.playSnare(barTime + b);
+          this.playSnare(barTime + b * 3);
+          for (let beat = 0; beat < 4; beat++) {
+            this.playHat(barTime + beat * b);
+            this.playHat(barTime + beat * b + 0.25);
+            this.playCrystalPing(melody[beat * 2], barTime + beat * b);
+          }
+          [220, 329.63, 440].forEach(f => this.playPadNote(f, barTime, 1.9));
         }
       }
     }
 
-    const audio = new CinemaAudioEngine();
+    const masterAudio = new MasterAudioEngine();
 
     /* ==========================================================
-       2. 动态光爆与震屏反馈 (Screen Shake & Flash)
+       2. 电影环境柔和流光背景 (Ambient Light Canvas)
        ========================================================== */
-    const stageWrapper = document.getElementById("stage-wrapper");
-    const flashEl = document.getElementById("flash-overlay");
-
-    function triggerVFX(intensity = "light") {
-      stageWrapper.classList.remove("shake-impact", "shake-heavy");
-      void stageWrapper.offsetWidth; // 触发重绘
-      stageWrapper.classList.add(intensity === "heavy" ? "shake-heavy" : "shake-impact");
-      setTimeout(() => {
-        stageWrapper.classList.remove("shake-impact", "shake-heavy");
-      }, 450);
-    }
-
-    function flashScreen() {
-      flashEl.style.opacity = "0.75";
-      setTimeout(() => {
-        flashEl.style.opacity = "0";
-      }, 70);
-    }
-
-    /* ==========================================================
-       3. 3D 赛博网格与空间粒子引擎 (Canvas Tron Warp Engine)
-       ========================================================== */
-    const canvas = document.getElementById("cyber-canvas");
+    const canvas = document.getElementById("ambient-canvas");
     const ctx = canvas.getContext("2d");
-    let warpSpeed = 1.0;
-    let stars = [];
+    let glowNodes = [];
 
     function resizeCanvas() {
       canvas.width = canvas.parentElement.clientWidth;
@@ -905,250 +939,182 @@
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
 
-    for (let i = 0; i < 120; i++) {
-      stars.push({
-        x: (Math.random() - 0.5) * canvas.width * 2,
-        y: (Math.random() - 0.5) * canvas.height * 2,
-        z: Math.random() * 1000
+    for (let i = 0; i < 45; i++) {
+      glowNodes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        r: Math.random() * 2 + 1,
+        color: Math.random() > 0.4 ? "rgba(29, 155, 240, 0.25)" : "rgba(0, 186, 124, 0.2)"
       });
     }
 
-    function renderCyberSpace() {
-      ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    function drawAmbient() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let n of glowNodes) {
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+        if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
 
-      const cx = canvas.width / 2;
-      const cy = canvas.height / 2;
-
-      // 绘制穿梭星流
-      for (let s of stars) {
-        s.z -= 8 * warpSpeed;
-        if (s.z <= 0) {
-          s.z = 1000;
-          s.x = (Math.random() - 0.5) * canvas.width * 2;
-          s.y = (Math.random() - 0.5) * canvas.height * 2;
-        }
-
-        const k = 250 / s.z;
-        const px = cx + s.x * k;
-        const py = cy + s.y * k;
-
-        if (px >= 0 && px < canvas.width && py >= 0 && py < canvas.height) {
-          const size = Math.max(0.8, (1 - s.z / 1000) * 3);
-          const alpha = (1 - s.z / 1000);
-          ctx.fillStyle = `rgba(29, 155, 240, ${alpha})`;
-          ctx.beginPath();
-          ctx.arc(px, py, size, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // 绘制底部 3D 透视网格
-      const horizon = cy + 120;
-      ctx.strokeStyle = "rgba(29, 155, 240, 0.12)";
-      ctx.lineWidth = 1;
-
-      // 纵向放射线
-      for (let x = -canvas.width; x < canvas.width * 2; x += 90) {
+        ctx.fillStyle = n.color;
         ctx.beginPath();
-        ctx.moveTo(cx, horizon);
-        ctx.lineTo(x, canvas.height);
-        ctx.stroke();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
       }
-
-      requestAnimationFrame(renderCyberSpace);
+      requestAnimationFrame(drawAmbient);
     }
-    renderCyberSpace();
+    drawAmbient();
 
     /* ==========================================================
-       4. 导演分镜调度系统 (44秒高能紧凑结构)
+       3. 乐段分镜严格同步调度器 (Master Time Director)
        ========================================================== */
-    const TOTAL_DURATION = 44;
-    let currentTime = 0;
-    let isPaused = false;
-    let currentScene = "";
-    let directorTimer = null;
+    const TOTAL_MOVIE_DURATION = 42.0; // 42秒 21个小节
+    let movieStartTime = 0;
+    let movieCurrentTime = 0;
+    let isMoviePaused = false;
+    let pauseOffset = 0;
+    let currentActId = "";
+    let mainLoopFrame = null;
 
-    const SCENE_CUES = [
-      {
-        id: "sc-intro",
-        start: 0,
-        end: 4.0,
-        enter: () => {
-          warpSpeed = 0.6;
-          setTimeout(() => {
-            const l2 = document.getElementById("intro-line-2");
-            if (l2) l2.style.opacity = "1";
-          }, 1800);
-        }
-      },
-      {
-        id: "sc-drop-1",
-        start: 4.0,
-        end: 11.0,
-        enter: () => {
-          warpSpeed = 2.4;
-          audio.subDrop();
-        }
-      },
-      {
-        id: "sc-brain",
-        start: 11.0,
-        end: 19.0,
-        enter: () => {
-          warpSpeed = 1.4;
-          audio.subDrop();
-        }
-      },
-      {
-        id: "sc-matrix",
-        start: 19.0,
-        end: 27.0,
-        enter: () => {
-          warpSpeed = 2.8;
-          audio.subDrop();
-          animateCounters();
-        }
-      },
-      {
-        id: "sc-trust",
-        start: 27.0,
-        end: 34.0,
-        enter: () => {
-          warpSpeed = 1.2;
-          audio.subDrop();
-        }
-      },
-      {
-        id: "sc-finale",
-        start: 34.0,
-        end: 44.0,
-        enter: () => {
-          warpSpeed = 0.8;
-          audio.subDrop();
-        }
-      }
+    // 分镜点严格对齐每个小节的第1拍
+    const ACTS = [
+      { id: "act-1", start: 0.0,  end: 6.0  }, // Bar 1-3
+      { id: "act-2", start: 6.0,  end: 14.0 }, // Bar 4-7
+      { id: "act-3", start: 14.0, end: 22.0 }, // Bar 8-11
+      { id: "act-4", start: 22.0, end: 28.0 }, // Bar 12-14
+      { id: "act-5", start: 28.0, end: 30.0 }, // Bar 15 (停顿)
+      { id: "act-6", start: 30.0, end: 42.0 }  // Bar 16-21 (终章)
     ];
 
-    function animateCounters() {
-      const cards = ["card-timeline", "card-post", "card-comments", "card-notif"];
-      cards.forEach((id, idx) => {
-        setTimeout(() => {
-          const el = document.getElementById(id);
-          if (el) el.classList.add("highlight-card");
-          audio.kick(false);
-        }, idx * 450);
-      });
+    function flashSceneTransition() {
+      const flash = document.getElementById("transition-flash");
+      flash.style.opacity = "0.35";
+      setTimeout(() => { flash.style.opacity = "0"; }, 180);
     }
 
-    function checkDirector() {
-      for (let cue of SCENE_CUES) {
-        if (currentTime >= cue.start && currentTime < cue.end) {
-          if (currentScene !== cue.id) {
-            currentScene = cue.id;
-            document.querySelectorAll(".scene").forEach(s => s.classList.remove("active"));
-            const target = document.getElementById(cue.id);
-            if (target) target.classList.add("active");
-            if (cue.enter) cue.enter();
+    function renderMovieFrame() {
+      if (!isMoviePaused && masterAudio.ctx) {
+        movieCurrentTime = masterAudio.ctx.currentTime - movieStartTime;
+        if (movieCurrentTime >= TOTAL_MOVIE_DURATION) {
+          movieCurrentTime = TOTAL_MOVIE_DURATION;
+          pauseMovieExperience();
+        }
+
+        // 检查分镜状态
+        for (let act of ACTS) {
+          if (movieCurrentTime >= act.start && movieCurrentTime < act.end) {
+            if (currentActId !== act.id) {
+              currentActId = act.id;
+              document.querySelectorAll(".scene-layer").forEach(el => el.classList.remove("active"));
+              const target = document.getElementById(act.id);
+              if (target) target.classList.add("active");
+              flashSceneTransition();
+            }
+            break;
           }
-          break;
         }
+
+        // 乐章 III 拟真打字逐字展开同步
+        if (movieCurrentTime >= 14.0 && movieCurrentTime < 22.0) {
+          const fullText = "非常认同。真正的高价值互动需要理解全帖语境与情绪焦点，才能建立真实的粉丝信任。";
+          const progress = Math.min(1, Math.max(0, (movieCurrentTime - 15.0) / 4.5));
+          const charLen = Math.floor(progress * fullText.length);
+          document.getElementById("act3-typing-text").innerText = fullText.substring(0, charLen);
+        }
+
+        // 更新进度条与数字显示
+        const pct = (movieCurrentTime / TOTAL_MOVIE_DURATION) * 100;
+        document.getElementById("dock-bar-fill").style.width = `${pct}%`;
+
+        const curM = String(Math.floor(movieCurrentTime / 60)).padStart(2, '0');
+        const curS = String(Math.floor(movieCurrentTime % 60)).padStart(2, '0');
+        const totM = String(Math.floor(TOTAL_MOVIE_DURATION / 60)).padStart(2, '0');
+        const totS = String(Math.floor(TOTAL_MOVIE_DURATION % 60)).padStart(2, '0');
+        document.getElementById("dock-time-text").innerText = `${curM}:${curS} / ${totM}:${totS}`;
       }
 
-      // 时间轴更新
-      const pct = (currentTime / TOTAL_DURATION) * 100;
-      document.getElementById("track-progress").style.width = `${pct}%`;
-
-      const curM = String(Math.floor(currentTime / 60)).padStart(2, '0');
-      const curS = String(Math.floor(currentTime % 60)).padStart(2, '0');
-      const totM = String(Math.floor(TOTAL_DURATION / 60)).padStart(2, '0');
-      const totS = String(Math.floor(TOTAL_DURATION % 60)).padStart(2, '0');
-      document.getElementById("play-time").innerText = `${curM}:${curS} / ${totM}:${totS}`;
+      mainLoopFrame = requestAnimationFrame(renderMovieFrame);
     }
 
-    function stepLoop() {
-      if (!isPaused) {
-        currentTime += 0.1;
-        if (currentTime >= TOTAL_DURATION) {
-          currentTime = TOTAL_DURATION;
-          pauseMovie();
-        }
-        checkDirector();
-      }
-    }
+    function startMasterClockMovie() {
+      masterAudio.init();
+      movieStartTime = masterAudio.ctx.currentTime;
+      masterAudio.scheduleScore(movieStartTime);
 
-    function launchExperience() {
-      audio.init();
-      audio.startGroove();
-      document.getElementById("start-gate").style.opacity = "0";
+      document.getElementById("start-screen").style.opacity = "0";
       setTimeout(() => {
-        document.getElementById("start-gate").style.display = "none";
+        document.getElementById("start-screen").style.display = "none";
       }, 400);
 
-      isPaused = false;
-      document.getElementById("svg-play").style.display = "none";
-      document.getElementById("svg-pause").style.display = "inline";
+      isMoviePaused = false;
+      document.getElementById("dock-icon-play").style.display = "none";
+      document.getElementById("dock-icon-pause").style.display = "inline";
 
-      if (!directorTimer) {
-        directorTimer = setInterval(stepLoop, 100);
-      }
+      renderMovieFrame();
     }
 
-    function playMovie() {
-      audio.init();
-      audio.startGroove();
-      isPaused = false;
-      document.getElementById("svg-play").style.display = "none";
-      document.getElementById("svg-pause").style.display = "inline";
+    function playMovieExperience() {
+      masterAudio.init();
+      const now = masterAudio.ctx.currentTime;
+      movieStartTime = now - movieCurrentTime;
+      // 从当前位置往后重新排程乐谱
+      masterAudio.scheduleScore(movieStartTime);
+
+      isMoviePaused = false;
+      document.getElementById("dock-icon-play").style.display = "none";
+      document.getElementById("dock-icon-pause").style.display = "inline";
     }
 
-    function pauseMovie() {
-      isPaused = true;
-      document.getElementById("svg-play").style.display = "inline";
-      document.getElementById("svg-pause").style.display = "none";
+    function pauseMovieExperience() {
+      isMoviePaused = true;
+      document.getElementById("dock-icon-play").style.display = "inline";
+      document.getElementById("dock-icon-pause").style.display = "none";
     }
 
-    function restartMovie() {
-      currentTime = 0;
-      currentScene = "";
-      playMovie();
-      checkDirector();
+    function restartMovieExperience() {
+      movieCurrentTime = 0;
+      currentActId = "";
+      playMovieExperience();
     }
 
-    // 控制栏按键绑定
-    document.getElementById("btn-toggle-play").addEventListener("click", () => {
-      if (isPaused) {
-        if (currentTime >= TOTAL_DURATION) currentTime = 0;
-        playMovie();
+    // 控件交互绑定
+    document.getElementById("dock-play-pause").addEventListener("click", () => {
+      if (isMoviePaused) {
+        if (movieCurrentTime >= TOTAL_MOVIE_DURATION) movieCurrentTime = 0;
+        playMovieExperience();
       } else {
-        pauseMovie();
+        pauseMovieExperience();
       }
     });
 
-    document.getElementById("btn-restart").addEventListener("click", restartMovie);
+    document.getElementById("dock-replay").addEventListener("click", restartMovieExperience);
 
-    document.getElementById("scrub-track").addEventListener("click", (e) => {
+    document.getElementById("dock-track").addEventListener("click", (e) => {
       const rect = e.currentTarget.getBoundingClientRect();
-      const clickRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      currentTime = clickRatio * TOTAL_DURATION;
-      checkDirector();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      movieCurrentTime = ratio * TOTAL_MOVIE_DURATION;
+      if (!isMoviePaused) {
+        playMovieExperience();
+      }
     });
 
-    document.getElementById("btn-mute").addEventListener("click", () => {
-      audio.muted = !audio.muted;
-      document.getElementById("svg-sound-on").style.display = audio.muted ? "none" : "inline";
-      document.getElementById("svg-sound-off").style.display = audio.muted ? "inline" : "none";
+    document.getElementById("dock-mute").addEventListener("click", () => {
+      masterAudio.muted = !masterAudio.muted;
+      document.getElementById("dock-vol-on").style.display = masterAudio.muted ? "none" : "inline";
+      document.getElementById("dock-vol-off").style.display = masterAudio.muted ? "inline" : "none";
     });
 
-    // 键盘快捷支持
+    // 快捷键支持
     window.addEventListener("keydown", (e) => {
       if (e.code === "Space") {
         e.preventDefault();
-        isPaused ? playMovie() : pauseMovie();
+        isMoviePaused ? playMovieExperience() : pauseMovieExperience();
       } else if (e.code === "KeyR") {
-        restartMovie();
+        restartMovieExperience();
       } else if (e.code === "KeyM") {
-        document.getElementById("btn-mute").click();
+        document.getElementById("dock-mute").click();
       }
     });
   </script>
