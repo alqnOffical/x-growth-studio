@@ -1,6 +1,20 @@
 # X-Growth Studio
 
+[![Release](https://img.shields.io/github/v/release/alqnOffical/x-growth-studio?color=1d9bf0&label=Release)](https://github.com/alqnOffical/x-growth-studio/releases)
+[![Python Version](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 An automated creator growth toolkit and management studio for 𝕏 (formerly Twitter), powered by dual-mode reasoning (Local Heuristic Engine & Large Language Model APIs) and Playwright CDP browser automation.
+
+---
+
+## Downloads & Releases
+
+- **Windows Pre-built Package**: Download the latest portable bundle from [GitHub Releases](https://github.com/alqnOffical/x-growth-studio/releases) (`x-growth-studio-v1.0.0-windows-x64.zip`). Unzip and double click `Launch-Studio.bat` or `launcher\X-Growth-Launcher.exe`.
+- **Python Package**:
+  ```bash
+  pip install git+https://github.com/alqnOffical/x-growth-studio.git
+  ```
 
 ---
 
@@ -26,7 +40,7 @@ An automated creator growth toolkit and management studio for 𝕏 (formerly Twi
 ### 2. Installation
 
 ```bash
-git clone https://github.com/your-username/x-growth-studio.git
+git clone https://github.com/alqnOffical/x-growth-studio.git
 cd x-growth-studio
 pip install -r requirements.txt
 playwright install chromium
