@@ -13,8 +13,8 @@ DEFAULT_PROFILE_ID = os.getenv("ADSPOWER_PROFILE_ID", "")
 SELF_HANDLE = os.getenv("X_SELF_HANDLE", "@YourHandle")
 
 # Server Settings
-SERVER_HOST = "127.0.0.1"
-SERVER_PORT = 8765
+SERVER_HOST = os.getenv("HOST", "127.0.0.1")
+SERVER_PORT = int(os.getenv("PORT", "8899"))
 
 # DeepSeek / OpenAI-compatible API Defaults
 DEEPSEEK_API_BASE = "https://api.deepseek.com/v1"

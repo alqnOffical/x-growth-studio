@@ -338,9 +338,16 @@
       background: var(--x-blue);
     }
 
-    /* Page View Containers */
-    .view-page { display: none; }
+    /* Dynamic View Transition Smoothness */
+    .view-page {
+      display: none;
+      animation: fadeInPage 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
     .view-page.active { display: block; }
+    @keyframes fadeInPage {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     /* Content Padding inside Main Column */
     .x-section {

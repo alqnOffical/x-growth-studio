@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>X-Growth Studio · Keynote 发布影片（加长版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ease:cubic-bezier(0.22,1,0.36,1);
+  --ease-io:cubic-bezier(0.65,0,0.35,1);
+  --blue:#1d9bf0; --cyan:#64d2ff; --purple:#bf5af2; --pink:#f91880;
+  --green:#00ba7c; --yellow:#ffd400; --orange:#ff9f0a;
+  --white:#e7e9ea; --sub:#71767b; --sub2:#a1a1a6;
+  --glass:rgba(255,255,255,.045); --line:rgba(255,255,255,.12);
+  --font-x:"TwitterChirp","Chirp","Inter","Segoe UI",-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  --font-display:"TwitterChirpExtendedHeavy","TwitterChirp","Inter","Segoe UI",-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei UI",sans-serif;
+  --mono:"JetBrains Mono","Cascadia Mono","SF Mono",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;color:var(--white);
+  font-family:var(--font-x);font-feature-settings:"cv02","cv03","cv04","cv11";
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;
+  user-select:none;-webkit-user-select:none}
+body.idle{cursor:none}
+.x-inline{display:inline-block;width:.92em;height:.92em;vertical-align:-.12em;margin:0 .08em}
+.x-mark{font-family:var(--font-display);font-weight:900;letter-spacing:-.04em}
+
+/* ============ 舞台：固定 1920×1080 画布，等比缩放 ============ */
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1920px;height:1080px;flex:none;background:#000;overflow:hidden;transform-origin:center center}
+#bg{position:absolute;inset:0;width:1920px;height:1080px;z-index:0}
+.vignette{position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.8) 100%)}
+
+/* ============ 场景 ============ */
+.scene{position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none;transform:scale(.97);
+  transition:opacity .9s var(--ease),transform 1.4s var(--ease),filter .9s var(--ease)}
+.scene.active{opacity:1;transform:none;pointer-events:auto;z-index:6}
+.scene.past{opacity:0;transform:scale(1.06);filter:blur(14px)}
+.cam{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;will-change:transform}
+.fill{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+/* ============ Apple 风格动效原语 ============ */
+.a{opacity:0;transition:opacity 1s var(--ease),transform 1.3s var(--ease),filter 1s var(--ease);will-change:opacity,transform,filter}
+.a.blur{filter:blur(24px);transform:translateY(30px) scale(.97)}
+.a.up{transform:translateY(60px)}
+.a.down{transform:translateY(-50px)}
+.a.left{transform:translateX(-70px)}
+.a.right{transform:translateX(70px)}
+.a.zoom{transform:scale(1.7);filter:blur(30px)}
+.a.pop{transform:scale(.5)}
+.a.grow{transform:scaleX(0);transform-origin:left center}
+.a.rise3d{transform:perspective(1800px) rotateX(50deg) translateY(280px) scale(.84);transform-origin:50% 100%;
+  transition:opacity 1.2s var(--ease),transform 2.2s var(--ease),filter 1s var(--ease)}
+.a.on{opacity:1;transform:none;filter:none}
+.a.on.off,.a.off{opacity:0;filter:blur(18px);transform:scale(1.04) translateY(-24px)}
+
+/* 逐字浮现 */
+.split .ch{display:inline-block;opacity:0;transform:translateY(.38em) scale(.96);filter:blur(14px);
+  transition:opacity .8s var(--ease) calc(var(--i)*42ms),transform 1.1s var(--ease) calc(var(--i)*42ms),filter .8s var(--ease) calc(var(--i)*42ms)}
+.split.on .ch{opacity:1;transform:none;filter:none}
+.split.on.off .ch{opacity:0;transform:translateY(-.3em);filter:blur(16px);transition-delay:calc(var(--i)*14ms)}
+
+/* 渐变文字 */
+.g-silver{background:linear-gradient(180deg,#fff 30%,#8e8e93 110%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.g-blue{background:linear-gradient(90deg,#2997ff,#64d2ff 45%,#30d158);-webkit-background-clip:text;background-clip:text;color:transparent}
+.g-iri{background:linear-gradient(90deg,#2997ff,#bf5af2 30%,#ff375f 55%,#ff9f0a 75%,#2997ff);background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:iriText 6s linear infinite}
+@keyframes iriText{to{background-position:-200% 0}}
+.g-purple{background:linear-gradient(90deg,#bf5af2,#64d2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.g-green{background:linear-gradient(90deg,#30d158,#64d2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.shine{background:linear-gradient(110deg,#9a9aa0 30%,#fff 48%,#fff 52%,#9a9aa0 70%);background-size:300% 100%;background-position:100% 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.shine.on{animation:shineSweep 2.6s var(--ease-io) .5s both}
+@keyframes shineSweep{from{background-position:100% 0}to{background-position:0% 0}}
+
+/* 排版 */
+.h-xl{font-family:var(--font-display);font-size:146px;font-weight:900;letter-spacing:-.055em;line-height:1.08;text-align:center}
+.h-l{font-family:var(--font-display);font-size:112px;font-weight:800;letter-spacing:-.05em;line-height:1.1;text-align:center}
+.h-m{font-family:var(--font-display);font-size:80px;font-weight:800;letter-spacing:-.045em;line-height:1.12;text-align:center}
+.h-s{font-family:var(--font-display);font-size:60px;font-weight:800;letter-spacing:-.04em;line-height:1.15}
+.lead{font-size:32px;color:var(--sub2);line-height:1.5;text-align:center;letter-spacing:-.01em;font-weight:500}
+.eyebrow{font-size:26px;font-weight:700;color:var(--blue);letter-spacing:.03em;margin-bottom:18px;text-align:center}
+.top-head{position:absolute;top:88px;left:0;right:0;text-align:center;display:flex;flex-direction:column;align-items:center}
+.foot-note{position:absolute;bottom:34px;right:60px;font-size:16px;color:#5a5a5f}
+
+/* 玻璃与 Apple Intelligence 流光边框 */
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%)}
+.glow-border{position:relative}
+.glow-border::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;pointer-events:none;
+  background:conic-gradient(from var(--ang,0deg),#2997ff,#bf5af2,#ff375f,#ff9f0a,#30d158,#2997ff);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:spinAng 5s linear infinite}
+.glow-border::after{content:"";position:absolute;inset:-30px;border-radius:inherit;z-index:-1;pointer-events:none;opacity:.35;filter:blur(40px);
+  background:conic-gradient(from var(--ang,0deg),#2997ff,#bf5af2,#ff375f,#ff9f0a,#30d158,#2997ff);animation:spinAng 5s linear infinite}
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes spinAng{to{--ang:360deg}}
+
+/* ============ S1 冷开场 ============ */
+#s1 .stack{display:flex;flex-direction:column;align-items:center;gap:10px}
+
+/* ============ S2 Logo ============ */
+.logo-wrap{position:relative;width:300px;height:300px;margin-bottom:40px}
+.logo-wrap > svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring-track{fill:none;stroke:rgba(255,255,255,.08);stroke-width:3}
+.ring-draw{fill:none;stroke:url(#gIri);stroke-width:5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 10px rgba(41,151,255,.7))}
+.logo-x{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.logo-x svg{width:118px;height:118px;color:#fff;filter:drop-shadow(0 0 36px rgba(29,155,240,.55))}
+.brand{font-family:var(--font-display);font-size:136px;font-weight:900;letter-spacing:.55em;opacity:0;filter:blur(20px);white-space:nowrap;text-align:center;
+  transition:letter-spacing 2.4s var(--ease),opacity 1.4s var(--ease),filter 1.4s var(--ease)}
+.brand.on{letter-spacing:-.05em;opacity:1;filter:none}
+.chip-row{display:flex;justify-content:center;gap:18px;margin-top:42px}
+.chip{padding:12px 26px;border-radius:999px;font-size:22px;font-weight:600;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--white)}
+
+/* ============ S3 痛点 ============ */
+.chaos{position:absolute;inset:0}
+.task{position:absolute;left:50%;top:56%;translate:calc(var(--x) - 50%) calc(var(--y) - 50%);rotate:var(--r);
+  padding:22px 34px;border-radius:22px;font-size:30px;font-weight:600;white-space:nowrap;
+  background:rgba(28,28,32,.75);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 60px rgba(0,0,0,.6);
+  transition:opacity 1s var(--ease),transform 1.3s var(--ease),filter 1s var(--ease),translate 1.1s var(--ease-io),rotate 1.1s var(--ease-io),scale 1.1s var(--ease-io)}
+.task i{font-style:normal;display:inline-block;animation:bob 3.6s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+@keyframes bob{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
+.task.warn{border-color:rgba(255,55,95,.45);color:#ffb3c1}
+.chaos.on .task{translate:-50% -50%;rotate:0deg;scale:.25;opacity:0!important;filter:blur(10px)}
+.hours{position:absolute;left:50%;top:55%;translate:-50% -50%;text-align:center}
+.hours .num{font-family:var(--font-display);font-size:220px;font-weight:900;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums}
+.hours small{display:block;font-size:34px;color:var(--sub2);font-weight:600;margin-top:4px}
+.hours p{font-size:24px;color:var(--sub);margin-top:14px}
+
+/* ============ S4 产品界面 ============ */
+.laptop{margin-top:30px;display:flex;flex-direction:column;align-items:center}
+.screen{width:1240px;height:700px;border-radius:28px 28px 6px 6px;background:#0a0a0c;border:13px solid #161618;position:relative;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,255,255,.14),0 70px 140px rgba(0,0,0,.85),0 0 140px rgba(41,151,255,.18)}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.07) 0%,transparent 35%)}
+.base{width:1420px;height:24px;background:linear-gradient(180deg,#4a4a4e,#1d1d1f 70%);border-radius:2px 2px 22px 22px;position:relative}
+.base::before{content:"";position:absolute;left:50%;top:0;width:220px;height:10px;transform:translateX(-50%);background:#2a2a2d;border-radius:0 0 12px 12px}
+.app{display:grid;grid-template-columns:230px 1fr;height:100%;font-size:15px}
+.app-side{background:#0f0f12;border-right:1px solid rgba(255,255,255,.07);padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.app-logo{font-family:var(--font-display);font-weight:800;font-size:18px;padding:4px 12px 20px;display:flex;align-items:center;gap:8px;letter-spacing:-.02em}
+.nav{padding:10px 12px;border-radius:10px;color:#a1a1a6}
+.nav.cur{background:rgba(41,151,255,.16);color:#fff}
+.side-foot{margin-top:auto;font-size:13px;color:#8e8e93;padding:10px 12px;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.app-main{padding:24px 28px;display:flex;flex-direction:column;gap:18px;overflow:hidden}
+.app-top{display:flex;justify-content:space-between;align-items:center}
+.app-top h3{font-size:24px;letter-spacing:-.02em}
+.app-top p{color:#8e8e93;font-size:14px;margin-top:4px}
+.run-badge{display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:rgba(48,209,88,.12);color:var(--green);font-weight:600;font-size:14px;border:1px solid rgba(48,209,88,.3)}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(48,209,88,.7)}100%{box-shadow:0 0 0 12px rgba(48,209,88,0)}}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px 18px}
+.stat p{color:#8e8e93;font-size:13px}
+.stat b{display:block;font-size:34px;letter-spacing:-.03em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.stat em{font-style:normal;font-size:12px;color:var(--green)}
+.app-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;flex:1;min-height:0}
+.panel{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px 18px;overflow:hidden}
+.panel h4{font-size:14px;color:#c7c7cc;margin-bottom:12px;font-weight:600}
+.panel svg{width:100%;height:calc(100% - 30px)}
+.log-line{font-family:var(--mono);font-size:12.5px;color:#a1a1a6;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.06);white-space:nowrap}
+.log-line b{color:#fff;font-weight:500}
+
+/* ============ S5 双引擎 ============ */
+.engine{position:absolute;left:0;right:0;top:260px;bottom:165px;height:auto}
+.orb{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;will-change:transform,opacity}
+.orb-core{position:absolute;inset:0;border-radius:50%}
+.orb-l .orb-core{background:radial-gradient(circle at 35% 30%,#bfe6ff,#2997ff 40%,rgba(41,151,255,.0) 72%);box-shadow:0 0 120px rgba(41,151,255,.55)}
+.orb-r .orb-core{background:radial-gradient(circle at 35% 30%,#f3d9ff,#bf5af2 40%,rgba(191,90,242,0) 72%);box-shadow:0 0 120px rgba(191,90,242,.55)}
+.orb-label{position:absolute;top:305px;left:50%;width:520px;margin-left:-260px;text-align:center}
+.orb-label b{display:block;font-size:36px;letter-spacing:-.02em}
+.orb-label span{display:block;font-size:22px;color:var(--sub2);margin-top:8px}
+.fusion{position:absolute;left:50%;top:50%;width:340px;height:340px;margin:-170px 0 0 -170px}
+.fusion-core{position:absolute;inset:40px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#fff,#9fd8ff 25%,#8a6cff 55%,rgba(191,90,242,0) 72%);box-shadow:0 0 160px rgba(140,120,255,.7);animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06)}}
+.fusion-ring{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;
+  background:conic-gradient(from var(--ang),#2997ff,#bf5af2,#ff375f,#ff9f0a,#30d158,#2997ff) border-box;
+  -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spinAng 3s linear infinite}
+.fusion-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--font-display);font-weight:900;font-size:34px;color:#0b0b20;letter-spacing:-.03em;line-height:1.05}
+.prov{position:absolute;left:50%;top:50%;padding:14px 28px;border-radius:999px;font-size:24px;font-weight:600;white-space:nowrap;
+  background:rgba(30,30,36,.8);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(20px);will-change:transform,opacity;opacity:0}
+.bottom-lead{position:absolute;bottom:96px;left:0;right:0}
+
+/* ============ S6 语义理解演示 ============ */
+.demo{position:absolute;top:280px;bottom:70px;left:0;right:0;display:flex;justify-content:center;gap:56px;align-items:center}
+.col-l{width:780px;display:flex;flex-direction:column;gap:16px;position:relative}
+.tweet{border-radius:26px;padding:28px 32px;background:rgba(22,22,26,.85);border:1px solid rgba(255,255,255,.12)}
+.tw-head{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+.av{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
+.av.sm{width:42px;height:42px;font-size:16px}
+.tw-head b{font-size:24px}
+.tw-head span{color:var(--sub);font-size:20px;margin-left:6px}
+.tweet p{font-size:29px;line-height:1.55;color:#e5e5ea}
+.tw-meta{display:flex;gap:40px;color:var(--sub);font-size:20px;margin-top:18px}
+.cmt{display:flex;gap:14px;align-items:center;padding:16px 22px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);margin-left:28px;border-left:2px solid rgba(29,155,240,.35)}
+.cmt p{font-size:23px;color:#d1d1d6}
+mark.hl{background:linear-gradient(90deg,rgba(41,151,255,.0),rgba(41,151,255,.0));color:inherit;border-radius:6px;padding:0 4px;
+  transition:background .8s var(--ease),color .8s var(--ease),box-shadow .8s var(--ease)}
+mark.hl.on{background:rgba(41,151,255,.28);color:#fff;box-shadow:0 0 0 1px rgba(100,210,255,.5)}
+.ai-panel{width:640px;border-radius:30px;padding:34px 36px;background:rgba(18,18,24,.9)}
+.ai-title{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:700;margin-bottom:26px}
+.spark{width:30px;height:30px;border-radius:50%;background:conic-gradient(#2997ff,#bf5af2,#ff375f,#ff9f0a,#30d158,#2997ff);animation:spin 3s linear infinite;box-shadow:0 0 20px rgba(191,90,242,.6)}
+.metric{display:grid;grid-template-columns:120px 1fr 120px;gap:16px;align-items:center;margin-bottom:18px;font-size:21px;color:var(--sub2)}
+.metric em{font-style:normal;color:#fff;font-weight:600;text-align:right}
+.bar{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--c,linear-gradient(90deg,#2997ff,#30d158));transition:width 1.6s var(--ease)}
+.bar.on i{width:var(--w)}
+.tags{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 24px}
+.tag{padding:10px 18px;border-radius:999px;font-size:20px;font-weight:600;background:rgba(41,151,255,.14);color:#8ccaff;border:1px solid rgba(41,151,255,.35)}
+.ai-reply{border-radius:20px;padding:20px 24px;background:rgba(48,209,88,.06);border:1px solid rgba(48,209,88,.32)}
+.ai-reply-h{font-size:18px;color:var(--green);font-weight:700;letter-spacing:.03em;margin-bottom:10px}
+.ai-reply p{font-size:25px;line-height:1.6;color:#f2f2f7;min-height:120px}
+.caret{display:inline-block;width:3px;height:1.1em;background:var(--green);vertical-align:-4px;margin-left:3px;animation:blink .9s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.sent{margin:18px auto 0;display:flex;justify-content:center;align-items:center;width:fit-content;gap:10px;padding:12px 22px;border-radius:999px;background:rgba(48,209,88,.16);color:var(--green);font-weight:700;font-size:20px}
+.scan{position:absolute;left:-10px;right:-10px;height:3px;top:0;border-radius:3px;opacity:0;
+  background:linear-gradient(90deg,transparent,#64d2ff,#bf5af2,transparent);box-shadow:0 0 24px #64d2ff;will-change:transform,opacity}
+
+/* ============ S7 四大工位 (Apple Keynote 级平滑卡片) ============ */
+.carousel{position:absolute;top:280px;left:0;right:0;height:610px}
+.track{position:absolute;top:0;left:calc(50% - 410px);display:flex;gap:48px;will-change:transform}
+.wcard{
+  position:relative;width:820px;height:590px;border-radius:36px;padding:42px 48px;
+  background:linear-gradient(165deg,rgba(30,32,40,.82),rgba(14,15,20,.92));
+  backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);
+  border:1px solid rgba(255,255,255,.09);
+  display:flex;flex-direction:column;will-change:transform,opacity;
+  box-shadow:0 30px 80px rgba(0,0,0,.65);
+  transition:border-color .5s var(--ease),box-shadow .5s var(--ease);
+}
+.wcard.cur{border-color:rgba(255,255,255,.22)}
+.wcard:nth-child(1).cur{
+  border-color:rgba(29,155,240,.42);
+  box-shadow:0 30px 90px rgba(0,0,0,.75),0 0 70px rgba(29,155,240,.18);
+}
+.wcard:nth-child(2).cur{
+  border-color:rgba(48,209,88,.42);
+  box-shadow:0 30px 90px rgba(0,0,0,.75),0 0 70px rgba(48,209,88,.18);
+}
+.wcard:nth-child(3).cur{
+  border-color:rgba(255,55,95,.42);
+  box-shadow:0 30px 90px rgba(0,0,0,.75),0 0 70px rgba(255,55,95,.18);
+}
+.wcard:nth-child(4).cur{
+  border-color:rgba(255,214,10,.42);
+  box-shadow:0 30px 90px rgba(0,0,0,.75),0 0 70px rgba(255,214,10,.18);
+}
+.wcard-head{display:flex;align-items:center;gap:20px;margin-bottom:14px}
+.wcard .ic{
+  width:68px;height:68px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+  font-size:34px;flex:none;border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+.wcard h3{font-family:var(--font-display);font-size:46px;font-weight:800;letter-spacing:-.035em;margin:0;line-height:1.15}
+.wcard-sub{display:block;font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--sub);margin-top:2px}
+.wcard-badge{
+  margin-left:auto;font-family:var(--font-sans);font-size:16px;font-weight:600;padding:6px 16px;
+  border-radius:999px;display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--sub2);
+}
+.wcard-badge .b-dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.wcard p.d{font-size:22px;color:var(--sub2);line-height:1.5;margin-bottom:20px}
+.wvis{
+  margin-top:auto;border-radius:22px;background:rgba(8,10,14,.62);
+  border:1px solid rgba(255,255,255,.08);padding:22px 26px;display:flex;flex-direction:column;
+  justify-content:center;gap:13px;height:245px;box-shadow:inset 0 2px 10px rgba(0,0,0,.4);
+}
+.wrow{display:flex;align-items:center;gap:14px;font-size:20px;color:#e5e5ea}
+.wrow .t{font-family:var(--mono);color:var(--sub);font-size:16px;width:72px;flex:none}
+.wrow .ok{margin-left:auto;color:var(--green);font-weight:700;font-size:18px;white-space:nowrap}
+.wrow .muted{margin-left:auto;color:var(--sub);font-size:16px;padding:3px 10px;border-radius:6px;background:rgba(255,255,255,.05);white-space:nowrap}
+.bubble{padding:9px 16px;border-radius:16px;background:rgba(255,255,255,.07);font-size:18px;color:#f2f2f7;line-height:1.45;max-width:85%}
+.bubble.me{background:rgba(29,155,240,.2);border:1px solid rgba(29,155,240,.32);color:#dff0ff;margin-left:auto}
+.dots{position:absolute;left:0;right:0;bottom:-50px;display:flex;justify-content:center;gap:12px}
+.dots i{width:10px;height:10px;border-radius:99px;background:rgba(255,255,255,.2);transition:all .5s cubic-bezier(.16,1,.3,1)}
+.dots i.cur{width:36px;background:#fff;box-shadow:0 0 16px rgba(255,255,255,.7)}
+.dots i:nth-child(1).cur{background:#1d9bf0;box-shadow:0 0 16px rgba(29,155,240,.75)}
+.dots i:nth-child(2).cur{background:#30d158;box-shadow:0 0 16px rgba(48,209,88,.75)}
+.dots i:nth-child(3).cur{background:#ff375f;box-shadow:0 0 16px rgba(255,55,95,.75)}
+.dots i:nth-child(4).cur{background:#ffd60a;box-shadow:0 0 16px rgba(255,214,10,.75)}
+
+/* ============ S8 调度 ============ */
+.sched{display:flex;align-items:center;justify-content:center;gap:110px;width:100%}
+.dial{width:600px;height:600px;position:relative;flex:none}
+.dial svg{width:100%;height:100%;overflow:visible}
+.dial-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.dial-center b{font-family:var(--font-display);font-size:76px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+.dial-center span{font-size:20px;color:var(--sub);margin-top:6px}
+.sched-r{width:720px}
+.sched-r .eyebrow{text-align:left}
+.sched-r h2{margin-bottom:34px}
+.srow{display:flex;align-items:center;gap:18px;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:25px}
+.srow .sd{width:14px;height:14px;border-radius:50%;flex:none}
+.srow .tm{font-family:var(--mono);font-size:21px;color:var(--sub2);width:200px}
+.mutex{margin-top:30px;display:flex;gap:18px;align-items:center;padding:22px 26px;border-radius:22px;background:rgba(255,214,10,.07);border:1px solid rgba(255,214,10,.3);font-size:22px;color:#ffe9a3;line-height:1.45}
+.mutex .lk{font-size:40px}
+
+/* ============ S9 安全 ============ */
+.ghost-ip{position:absolute;top:53%;left:50%;font-family:var(--font-display);font-size:420px;font-weight:900;letter-spacing:-.055em;white-space:nowrap;color:rgba(255,255,255,.035);will-change:transform}
+.diagram{position:absolute;top:360px;left:0;right:0;display:flex;justify-content:center;align-items:center}
+.localbox{position:relative;display:flex;align-items:center;padding:54px 56px 46px;border-radius:40px;border:2px dashed rgba(48,209,88,.45);background:rgba(48,209,88,.035)}
+.localtag{position:absolute;top:-20px;left:50%;transform:translateX(-50%);background:#000;padding:6px 22px;border-radius:999px;border:1px solid rgba(48,209,88,.45);color:var(--green);font-weight:700;font-size:20px;white-space:nowrap}
+.node{width:290px;height:180px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid var(--line);text-align:center}
+.node .ic{font-size:46px;display:flex;align-items:center;justify-content:center;height:52px}
+.node b{font-size:25px}
+.node span{font-size:17px;color:var(--sub);font-family:var(--mono)}
+.link{width:110px;height:4px;background:repeating-linear-gradient(90deg,var(--green) 0 14px,transparent 14px 26px);animation:flow .7s linear infinite}
+@keyframes flow{from{background-position:0 0}to{background-position:26px 0}}
+.xlink{position:relative;width:170px;height:4px;background:repeating-linear-gradient(90deg,rgba(255,55,95,.65) 0 12px,transparent 12px 24px)}
+.xmark{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#2a0b12;border:2px solid var(--pink);color:var(--pink);font-size:34px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(255,55,95,.5)}
+.xlabel{position:absolute;top:46px;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--pink);font-weight:700;font-size:19px}
+.cloud{width:200px;height:180px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px dashed rgba(255,255,255,.18);color:#6e6e73;filter:grayscale(1);text-align:center}
+.cloud .ic{font-size:46px;opacity:.6}
+.badges{position:absolute;bottom:95px;left:0;right:0;display:flex;justify-content:center;gap:26px}
+.badge{width:420px;padding:26px 30px;border-radius:26px;display:flex;gap:18px;align-items:center}
+.badge .ic{font-size:40px;flex:none}
+.badge b{display:block;font-size:25px}
+.badge span{display:block;font-size:18px;color:var(--sub);margin-top:4px}
+
+/* ============ S10 Bento ============ */
+.bento{display:grid;grid-template-columns:repeat(4,370px);grid-auto-rows:270px;gap:26px;margin-top:48px}
+.bc{border-radius:34px;padding:32px 34px;background:linear-gradient(160deg,rgba(38,38,46,.8),rgba(14,14,18,.9));border:1px solid rgba(255,255,255,.11);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.bc.w2{grid-column:span 2}
+.bc .lbl{font-size:22px;color:var(--sub2);font-weight:600}
+.bc .big{font-family:var(--font-display);font-size:96px;font-weight:900;letter-spacing:-.05em;line-height:1;margin-top:auto;font-variant-numeric:tabular-nums}
+.bc .cap{font-size:20px;color:var(--sub);margin-top:10px}
+.sparkbars{position:absolute;right:34px;bottom:34px;display:flex;align-items:flex-end;gap:10px;height:150px}
+.sparkbars i{width:22px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#64d2ff,#2997ff);height:var(--h);transform-origin:bottom;transform:scaleY(0);transition:transform 1.2s var(--ease) calc(var(--k)*70ms)}
+.bc.on .sparkbars i{transform:scaleY(1)}
+.provs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.provs span{font-size:16px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.07);color:#d1d1d6}
+.bc .corner{position:absolute;right:30px;top:26px;font-size:54px;opacity:.9}
+
+/* ============ S11 开源 ============ */
+.os{display:flex;align-items:center;justify-content:center;gap:100px;width:100%}
+.os-l{width:780px}
+.mit{font-family:var(--font-display);font-size:290px;font-weight:900;letter-spacing:-.06em;line-height:.9}
+.os-l h2{margin:26px 0 30px}
+.os-li{display:flex;gap:16px;align-items:center;font-size:27px;color:#d1d1d6;margin-bottom:18px}
+.os-li i{font-style:normal;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(48,209,88,.15);color:var(--green);font-size:22px;font-weight:800}
+.codewin{width:760px;height:640px;border-radius:26px;background:rgba(14,14,18,.92);border:1px solid rgba(255,255,255,.12);overflow:hidden;box-shadow:0 50px 120px rgba(0,0,0,.7)}
+.winbar{position:relative;height:46px;display:flex;align-items:center;gap:9px;padding:0 20px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03)}
+.winbar i{width:13px;height:13px;border-radius:50%}
+.winbar span{position:absolute;left:50%;transform:translateX(-50%);text-align:center;color:var(--sub);font-size:15px;margin:0;white-space:nowrap}
+.code-mask{height:calc(100% - 46px);overflow:hidden;-webkit-mask:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)}
+.code{font-family:var(--mono);font-size:20px;line-height:1.75;padding:20px 30px;white-space:pre;color:#c7c7cc;will-change:transform}
+.code .c{color:#6c7986}.code .k{color:#ff7ab2}.code .s{color:#ff8170}.code .f{color:#67b7a4}.code .d{color:#64d2ff}
+
+/* ============ S12 安装 ============ */
+.term{width:1180px;border-radius:26px;background:rgba(12,12,15,.94);border:1px solid rgba(255,255,255,.12);overflow:hidden;margin-top:46px;box-shadow:0 50px 120px rgba(0,0,0,.75),0 0 100px rgba(48,209,88,.08)}
+.term-body{font-family:var(--mono);font-size:26px;line-height:1.85;padding:30px 40px;height:420px;white-space:pre-wrap;color:#e5e5ea}
+.term-body .p{color:var(--green)}.term-body .o{color:#8e8e93}.term-body .ok{color:var(--green);font-weight:700}.term-body .u{color:var(--cyan);text-decoration:underline}
+.alt{margin-top:36px;display:flex;justify-content:center;gap:18px;align-items:center;font-size:27px;color:var(--sub2);text-align:center}
+.kbd{font-family:var(--mono);padding:8px 16px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#fff;font-size:23px}
+
+/* ============ S13 终章 ============ */
+.final-logo{width:150px;height:150px;position:relative;margin-bottom:40px}
+.final-logo > svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 10s linear infinite}
+.final-logo .logo-x svg{width:58px;height:58px}
+.capsule{display:inline-flex;align-items:center;gap:18px;padding:20px 36px;border-radius:22px;margin:44px 0 36px;font-family:var(--mono);font-size:28px;font-weight:600;color:var(--blue);
+  background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.16);cursor:pointer;transition:box-shadow .3s,border-color .3s}
+.capsule:hover{border-color:var(--blue);box-shadow:0 0 40px rgba(41,151,255,.45)}
+.cta{display:flex;justify-content:center;gap:22px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:20px 44px;border-radius:999px;font-size:25px;font-weight:700;border:none;cursor:pointer;font-family:inherit;transition:transform .25s var(--ease),box-shadow .25s}
+.btn:hover{transform:scale(1.05)}
+.btn-w{background:#f5f5f7;color:#000;box-shadow:0 6px 30px rgba(255,255,255,.3)}
+.btn-g{background:rgba(255,255,255,.08);color:#f5f5f7;border:1px solid rgba(255,255,255,.2)}
+.final-foot{margin-top:40px;color:var(--sub);font-size:21px;text-align:center}
+
+/* ============ 片头遮罩 ============ */
+#intro{position:absolute;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;text-align:center;
+  background:radial-gradient(ellipse at 50% 42%,#10141f 0%,#000 70%);transition:opacity .7s var(--ease)}
+#intro .t1{font-size:24px;letter-spacing:.35em;color:var(--blue);font-weight:700;margin:34px 0 18px}
+#intro .t2{font-family:var(--font-display);font-size:76px;font-weight:900;letter-spacing:-.045em;margin-bottom:50px}
+.playbtn{display:inline-flex;align-items:center;gap:16px;padding:24px 56px;border-radius:999px;background:#f5f5f7;color:#000;font-size:30px;font-weight:700;
+  box-shadow:0 0 60px rgba(255,255,255,.35),0 0 120px rgba(41,151,255,.3);transition:transform .3s var(--ease)}
+#intro:hover .playbtn{transform:scale(1.06)}
+#intro .hint{margin-top:30px;color:var(--sub);font-size:21px}
+
+/* ============ 控制坞（窗口层，不随画布缩放） ============ */
+#dock{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(980px,92vw);height:58px;border-radius:999px;z-index:200;
+  display:flex;align-items:center;gap:14px;padding:0 18px;background:rgba(28,28,32,.72);border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);box-shadow:0 20px 60px rgba(0,0,0,.6);
+  transition:opacity .5s var(--ease),transform .5s var(--ease)}
+#dock.hide{opacity:0;transform:translateX(-50%) translateY(20px);pointer-events:none}
+.dbtn{width:38px;height:38px;border-radius:50%;border:none;background:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.dbtn:hover{background:rgba(255,255,255,.14)}
+#time{font-family:var(--mono);font-size:13px;color:#a1a1a6;flex:none;width:96px;text-align:center}
+#track{flex:1;height:22px;position:relative;cursor:pointer;display:flex;align-items:center}
+#track .rail{position:absolute;left:0;right:0;height:4px;border-radius:9px;background:rgba(255,255,255,.16)}
+#track .fillbar{position:absolute;left:0;height:4px;border-radius:9px;background:linear-gradient(90deg,#2997ff,#64d2ff);box-shadow:0 0 10px rgba(41,151,255,.8)}
+#track .tick{position:absolute;width:2px;height:10px;background:rgba(255,255,255,.35);border-radius:2px;transform:translateX(-1px)}
+#chap{font-size:13px;color:#d1d1d6;flex:none;width:110px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 预览模式（?static） */
+.static *, .static *::before, .static *::after{transition:none!important}
+</style>
+</head>
+<body>
+
+<!-- 全局渐变定义 -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gIri" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2997ff"/><stop offset=".35" stop-color="#bf5af2"/>
+      <stop offset=".65" stop-color="#ff375f"/><stop offset="1" stop-color="#ff9f0a"/>
+    </linearGradient>
+    <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2997ff" stop-opacity=".45"/><stop offset="1" stop-color="#2997ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div id="viewport">
+<div id="stage">
+  <canvas id="bg" width="1920" height="1080"></canvas>
+
+  <!-- ========== 01 冷开场 00:00–00:09 ========== -->
+  <section class="scene" id="s1" data-start="0" data-end="9" data-name="开场">
+    <div class="cam">
+      <div class="stack">
+        <h1 class="h-l split" data-t="0.6" data-out="4.9">精力，是有极限的。</h1>
+        <h1 class="h-l split" data-t="2.5" data-out="5.0" style="color:#8e8e93">时间，也是。</h1>
+      </div>
+      <div class="fill">
+        <h1 class="h-xl a blur g-blue" data-t="5.6">但影响力，不该有上限。</h1>
+        <p class="lead a up" data-t="6.9" style="margin-top:26px">一个关于 <svg class="x-inline" viewBox="0 0 24 24" aria-label="X"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> 创作者的新故事。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 02 Logo 00:09–00:16 ========== -->
+  <section class="scene" id="s2" data-start="9" data-end="16" data-name="品牌">
+    <div class="cam">
+      <div class="logo-wrap a zoom" data-t="0.15">
+        <svg viewBox="0 0 300 300"><circle class="ring-track" cx="150" cy="150" r="136"/><circle id="s2ring" class="ring-draw" cx="150" cy="150" r="136" pathLength="1"/></svg>
+        <div class="logo-x"><svg viewBox="0 0 24 24" aria-label="X"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></div>
+      </div>
+      <h1 class="brand shine" data-t="1.4">X-Growth Studio</h1>
+      <p class="lead a blur" data-t="3.0" style="margin-top:18px">为 <svg class="x-inline" viewBox="0 0 24 24" aria-label="X"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> 创作者打造的开源自主增长智能体</p>
+      <div class="chip-row">
+        <span class="chip a up" data-t="4.0">开源可审计</span>
+        <span class="chip a up" data-t="4.15">100% 本地运行</span>
+        <span class="chip a up" data-t="4.3">双引擎推理</span>
+        <span class="chip a up" data-t="4.45">7×24 自动调度</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 03 痛点 00:16–00:27 ========== -->
+  <section class="scene" id="s3" data-start="16" data-end="27" data-name="痛点">
+    <div class="cam">
+      <div class="top-head">
+        <div class="eyebrow a up" data-t="0.2" data-out="8.5" style="color:var(--pink)">现实是</div>
+        <h1 class="h-m split" data-t="0.5" data-out="8.5">你的每一天，都被这些事吞噬。</h1>
+      </div>
+      <div class="chaos" data-t="8.4">
+        <div class="task a pop" data-t="1.5" style="--x:-560px;--y:-210px;--r:-4deg"><i>🔄 刷时间线找话题</i></div>
+        <div class="task a pop" data-t="1.8" style="--x:560px;--y:-210px;--r:4deg"><i style="--d:-1s">💬 一条条回复评论</i></div>
+        <div class="task a pop" data-t="2.1" style="--x:-640px;--y:10px;--r:3deg"><i style="--d:-2s">⏰ 盯着时间点发帖</i></div>
+        <div class="task a pop" data-t="2.4" style="--x:640px;--y:10px;--r:-3deg"><i style="--d:-.5s">🔔 处理 @提及 和通知</i></div>
+        <div class="task a pop" data-t="2.7" style="--x:-540px;--y:225px;--r:-2deg"><i style="--d:-1.6s">✍️ 苦想今天发什么</i></div>
+        <div class="task a pop warn" data-t="3.0" style="--x:540px;--y:225px;--r:3deg"><i style="--d:-2.4s">⚠️ 担心频率太高被限流</i></div>
+        <div class="task a pop" data-t="3.3" style="--x:0px;--y:330px;--r:0deg"><i style="--d:-.8s">🗂️ 在十几个标签页间来回切换</i></div>
+      </div>
+      <div class="hours a blur" data-t="3.4" data-out="8.4">
+        <div class="num"><span id="s3h">0.0</span></div>
+        <small>小时 / 每天</small>
+        <p>耗在重复、机械的互动操作上</p>
+      </div>
+      <div class="fill">
+        <h1 class="h-xl a zoom g-silver" data-t="9.0">直到现在。</h1>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 04 产品亮相 00:27–00:38 ========== -->
+  <section class="scene" id="s4" data-start="27" data-end="38" data-name="产品">
+    <div class="cam" id="s4cam">
+      <div class="eyebrow a blur" data-t="0.2" style="color:var(--sub2)">隆重介绍</div>
+      <h1 class="h-l a blur shine" data-t="0.5" style="font-size:100px">X-Growth Studio</h1>
+      <div class="laptop a rise3d" data-t="1.9">
+        <div class="screen">
+          <div class="app">
+            <aside class="app-side">
+              <div class="app-logo"><svg width="20" height="20" viewBox="0 0 24 24" aria-label="X"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>Growth Studio</span></div>
+              <div class="nav cur">📊 仪表盘</div>
+              <div class="nav">🌊 时间线互动</div>
+              <div class="nav">✍️ 原创发布</div>
+              <div class="nav">💬 主页评论</div>
+              <div class="nav">🔔 通知回复</div>
+              <div class="nav">⏰ 定时调度</div>
+              <div class="nav">🔐 API 金库</div>
+              <div class="nav">⚙️ 设置</div>
+              <div class="side-foot"><span class="dot"></span>AdsPower · 本地 CDP 已连接</div>
+            </aside>
+            <main class="app-main">
+              <div class="app-top">
+                <div><h3>早上好，Creator 👋</h3><p>今天的增长任务正在后台自动执行</p></div>
+                <div class="run-badge"><span class="pulse"></span>运行中 · 4 个工位</div>
+              </div>
+              <div class="stat-row">
+                <div class="stat"><p>今日互动回复</p><b id="d1">0</b><em>▲ 18% 较昨日</em></div>
+                <div class="stat"><p>原创发布</p><b id="d2">0</b><em>队列中还有 6 条</em></div>
+                <div class="stat"><p>评论承接</p><b id="d3">0</b><em>平均 42 秒响应</em></div>
+                <div class="stat"><p>账号健康度</p><b id="d4">0%</b><em>未检测到限流</em></div>
+              </div>
+              <div class="app-grid">
+                <div class="panel">
+                  <h4>互动增长 · 近 14 天</h4>
+                  <svg viewBox="0 0 600 200" preserveAspectRatio="none">
+                    <path id="s4area" d="M0,150 L46,142 L92,146 L138,128 L185,120 L231,124 L277,104 L323,96 L369,100 L415,78 L462,70 L508,58 L554,48 L600,30 L600,200 L0,200 Z" fill="url(#gArea)" opacity="0"/>
+                    <path id="s4line" d="M0,150 L46,142 L92,146 L138,128 L185,120 L231,124 L277,104 L323,96 L369,100 L415,78 L462,70 L508,58 L554,48 L600,30" fill="none" stroke="#64d2ff" stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" vector-effect="non-scaling-stroke"/>
+                  </svg>
+                </div>
+                <div class="panel">
+                  <h4>实时日志</h4>
+                  <div class="log-line a left" data-t="3.8">09:41:07 🌊 <b>时间线</b> 回复 @design_daily · 匹配 94%</div>
+                  <div class="log-line a left" data-t="4.5">09:41:52 💬 <b>评论</b> 承接 3 条新评论</div>
+                  <div class="log-line a left" data-t="5.2">09:42:30 🔔 <b>通知</b> 跳过重复 @提及 ×2</div>
+                  <div class="log-line a left" data-t="5.9">09:43:05 ✍️ <b>发布</b> 草稿进入队列 · 21:30</div>
+                  <div class="log-line a left" data-t="6.6">09:43:40 🛡️ <b>风控</b> 节奏正常 · 未触发限流</div>
+                  <div class="log-line a left" data-t="7.3">09:44:12 🌊 <b>时间线</b> 回复 @ai_builder · 匹配 91%</div>
+                </div>
+              </div>
+            </main>
+          </div>
+        </div>
+        <div class="base"></div>
+      </div>
+    </div>
+    <div class="foot-note">* 界面数据为演示示例</div>
+  </section>
+
+  <!-- ========== 05 双引擎 00:38–00:49 ========== -->
+  <section class="scene" id="s5" data-start="38" data-end="49" data-name="双引擎">
+    <div class="cam">
+      <div class="top-head">
+        <div class="eyebrow a up" data-t="0.2" style="color:var(--purple)">双引擎推理</div>
+        <h1 class="h-m split" data-t="0.4">一个更懂语境的大脑。</h1>
+      </div>
+      <div class="engine">
+        <div class="orb orb-l" id="orbL"><div class="orb-core"></div>
+          <div class="orb-label a up" data-t="1.6" data-out="4.6"><b>本地启发式引擎</b><span>毫秒级响应 · 零调用成本 · 离线可用</span></div>
+        </div>
+        <div class="orb orb-r" id="orbR"><div class="orb-core"></div>
+          <div class="orb-label a up" data-t="2.0" data-out="4.6"><b>大模型 API 引擎</b><span>深度语义理解 · 风格可调 · 多家可选</span></div>
+        </div>
+        <div class="fusion a zoom" data-t="5.5"><div class="fusion-core"></div><div class="fusion-ring"></div><div class="fusion-txt">DUAL<br>ENGINE</div></div>
+        <div id="orbit">
+          <span class="prov">🐋 DeepSeek</span>
+          <span class="prov">◎ OpenAI</span>
+          <span class="prov">☁️ 通义千问 Qwen</span>
+          <span class="prov">⚡ SiliconFlow</span>
+          <span class="prov">🧩 本地规则库</span>
+          <span class="prov">＋ 自定义接口</span>
+        </div>
+      </div>
+      <p class="lead a blur bottom-lead" data-t="7.2">简单场景本地秒回，复杂语境交给大模型 —— 自动切换，成本与质量兼得。</p>
+    </div>
+  </section>
+
+  <!-- ========== 06 语义演示 00:49–01:01 ========== -->
+  <section class="scene" id="s6" data-start="49" data-end="61" data-name="语义理解">
+    <div class="cam">
+      <div class="top-head">
+        <div class="eyebrow a up" data-t="0.2" style="color:var(--cyan)">语境感知回复</div>
+        <h1 class="h-m split" data-t="0.4">不只是回复。是读懂了整场讨论。</h1>
+      </div>
+      <div class="demo">
+        <div class="col-l">
+          <div class="scan" id="s6scan"></div>
+          <div class="tweet a left" data-t="1.0">
+            <div class="tw-head"><div class="av" style="background:linear-gradient(135deg,#2997ff,#30d158)">TV</div><div><b>Tech Visionary</b><span>@future_thinker · 2 小时</span></div></div>
+            <p>2026 年，创作者真正的壁垒是<mark class="hl" data-t="3.0">持续输出深度见解</mark>，而不是做一台<mark class="hl" data-t="3.3">机械的发帖机器</mark>。</p>
+            <div class="tw-meta"><span>💬 128</span><span>🔁 342</span><span>❤️ 2.1K</span><span>📊 48K</span></div>
+          </div>
+          <div class="cmt a up" data-t="1.5"><div class="av sm" style="background:#ff9f0a">A</div><p>同意，<mark class="hl" data-t="3.6">内容深度</mark>才是长期护城河。</p></div>
+          <div class="cmt a up" data-t="1.7"><div class="av sm" style="background:#bf5af2">M</div><p>可是<mark class="hl" data-t="3.9">保持更新频率</mark>真的太难了 😮‍💨</p></div>
+          <div class="cmt a up" data-t="1.9"><div class="av sm" style="background:#ff375f">K</div><p>工具能帮忙，前提是<mark class="hl" data-t="4.2">别丢了个人风格</mark>。</p></div>
+        </div>
+        <div class="ai-panel glow-border a right" data-t="2.3">
+          <div class="ai-title"><span class="spark"></span>语境分析</div>
+          <div class="metric"><span>整体情绪</span><div class="bar" data-t="3.2" style="--w:82%"><i></i></div><em>积极 82%</em></div>
+          <div class="metric"><span>讨论热度</span><div class="bar" data-t="3.5" style="--w:68%;--c:linear-gradient(90deg,#ff9f0a,#ff375f)"><i></i></div><em>较高</em></div>
+          <div class="metric"><span>评论共识</span><div class="bar" data-t="3.8" style="--w:74%;--c:linear-gradient(90deg,#bf5af2,#64d2ff)"><i></i></div><em>深度＞频率</em></div>
+          <div class="tags">
+            <span class="tag a pop" data-t="4.5">#内容深度</span>
+            <span class="tag a pop" data-t="4.7">#更新频率</span>
+            <span class="tag a pop" data-t="4.9">#个人风格</span>
+            <span class="tag a pop" data-t="5.1" style="background:rgba(48,209,88,.14);color:#7ee2a0;border-color:rgba(48,209,88,.35)">语气：认同＋补充</span>
+          </div>
+          <div class="ai-reply a up" data-t="5.6">
+            <div class="ai-reply-h">✦ 生成回复 · 双引擎 · 1.1s</div>
+            <p><span id="s6type"></span><i class="caret"></i></p>
+          </div>
+          <div class="sent a pop" data-t="10.4">✓ 已按真人输入节奏发送</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 07 四大工位 01:01–01:14 ========== -->
+  <section class="scene" id="s7" data-start="61" data-end="74" data-name="四大工位">
+    <div class="cam">
+      <div class="top-head">
+        <div class="eyebrow a up" data-t="0.2" style="color:var(--green)">四个自动化工位</div>
+        <h1 class="h-m split" data-t="0.4">各司其职。全天候在线。</h1>
+      </div>
+      <div class="carousel a blur" data-t="1.0">
+        <div class="track" id="s7track">
+          <!-- 工位 1: 时间线互动 -->
+          <div class="wcard">
+            <div class="wcard-head">
+              <div class="ic" style="background:rgba(29,155,240,.12);border-color:rgba(29,155,240,.28);color:#1d9bf0">🌊</div>
+              <div>
+                <h3>时间线互动</h3>
+                <span class="wcard-sub">TIMELINE INTERACTION WORKSTATION</span>
+              </div>
+              <div class="wcard-badge"><span class="b-dot" style="background:#1d9bf0"></span>实时巡检中</div>
+            </div>
+            <p class="d">结合帖子语义与评论区共识，生成有观点、不跑题的深度见解，第一时间出现在前排优质讨论区。</p>
+            <div class="wvis">
+              <div class="wrow">
+                <div class="av sm" style="background:linear-gradient(135deg,#2997ff,#30d158)">D</div>
+                <span class="bubble">设计系统在多团队协作时，该怎么做版本管理？</span>
+              </div>
+              <div class="wrow">
+                <span class="bubble me">把 Design Tokens 与业务组件库分开发版，日志遵循语义化版本，能减少 80% 冲突 ✦</span>
+              </div>
+              <div class="wrow" style="margin-top:2px">
+                <span class="t">+2.1s</span>
+                <span style="color:var(--sub2)">语境共识匹配 93% · 拟真击键已回复</span>
+                <span class="ok">已发送 ✓</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 工位 2: 原创发布 -->
+          <div class="wcard">
+            <div class="wcard-head">
+              <div class="ic" style="background:rgba(48,209,88,.12);border-color:rgba(48,209,88,.28);color:#30d158">✍️</div>
+              <div>
+                <h3>原创发布</h3>
+                <span class="wcard-sub">ORIGINAL CONTENT WORKSTATION</span>
+              </div>
+              <div class="wcard-badge"><span class="b-dot" style="background:#30d158"></span>队列调度</div>
+            </div>
+            <p class="d">自动生成高质量草稿、智能排队管理，并模拟真人逐字输入与间隔节奏，让账号保持稳健的更新频率。</p>
+            <div class="wvis">
+              <div class="wrow"><span class="t">08:00</span>《AI 时代的内容复利：从零构建个人知识库》<span class="ok">已发布 ✓</span></div>
+              <div class="wrow"><span class="t">12:30</span>3 个提升技术写作效率的排版小心得<span class="ok">已发布 ✓</span></div>
+              <div class="wrow"><span class="t">18:00</span>今天读到的一篇关于模型长文本推理的好文<span class="muted">队列中 · 18:00</span></div>
+              <div class="wrow"><span class="t">21:30</span>创作者复盘：打造复利增长的三个支点<span class="muted">队列中 · 21:30</span></div>
+            </div>
+          </div>
+
+          <!-- 工位 3: 主页评论 -->
+          <div class="wcard">
+            <div class="wcard-head">
+              <div class="ic" style="background:rgba(255,55,95,.12);border-color:rgba(255,55,95,.28);color:#ff375f">💬</div>
+              <div>
+                <h3>主页评论</h3>
+                <span class="wcard-sub">HOME ENGAGEMENT WORKSTATION</span>
+              </div>
+              <div class="wcard-badge"><span class="b-dot" style="background:#ff375f"></span>深度承接</div>
+            </div>
+            <p class="d">自动巡检你原创帖下的新互动，精准识别高价值读者提问，秒级承接，把每一次互动转化为铁杆粉丝。</p>
+            <div class="wvis">
+              <div class="wrow">
+                <div class="av sm" style="background:linear-gradient(135deg,#ff9f0a,#ff375f)">L</div>
+                <span class="bubble">这个工作流太有启发了！请问有推荐的延伸实践方案吗？</span>
+              </div>
+              <div class="wrow">
+                <span class="bubble me" style="background:rgba(255,55,95,.18);border-color:rgba(255,55,95,.35);color:#ffe5ec">谢谢喜欢！推荐先看主页置顶长推，里面整理了 5 个核心配置示例 📚</span>
+              </div>
+              <div class="wrow" style="margin-top:2px">
+                <span class="t">巡检</span>
+                <span style="color:var(--sub2)">新评论 12 条 · 已智能承接 12 条</span>
+                <span class="ok" style="color:#ff375f">100% 承接率</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 工位 4: 通知回复 -->
+          <div class="wcard">
+            <div class="wcard-head">
+              <div class="ic" style="background:rgba(255,214,10,.12);border-color:rgba(255,214,10,.28);color:#ffd60a">🔔</div>
+              <div>
+                <h3>通知回复</h3>
+                <span class="wcard-sub">NOTIFICATION SHIELD WORKSTATION</span>
+              </div>
+              <div class="wcard-badge"><span class="b-dot" style="background:#ffd60a"></span>去重防护</div>
+            </div>
+            <p class="d">智能处理全量 @提及 与互动通知，内置严苛去重引擎与防骚扰机制，杜绝任何重复打扰。</p>
+            <div class="wvis">
+              <div class="wrow"><span class="t">@提及</span>@maker_lin 在推文中提到了你<span class="ok">已智能回复 ✓</span></div>
+              <div class="wrow"><span class="t">@提及</span>@open_dev 在讨论中引用了你的观点<span class="ok">已感谢互动 ✓</span></div>
+              <div class="wrow"><span class="t">@提及</span>@maker_lin 再次提到了你<span class="muted" style="color:#ffd60a;background:rgba(255,214,10,.1)">智能去重 · 跳过</span></div>
+              <div class="wrow"><span class="t">@提及</span>@growth_note 提到了你<span class="muted">防频控冷却中 · 120s</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="dots" id="s7dots"><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 08 调度 01:14–01:23 ========== -->
+  <section class="scene" id="s8" data-start="74" data-end="83" data-name="定时调度">
+    <div class="cam">
+      <div class="sched">
+        <div class="dial a zoom" data-t="0.2">
+          <svg viewBox="0 0 600 600" id="s8svg"></svg>
+          <div class="dial-center"><b id="s8clock">00:00</b><span>智能调度中</span></div>
+        </div>
+        <div class="sched-r">
+          <div class="eyebrow a up" data-t="0.3" style="color:var(--yellow)">自动化调度器</div>
+          <h2 class="h-s split" data-t="0.5">设定一次。<br>剩下的交给时间。</h2>
+          <div class="srow a left" data-t="1.6"><i class="sd" style="background:var(--green)"></i><span class="tm">08:00</span>原创发布 · 每日早间一条</div>
+          <div class="srow a left" data-t="1.9"><i class="sd" style="background:var(--blue)"></i><span class="tm">10:00–12:00</span>时间线互动 · 随机间隔</div>
+          <div class="srow a left" data-t="2.2"><i class="sd" style="background:var(--pink)"></i><span class="tm">14:00</span>主页评论巡检与承接</div>
+          <div class="srow a left" data-t="2.5"><i class="sd" style="background:var(--yellow)"></i><span class="tm">每 2 小时</span>通知与 @提及 回复</div>
+          <div class="srow a left" data-t="2.8"><i class="sd" style="background:var(--blue)"></i><span class="tm">20:00–22:30</span>晚间活跃时段互动</div>
+          <div class="mutex a up" data-t="4.2"><span class="lk">🔒</span><span><b>任务互斥锁</b> —— 同一时刻只允许一个工位操作浏览器，从根源上杜绝任务冲突。</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 09 安全 01:23–01:34 ========== -->
+  <section class="scene" id="s9" data-start="83" data-end="94" data-name="本地安全">
+    <div class="cam">
+      <div class="ghost-ip" id="s9ip">127.0.0.1</div>
+      <div class="top-head">
+        <div class="eyebrow a up" data-t="0.2" style="color:var(--green)">隐私与安全</div>
+        <h1 class="h-m split" data-t="0.4">你的账号，只留在你的电脑里。</h1>
+        <p class="lead a blur" data-t="1.8" style="margin-top:18px">浏览器控制全程经由本地 CDP 完成，Cookie 与登录凭据从不离开本机。</p>
+      </div>
+      <div class="diagram">
+        <div class="localbox a blur" data-t="2.6">
+          <span class="localtag">🖥️ 你的电脑</span>
+          <div class="node a up" data-t="3.0"><span class="ic"><svg width="42" height="42" viewBox="0 0 24 24" aria-label="X"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span><b>Growth Studio</b><span>:8765</span></div>
+          <div class="link a grow" data-t="3.5"></div>
+          <div class="node a up" data-t="3.7"><span class="ic">🔌</span><b>本地 CDP 协议</b><span>127.0.0.1:50325</span></div>
+          <div class="link a grow" data-t="4.2"></div>
+          <div class="node a up" data-t="4.4"><span class="ic">🌐</span><b>AdsPower 浏览器</b><span>独立指纹环境</span></div>
+        </div>
+        <div class="xlink a grow" data-t="5.4"><div class="xmark a pop" data-t="6.0">✕</div><div class="xlabel a up" data-t="6.3">凭据外发：0 字节</div></div>
+        <div class="cloud a blur" data-t="5.2"><span class="ic">☁️</span><b>任何远程服务器</b></div>
+      </div>
+      <div class="badges">
+        <div class="badge glass a up" data-t="6.4"><span class="ic">🔐</span><div><b>AES-256 加密金库</b><span>API Key 本地加密存储</span></div></div>
+        <div class="badge glass a up" data-t="6.6"><span class="ic">🗝️</span><div><b>PBKDF2 主密码</b><span>控制台访问受主密码保护</span></div></div>
+        <div class="badge glass a up" data-t="6.8"><span class="ic">🛡️</span><div><b>限流检测器</b><span>识别账号受限信号，自动暂停</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 10 Bento 01:34–01:44 ========== -->
+  <section class="scene" id="s10" data-start="94" data-end="104" data-name="能力总览">
+    <div class="cam">
+      <div class="eyebrow a up" data-t="0.2">全部能力</div>
+      <h1 class="h-m split" data-t="0.4">一目了然。</h1>
+      <div class="bento">
+        <div class="bc w2 a pop" data-t="1.0">
+          <div class="lbl">🌊 时间线高质量回复 / 月</div>
+          <div class="big g-blue" id="b1">+0</div>
+          <div class="cap">语境匹配，而非模板复读</div>
+          <div class="sparkbars"><i style="--h:30%;--k:0"></i><i style="--h:42%;--k:1"></i><i style="--h:38%;--k:2"></i><i style="--h:55%;--k:3"></i><i style="--h:63%;--k:4"></i><i style="--h:72%;--k:5"></i><i style="--h:86%;--k:6"></i><i style="--h:100%;--k:7"></i></div>
+        </div>
+        <div class="bc a pop" data-t="1.15">
+          <div class="corner">✍️</div>
+          <div class="lbl">发布成功率</div>
+          <div class="big g-green" id="b2">0%</div>
+          <div class="cap">队列 · 重试 · 真人节奏</div>
+        </div>
+        <div class="bc a pop" data-t="1.3">
+          <div class="corner">🧠</div>
+          <div class="lbl">模型服务商</div>
+          <div class="big g-purple" id="b3">0+</div>
+          <div class="provs"><span>DeepSeek</span><span>OpenAI</span><span>Qwen</span><span>SiliconFlow</span></div>
+        </div>
+        <div class="bc a pop" data-t="1.45">
+          <div class="corner">🔐</div>
+          <div class="lbl">API 金库加密</div>
+          <div class="big" style="font-size:80px">AES-256</div>
+          <div class="cap">PBKDF2 派生密钥</div>
+        </div>
+        <div class="bc a pop" data-t="1.6">
+          <div class="corner">⏰</div>
+          <div class="lbl">自动调度</div>
+          <div class="big">7×24</div>
+          <div class="cap">定时 / 间隔 / 互斥锁</div>
+        </div>
+        <div class="bc w2 a pop" data-t="1.75" style="background:radial-gradient(circle at 85% 20%,rgba(48,209,88,.22),rgba(14,14,18,.92) 60%)">
+          <div class="corner">🛡️</div>
+          <div class="lbl">凭据外发</div>
+          <div class="big g-green" id="b6">0 字节</div>
+          <div class="cap">100% 本地 CDP · 内置首次上手引导 · 桌面控制器 + Web 控制台</div>
+        </div>
+      </div>
+      <div class="foot-note">* 部分数字为演示示例，实际效果因账号而异</div>
+    </div>
+  </section>
+
+  <!-- ========== 11 开源 01:44–01:52 ========== -->
+  <section class="scene" id="s11" data-start="104" data-end="112" data-name="开源">
+    <div class="cam">
+      <div class="os">
+        <div class="os-l">
+          <div class="mit shine a blur" data-t="0.3">MIT</div>
+          <h2 class="h-s split" data-t="1.0">彻底开源。<br>每一行代码，都摆在阳光下。</h2>
+          <div class="os-li a left" data-t="2.4"><i>✓</i>GitHub Actions 云端自动构建发布包</div>
+          <div class="os-li a left" data-t="2.7"><i>✓</i>Release 附带 SHA256 校验文件</div>
+          <div class="os-li a left" data-t="3.0"><i>✓</i>无黑盒 · 无暗桩 · 源码可随时审计</div>
+        </div>
+        <div class="codewin a right" data-t="0.8">
+          <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>x-growth-studio — 源码</span></div>
+          <div class="code-mask"><div class="code" id="s11code"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 12 安装 01:52–02:01 ========== -->
+  <section class="scene" id="s12" data-start="112" data-end="121" data-name="上手">
+    <div class="cam">
+      <div class="eyebrow a up" data-t="0.2">即刻上手</div>
+      <h1 class="h-m split" data-t="0.4">三行命令，即刻起飞。</h1>
+      <div class="term a rise3d" data-t="0.9">
+        <div class="winbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>Terminal — zsh</span></div>
+        <div class="term-body" id="s12term"></div>
+      </div>
+      <div class="alt a up" data-t="6.6">或者下载 Windows 便携版 —— 解压，双击 <span class="kbd">Launch-Studio.bat</span></div>
+    </div>
+  </section>
+
+  <!-- ========== 13 终章 02:01–02:14 ========== -->
+  <section class="scene" id="s13" data-start="121" data-end="999" data-name="终章">
+    <div class="cam">
+      <div class="final-logo a zoom" data-t="0.2">
+        <svg viewBox="0 0 300 300"><circle class="ring-track" cx="150" cy="150" r="136"/><circle class="ring-draw" cx="150" cy="150" r="136" pathLength="1" style="stroke-dashoffset:0"/></svg>
+        <div class="logo-x"><svg viewBox="0 0 24 24" aria-label="X"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></div>
+      </div>
+      <h1 class="h-xl a blur g-iri" data-t="0.8">让增长，自主发生。</h1>
+      <p class="lead a up" data-t="2.0" style="margin-top:22px">X-Growth Studio <b style="color:#fff">v1.0.1</b> · 现已开源发布</p>
+      <div class="capsule a up" data-t="3.0" onclick="window.open('https://github.com/alqnOffical/x-growth-studio','_blank')">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="#2997ff"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        <span>github.com/alqnOffical/x-growth-studio</span>
+      </div>
+      <div class="cta">
+        <button class="btn btn-w a up" data-t="3.8" onclick="window.open('https://github.com/alqnOffical/x-growth-studio','_blank')">⭐ 在 GitHub 上 Star</button>
+        <button class="btn btn-g a up" data-t="4.0" onclick="copyClone(this)">📋 复制 Clone 命令</button>
+      </div>
+      <div class="final-foot a blur" data-t="5.0">MIT 开源许可 · Windows 便携版 · pip 一键安装 · 源码运行</div>
+    </div>
+  </section>
+
+  <div class="vignette"></div>
+
+  <!-- 片头遮罩 -->
+  <div id="intro">
+    <div class="final-logo" style="margin:0">
+      <svg viewBox="0 0 300 300"><circle class="ring-track" cx="150" cy="150" r="136"/><circle class="ring-draw" cx="150" cy="150" r="136" pathLength="1" style="stroke-dashoffset:.25"/></svg>
+      <div class="logo-x"><svg viewBox="0 0 24 24" aria-label="X"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></div>
+    </div>
+    <div class="t1">X-GROWTH STUDIO</div>
+    <div class="t2">Keynote 发布影片 · 加长版</div>
+    <div class="playbtn"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21"/></svg><span>观看影片 · 2 分 14 秒</span></div>
+    <div class="hint">建议开启声音　·　空格 暂停　·　← / → 快退快进　·　F 全屏　·　M 静音</div>
+  </div>
+</div>
+</div>
+
+<!-- 控制坞 -->
+<div id="dock" class="hide">
+  <button class="dbtn" id="bPlay" title="播放 / 暂停 (空格)">
+    <svg id="icPlay" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21"/></svg>
+    <svg id="icPause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+  </button>
+  <button class="dbtn" id="bReplay" title="重播 (R)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+  <div id="time">00:00 / 02:14</div>
+  <div id="track"><div class="rail"></div><div class="fillbar" id="fillbar"></div></div>
+  <div id="chap">开场</div>
+  <button class="dbtn" id="bMute" title="静音 (M)">
+    <svg id="icSnd" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+    <svg id="icMute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+  </button>
+  <button class="dbtn" id="bFull" title="全屏 (F)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+
+<script>
+/* =====================================================================
+   0. 工具函数
+   ===================================================================== */
+const TOTAL = 134;
+const $ = s => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const easeIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const lerp = (a, b, k) => a + (b - a) * k;
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/* 画布等比缩放 */
+const stage = $('#stage');
+function fit() { stage.style.transform = `scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; }
+addEventListener('resize', fit); fit();
+
+/* 逐字拆分 */
+function splitChars(el) {
+  let i = 0;
+  const walk = node => {
+    [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        for (const ch of n.textContent) {
+          if (/\s/.test(ch)) { frag.appendChild(document.createTextNode(ch)); continue; }
+          const s = document.createElement('span');
+          s.className = 'ch'; s.style.setProperty('--i', i++); s.textContent = ch;
+          frag.appendChild(s);
+        }
+        node.replaceChild(frag, n);
+      } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+    });
+  };
+  walk(el);
+}
+document.querySelectorAll('.split').forEach(splitChars);
+
+/* =====================================================================
+   1. 原创配乐合成器（Web Audio，带混响与前瞻调度）
+   ===================================================================== */
+class Score {
+  constructor() { this.ctx = null; this.muted = false; this.events = []; this.ptr = 0; }
+
+  init() {
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const c = this.ctx = new AC();
+    this.comp = c.createDynamicsCompressor();
+    this.comp.threshold.value = -16; this.comp.ratio.value = 3.5; this.comp.attack.value = .004; this.comp.release.value = .25;
+    this.master = c.createGain(); this.master.gain.value = .85;
+    this.master.connect(this.comp); this.comp.connect(c.destination);
+    this.reverb = c.createConvolver(); this.reverb.buffer = this.impulse(3.4, 2.4);
+    const rv = c.createGain(); rv.gain.value = .55; this.reverb.connect(rv); rv.connect(this.master);
+    const len = c.sampleRate * 2, nb = c.createBuffer(1, len, c.sampleRate), d = nb.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.noiseBuf = nb;
+    this.newSession();
+    this.build();
+  }
+
+  impulse(sec, decay) {
+    const c = this.ctx, len = c.sampleRate * sec, b = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay); }
+    return b;
+  }
+
+  newSession() {
+    const c = this.ctx;
+    if (this.sess) {
+      const o = this.sess; o.dry.gain.setTargetAtTime(0, c.currentTime, .03); o.wet.gain.setTargetAtTime(0, c.currentTime, .03);
+      setTimeout(() => { o.dry.disconnect(); o.wet.disconnect(); }, 500);
+    }
+    const dry = c.createGain(), wet = c.createGain();
+    dry.connect(this.master); wet.connect(this.reverb);
+    this.sess = { dry, wet };
+  }
+
+  setMuted(m) { this.muted = m; if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : .85, this.ctx.currentTime, .05); }
+
+  out(node, send = .3) {
+    node.connect(this.sess.dry);
+    if (send > 0) { const s = this.ctx.createGain(); s.gain.value = send; node.connect(s); s.connect(this.sess.wet); }
+  }
+  noise(when, dur) { const n = this.ctx.createBufferSource(); n.buffer = this.noiseBuf; n.start(when, Math.random() * 1.2, dur + .05); return n; }
+
+  /* ---- 乐器 ---- */
+  pad(w, freqs, dur, vol = 1) {
+    const c = this.ctx, g = c.createGain(), f = c.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.setValueAtTime(700, w); f.frequency.linearRampToValueAtTime(1500, w + dur * .5); f.Q.value = .7;
+    g.gain.setValueAtTime(0.0001, w); g.gain.linearRampToValueAtTime(.05 * vol, w + Math.min(.7, dur * .3)); g.gain.setTargetAtTime(0.0001, w + dur * .75, dur * .12);
+    freqs.forEach(fr => [-7, 7].forEach(det => {
+      const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fr; o.detune.value = det;
+      o.connect(f); o.start(w); o.stop(w + dur * 1.4);
+    }));
+    f.connect(g); this.out(g, .7);
+  }
+  chime(w, freq, vol = .06) {
+    const c = this.ctx, g = c.createGain(), o = c.createOscillator(), o2 = c.createOscillator();
+    o.type = 'sine'; o.frequency.value = freq; o2.type = 'triangle'; o2.frequency.value = freq * 2.001;
+    const g2 = c.createGain(); g2.gain.value = .25; o2.connect(g2); g2.connect(g); o.connect(g);
+    g.gain.setValueAtTime(0.0001, w); g.gain.linearRampToValueAtTime(vol, w + .006); g.gain.exponentialRampToValueAtTime(0.0001, w + 1.1);
+    o.start(w); o2.start(w); o.stop(w + 1.2); o2.stop(w + 1.2); this.out(g, .55);
+  }
+  kick(w, vol = .8) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.frequency.setValueAtTime(140, w); o.frequency.exponentialRampToValueAtTime(42, w + .13);
+    g.gain.setValueAtTime(vol, w); g.gain.exponentialRampToValueAtTime(0.0001, w + .38);
+    o.connect(g); o.start(w); o.stop(w + .4); this.out(g, .05);
+  }
+  snap(w, vol = .14) {
+    const c = this.ctx, n = this.noise(w, .2), f = c.createBiquadFilter(), g = c.createGain();
+    f.type = 'bandpass'; f.frequency.value = 1700; f.Q.value = 1.2;
+    g.gain.setValueAtTime(vol, w); g.gain.exponentialRampToValueAtTime(0.0001, w + .16);
+    n.connect(f); f.connect(g); this.out(g, .45);
+  }
+  hat(w, vol = .04) {
+    const c = this.ctx, n = this.noise(w, .06), f = c.createBiquadFilter(), g = c.createGain();
+    f.type = 'highpass'; f.frequency.value = 7500;
+    g.gain.setValueAtTime(vol, w); g.gain.exponentialRampToValueAtTime(0.0001, w + .05);
+    n.connect(f); f.connect(g); this.out(g, .1);
+  }
+  tick(w, vol = .05) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = 'square'; o.frequency.value = 2400;
+    g.gain.setValueAtTime(vol, w); g.gain.exponentialRampToValueAtTime(0.0001, w + .03);
+    o.connect(g); o.start(w); o.stop(w + .04); this.out(g, .25);
+  }
+  bass(w, freq, dur = .42, vol = .16) {
+    const c = this.ctx, o = c.createOscillator(), s = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    o.type = 'triangle'; o.frequency.value = freq; s.type = 'sine'; s.frequency.value = freq / 2;
+    f.type = 'lowpass'; f.frequency.value = 520;
+    g.gain.setValueAtTime(0.0001, w); g.gain.linearRampToValueAtTime(vol, w + .015); g.gain.exponentialRampToValueAtTime(0.0001, w + dur);
+    o.connect(f); s.connect(f); f.connect(g); o.start(w); s.start(w); o.stop(w + dur + .05); s.stop(w + dur + .05); this.out(g, .05);
+  }
+  whoosh(w, dur = .9, vol = .12) {
+    const c = this.ctx, n = this.noise(w, dur), f = c.createBiquadFilter(), g = c.createGain();
+    f.type = 'bandpass'; f.Q.value = 1.4;
+    f.frequency.setValueAtTime(300, w); f.frequency.exponentialRampToValueAtTime(3200, w + dur * .55); f.frequency.exponentialRampToValueAtTime(500, w + dur);
+    g.gain.setValueAtTime(0.0001, w); g.gain.linearRampToValueAtTime(vol, w + dur * .5); g.gain.exponentialRampToValueAtTime(0.0001, w + dur);
+    n.connect(f); f.connect(g); this.out(g, .5);
+  }
+  riser(w, dur = 2, vol = .1) {
+    const c = this.ctx, n = this.noise(w, dur), f = c.createBiquadFilter(), g = c.createGain();
+    f.type = 'highpass'; f.frequency.setValueAtTime(200, w); f.frequency.exponentialRampToValueAtTime(7000, w + dur);
+    g.gain.setValueAtTime(0.0001, w); g.gain.exponentialRampToValueAtTime(vol, w + dur * .95); g.gain.linearRampToValueAtTime(0.0001, w + dur + .02);
+    n.connect(f); f.connect(g); this.out(g, .4);
+  }
+  impact(w, vol = 1) {
+    const c = this.ctx;
+    this.kick(w, .9 * vol);
+    const o = c.createOscillator(), g = c.createGain();
+    o.frequency.setValueAtTime(70, w); o.frequency.exponentialRampToValueAtTime(38, w + 1.4);
+    g.gain.setValueAtTime(.35 * vol, w); g.gain.exponentialRampToValueAtTime(0.0001, w + 1.8);
+    o.connect(g); o.start(w); o.stop(w + 1.9); this.out(g, .3);
+    const n = this.noise(w, .8), f = c.createBiquadFilter(), g2 = c.createGain();
+    f.type = 'lowpass'; f.frequency.setValueAtTime(3000, w); f.frequency.exponentialRampToValueAtTime(200, w + .7);
+    g2.gain.setValueAtTime(.18 * vol, w); g2.gain.exponentialRampToValueAtTime(0.0001, w + .8);
+    n.connect(f); f.connect(g2); this.out(g2, .9);
+  }
+
+  /* ---- 2 分 14 秒总谱 ---- */
+  build() {
+    const E = [], add = (t, fn) => E.push({ t, fn });
+    const CH = [
+      [220.00, 261.63, 329.63, 392.00, 493.88],   // Am9
+      [174.61, 220.00, 261.63, 329.63, 440.00],   // Fmaj7
+      [130.81, 196.00, 261.63, 329.63, 392.00],   // Cadd9
+      [196.00, 246.94, 293.66, 392.00, 440.00]    // G6
+    ];
+    const ROOT = [110, 87.31, 65.41, 98];
+    const BAR = 2;
+    for (let b = 0; b * BAR < 121; b++) {
+      const t = b * BAR, ci = b % 4, ch = CH[ci];
+      const groove = (t >= 27 && t < 104) || (t >= 112 && t < 121);
+      add(t, w => this.pad(w, ch.slice(0, 4), BAR * 1.05, t < 16 ? .75 : (groove ? .8 : 1)));
+      if (t >= 16 && t < 27) {
+        const k = (t - 16) / 11;
+        for (let q = 0; q < 4; q++) {
+          add(t + q * .5, w => this.tick(w, .03 + .03 * k));
+          add(t + q * .5, w => this.kick(w, .25 + .35 * k));
+        }
+      }
+      if (groove) {
+        for (let q = 0; q < 4; q++) {
+          const bt = t + q * .5;
+          if (q % 2 === 0) add(bt, w => this.kick(w, .85)); else add(bt, w => this.snap(w));
+          add(bt, w => this.hat(w, .02)); add(bt + .25, w => this.hat(w, .045));
+          add(bt, w => this.bass(w, ROOT[ci], .4)); add(bt + .25, w => this.bass(w, ROOT[ci] * (q === 3 ? 1.5 : 1), .2, .09));
+        }
+        if (t >= 38) for (let e = 0; e < 8; e++) {
+          const idx = [0, 2, 4, 2, 1, 3, 4, 3][e];
+          add(t + e * .25, w => this.chime(w, ch[idx] * 2, e % 2 ? .03 : .045));
+        }
+      }
+      if (t >= 104 && t < 112) for (let q = 0; q < 4; q++) add(t + q * .5, w => this.chime(w, ch[(q * 2) % 5] * 2, .05));
+    }
+    // 场景转场
+    [9, 16, 27, 38, 49, 61, 74, 83, 94, 104, 112, 121].forEach(s => add(s - .45, w => this.whoosh(w, .9)));
+    // 关键节点
+    add(4.0, w => this.riser(w, 1.6, .06)); add(5.6, w => this.impact(w, .5));
+    add(9.0, w => this.impact(w, .8));
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => add(10.4 + i * .12, w => this.chime(w, f, .06)));
+    add(24.6, w => this.riser(w, 2.4)); add(27, w => this.impact(w, 1.1));
+    add(43.4, w => this.impact(w, .6));                                           // 双引擎融合
+    for (let i = 0; i < 34; i++) add(55.2 + i * .11, w => this.tick(w, .012));      // 打字
+    add(59.4, w => this.chime(w, 1567.98, .07));                                    // 发送成功
+    [63.6, 66.6, 69.6].forEach(s => add(s, w => this.whoosh(w, .7, .05)));           // 工位平滑切卡
+    [64.5, 67.5, 70.5].forEach((s, i) => add(s, w => this.chime(w, [1046.5, 1318.5, 1567.98][i], .035))); // 优雅就位轻音
+    add(109.6, w => this.riser(w, 2.4)); add(112, w => this.impact(w, .8));
+    [[113.0, 1.6], [116.2, 1.0], [117.4, .6]].forEach(([s, d]) => { for (let x = 0; x < d; x += .07) add(s + x, w => this.tick(w, .01)); });
+    add(118.0, w => this.chime(w, 1318.5, .07));
+    add(118.6, w => this.riser(w, 2.4)); add(121, w => this.impact(w, 1.2));
+    add(121, w => this.pad(w, [130.81, 196, 246.94, 329.63, 392, 587.33], 12, 1.3));
+    add(121, w => this.bass(w, 65.41, 6, .2));
+    [523.25, 659.25, 783.99, 987.77, 1174.66, 1318.5].forEach((f, i) => add(121.3 + i * .16, w => this.chime(w, f, .06)));
+    [261.63, 329.63, 392, 493.88].forEach((f, i) => add(127 + i * .3, w => this.chime(w, f * 2, .04)));
+    E.sort((a, b) => a.t - b.t);
+    this.events = E;
+  }
+
+  seek(t) { let lo = 0, hi = this.events.length; while (lo < hi) { const m = (lo + hi) >> 1; if (this.events[m].t < t) lo = m + 1; else hi = m; } this.ptr = lo; }
+
+  pump(t, startRef) {
+    const E = this.events;
+    while (this.ptr < E.length && E[this.ptr].t < t + .3) {
+      const ev = E[this.ptr++];
+      if (ev.t >= t - .05) { try { ev.fn(Math.max(this.ctx.currentTime, startRef + ev.t)); } catch (e) {} }
+    }
+  }
+}
+const score = new Score();
+
+/* =====================================================================
+   2. 播放时钟（音频时钟优先，保证音画同步）
+   ===================================================================== */
+const P = { playing: false, startRef: 0, pausedT: 0 };
+const now = () => score.ctx ? score.ctx.currentTime : performance.now() / 1000;
+const getT = () => P.playing ? now() - P.startRef : P.pausedT;
+
+function play() {
+  if (P.pausedT >= TOTAL) seekTo(0);
+  if (score.ctx && score.ctx.state === 'suspended') score.ctx.resume();
+  P.startRef = now() - P.pausedT; P.playing = true;
+  $('#icPlay').style.display = 'none'; $('#icPause').style.display = '';
+}
+function pause() {
+  P.pausedT = getT(); P.playing = false;
+  if (score.ctx) score.ctx.suspend();
+  $('#icPlay').style.display = ''; $('#icPause').style.display = 'none';
+  showDock();
+}
+function seekTo(t) {
+  t = clamp(t, 0, TOTAL);
+  if (score.ctx) { score.newSession(); score.seek(t); }
+  P.pausedT = t; if (P.playing) P.startRef = now() - t;
+}
+function start() {
+  score.init(); score.seek(0);
+  const intro = $('#intro'); intro.style.opacity = 0; setTimeout(() => intro.style.display = 'none', 700);
+  P.pausedT = 0; play(); showDock();
+}
+
+/* =====================================================================
+   3. 场景系统：所有画面均由时间 t 确定性计算 → 任意拖动都准确
+   ===================================================================== */
+const scenes = [...document.querySelectorAll('.scene')].map(el => ({
+  el, id: el.id, start: +el.dataset.start, end: +el.dataset.end, name: el.dataset.name,
+  timed: [...el.querySelectorAll('[data-t],[data-out]')], cam: el.querySelector('.cam')
+}));
+
+/* ---- 场景专属逐帧逻辑 ---- */
+const s2ring = $('#s2ring');
+const orbL = $('#orbL'), orbR = $('#orbR'), provs = [...document.querySelectorAll('#orbit .prov')];
+const s6scan = $('#s6scan'), s6type = $('#s6type');
+const S6TEXT = '说到点子上了。深度是护城河，频率是放大器 —— 把重复的交给工具，把思考留给自己，风格才不会丢。';
+const s7track = $('#s7track'), s7cards = [...s7track.children], s7dots = [...document.querySelectorAll('#s7dots i')];
+const s9ip = $('#s9ip');
+let cache = {};
+const setText = (el, key, v) => { if (cache[key] !== v) { cache[key] = v; el.textContent = v; } };
+const setHTML = (el, key, v) => { if (cache[key] !== v) { cache[key] = v; el.innerHTML = v; } };
+
+/* S8 调度表盘 */
+const TASKS = [
+  { s: 10, e: 12, r: 250, c: '#2997ff' }, { s: 16, e: 18, r: 250, c: '#2997ff' }, { s: 20, e: 22.5, r: 250, c: '#2997ff' },
+  { s: 8, e: 8.7, r: 214, c: '#30d158' }, { s: 12.5, e: 13, r: 214, c: '#30d158' }, { s: 21.5, e: 22, r: 214, c: '#30d158' },
+  { s: 14, e: 15, r: 178, c: '#ff375f' }, { s: 19, e: 19.6, r: 178, c: '#ff375f' }
+];
+for (let h = 0; h < 24; h += 2) TASKS.push({ s: h + .1, e: h + .45, r: 142, c: '#ffd60a' });
+const s8arcs = [];
+(function buildDial() {
+  const svg = $('#s8svg'), NS = 'http://www.w3.org/2000/svg', cx = 300, cy = 300;
+  const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+  [250, 214, 178, 142].forEach(r => mk('circle', { cx, cy, r, fill: 'none', stroke: 'rgba(255,255,255,.06)', 'stroke-width': 22 }));
+  for (let h = 0; h < 24; h++) {
+    const a = h / 24 * Math.PI * 2 - Math.PI / 2, r1 = 280, r2 = h % 6 ? 288 : 296;
+    mk('line', { x1: cx + r1 * Math.cos(a), y1: cy + r1 * Math.sin(a), x2: cx + r2 * Math.cos(a), y2: cy + r2 * Math.sin(a), stroke: 'rgba(255,255,255,.35)', 'stroke-width': h % 6 ? 2 : 3 });
+    if (h % 6 === 0) { const t = mk('text', { x: cx + 322 * Math.cos(a), y: cy + 322 * Math.sin(a) + 8, fill: '#86868b', 'font-size': 22, 'text-anchor': 'middle', 'font-weight': 600 }); t.textContent = String(h).padStart(2, '0'); }
+  }
+  const arc = (r, h1, h2) => {
+    const a1 = h1 / 24 * Math.PI * 2 - Math.PI / 2, a2 = h2 / 24 * Math.PI * 2 - Math.PI / 2;
+    return `M${cx + r * Math.cos(a1)},${cy + r * Math.sin(a1)} A${r},${r} 0 ${(h2 - h1) > 12 ? 1 : 0} 1 ${cx + r * Math.cos(a2)},${cy + r * Math.sin(a2)}`;
+  };
+  TASKS.forEach(tk => s8arcs.push({ tk, el: mk('path', { d: arc(tk.r, tk.s, tk.e), fill: 'none', stroke: tk.c, 'stroke-width': 22, 'stroke-linecap': 'round', pathLength: 1, 'stroke-dasharray': 1, 'stroke-dashoffset': 1, style: `filter:drop-shadow(0 0 8px ${tk.c})` }) }));
+  window.s8hand = mk('line', { x1: cx, y1: cy, x2: cx, y2: cy - 270, stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round', style: 'filter:drop-shadow(0 0 10px rgba(255,255,255,.8))' });
+  mk('circle', { cx, cy, r: 9, fill: '#fff' });
+})();
+
+/* S11 源码滚动内容（来自项目真实结构与配置模板） */
+(function buildCode() {
+  const L = [
+    '<span class="c"># x-growth-studio · 项目结构</span>',
+    'x-growth-studio/',
+    '├── core/',
+    '│   ├── config.py            <span class="c"># 环境配置</span>',
+    '│   ├── db.py                <span class="c"># SQLite 存储层</span>',
+    '│   ├── security.py          <span class="c"># AES-256 / PBKDF2</span>',
+    '│   ├── thinker.py           <span class="c"># 双引擎推理</span>',
+    '│   ├── worker.py            <span class="c"># 时间线互动</span>',
+    '│   ├── post_worker.py       <span class="c"># 原创发布</span>',
+    '│   ├── profile_worker.py    <span class="c"># 主页评论</span>',
+    '│   ├── notification_worker.py',
+    '│   ├── schedule_manager.py  <span class="c"># 调度 & 互斥锁</span>',
+    '│   └── limitation_detector.py',
+    '├── ui/index.html            <span class="c"># Web 控制台</span>',
+    '├── app.py                   <span class="c"># HTTP API 入口</span>',
+    '├── launcher.py              <span class="c"># 桌面控制器</span>',
+    '└── .env.example',
+    '',
+    '<span class="c"># .env.example</span>',
+    '<span class="d">ADSPOWER_API_BASE</span>=<span class="s">http://127.0.0.1:50325</span>',
+    '<span class="d">ADSPOWER_PROFILE_ID</span>=<span class="s">your_profile_id</span>',
+    '<span class="d">X_SELF_HANDLE</span>=<span class="s">@YourAccount</span>',
+    '<span class="d">MASTER_PASSWORD</span>=<span class="s">********</span>',
+    '',
+    '<span class="c"># 启动</span>',
+    '<span class="k">$</span> <span class="f">python</span> app.py      <span class="c"># Web 控制台</span>',
+    '<span class="k">$</span> <span class="f">python</span> launcher.py <span class="c"># 桌面模式</span>',
+    '',
+    '<span class="c"># LICENSE · MIT</span>',
+    '<span class="c"># Permission is hereby granted, free of charge,</span>',
+    '<span class="c"># to any person obtaining a copy of this software…</span>'
+  ];
+  $('#s11code').innerHTML = L.join('\n');
+})();
+
+/* S12 终端脚本 */
+const TERM = [
+  { t: 1.0, type: 'cmd', s: 'git clone https://github.com/alqnOffical/x-growth-studio.git', d: 1.6 },
+  { t: 2.8, type: 'out', s: '<span class="o">Cloning into \'x-growth-studio\'... done.</span>' },
+  { t: 3.2, type: 'cmd', s: 'cd x-growth-studio && pip install -r requirements.txt', d: 1.0 },
+  { t: 4.5, type: 'out', s: '<span class="o">Successfully installed playwright … cryptography …</span>' },
+  { t: 4.9, type: 'cmd', s: 'python app.py', d: .6 },
+  { t: 5.8, type: 'out', s: '<span class="ok">✓</span> X-Growth Studio 已启动 → <span class="u">http://127.0.0.1:8765</span>' }
+];
+
+const SCENE_FX = {
+  s2(l) { s2ring.style.strokeDashoffset = 1 - easeOut(seg(l, .3, 2.6)); },
+  s3(l) { setText($('#s3h'), 's3h', (4.2 * easeOut(seg(l, 3.5, 7))).toFixed(1)); },
+  s4(l, cam) {
+    const k = easeOut(seg(l, 3.0, 6.5));
+    setText($('#d1'), 'd1', fmt(k * 186)); setText($('#d2'), 'd2', fmt(k * 3));
+    setText($('#d3'), 'd3', fmt(k * 47)); setText($('#d4'), 'd4', fmt(k * 98) + '%');
+    $('#s4line').style.strokeDashoffset = 1 - easeIO(seg(l, 3.2, 6));
+    $('#s4area').style.opacity = seg(l, 4.5, 6.5);
+    const push = easeIO(seg(l, 6.2, 11));
+    cam.style.transform = `translateY(${-110 * push}px) scale(${1 + .12 * push})`;
+    return true;
+  },
+  s5(l) {
+    const appear = easeOut(seg(l, .8, 2.2)), m = easeIO(seg(l, 3.8, 5.6)), bob = Math.sin(l * 1.6) * 10;
+    orbL.style.opacity = orbR.style.opacity = appear * (1 - m);
+    orbL.style.transform = `translate(${-400 * (1 - m)}px, ${bob}px) scale(${(.8 + .2 * appear) * (1 - .55 * m)})`;
+    orbR.style.transform = `translate(${400 * (1 - m)}px, ${-bob}px) scale(${(.8 + .2 * appear) * (1 - .55 * m)})`;
+    provs.forEach((p, i) => {
+      const a = i / provs.length * Math.PI * 2 + l * .45, z = Math.sin(a);
+      const vis = easeOut(seg(l, 6.2 + i * .15, 7.2 + i * .15));
+      p.style.transform = `translate(-50%,-50%) translate(${Math.cos(a) * 560}px, ${z * 185}px) scale(${.82 + .22 * (z + 1) / 2})`;
+      p.style.opacity = vis * (.45 + .55 * (z + 1) / 2);
+      p.style.zIndex = z > 0 ? 3 : 1;
+    });
+  },
+  s6(l) {
+    const sc = seg(l, 2.4, 4.6);
+    s6scan.style.opacity = sc > 0 && sc < 1 ? 1 : 0;
+    s6scan.style.transform = `translateY(${sc * 560}px)`;
+    const n = Math.floor(seg(l, 6.2, 9.9) * [...S6TEXT].length);
+    setText(s6type, 's6', [...S6TEXT].slice(0, n).join(''));
+  },
+  s7(l) {
+    const stops = [[2.6, 3.5], [5.6, 6.5], [8.6, 9.5]];
+    let f = 0; stops.forEach(([a, b]) => f += easeIO(seg(l, a, b)));
+    s7track.style.transform = `translateX(${-f * 868}px)`;
+    const cur = Math.round(f);
+    s7cards.forEach((c, i) => {
+      const d = Math.min(1, Math.abs(i - f));
+      const scale = 1 - 0.10 * d;
+      const opacity = 1 - 0.65 * d;
+      const translateY = 14 * d;
+      c.style.transform = `translateY(${translateY}px) scale(${scale})`;
+      c.style.opacity = opacity;
+      c.classList.toggle('cur', i === cur);
+    });
+    s7dots.forEach((d, i) => d.classList.toggle('cur', cur === i));
+  },
+  s8(l) {
+    const hh = 24 * easeIO(seg(l, .9, 7.6));
+    s8hand.setAttribute('transform', `rotate(${hh * 15} 300 300)`);
+    s8arcs.forEach(({ tk, el }) => el.style.strokeDashoffset = 1 - clamp((hh - tk.s) / (tk.e - tk.s)));
+    const H = Math.floor(hh) % 24, M = Math.floor((hh % 1) * 60);
+    setText($('#s8clock'), 's8', `${String(hh >= 24 ? 24 : H).padStart(2, '0')}:${String(hh >= 24 ? 0 : M).padStart(2, '0')}`);
+  },
+  s9(l) { s9ip.style.transform = `translate(calc(-50% + ${60 - l * 12}px), -50%)`; },
+  s10(l) {
+    const k = easeOut(seg(l, 1.6, 4.2));
+    setText($('#b1'), 'b1', '+' + fmt(k * 2840)); setText($('#b2'), 'b2', (k * 99.8).toFixed(1) + '%');
+    setText($('#b3'), 'b3', Math.round(k * 4) + '+');
+  },
+  s11(l) { $('#s11code').style.transform = `translateY(${-l * 46 + 40}px)`; },
+  s12(l) {
+    let html = '';
+    for (const ln of TERM) {
+      if (l < ln.t) break;
+      if (ln.type === 'cmd') {
+        const chars = [...ln.s], n = Math.floor(seg(l, ln.t, ln.t + ln.d) * chars.length);
+        html += `<span class="p">➜</span> <span class="o">~</span> ${chars.slice(0, n).join('')}\n`;
+      } else html += ln.s + '\n';
+    }
+    html += '<i class="caret"></i>';
+    setHTML($('#s12term'), 's12', html);
+  }
+};
+
+function render(t) {
+  for (const s of scenes) {
+    const st = t < s.start ? 'future' : (t >= s.end ? 'past' : 'active');
+    s.el.classList.toggle('active', st === 'active');
+    s.el.classList.toggle('past', st === 'past');
+    const l = t - s.start;
+    if (st === 'future') { s.timed.forEach(e => { e.classList.remove('on'); e.classList.remove('off'); }); continue; }
+    s.timed.forEach(e => {
+      if (e.dataset.t !== undefined) e.classList.toggle('on', l >= +e.dataset.t);
+      if (e.dataset.out !== undefined) e.classList.toggle('off', l >= +e.dataset.out);
+    });
+    if (st === 'active') {
+      const fx = SCENE_FX[s.id];
+      const custom = fx ? fx(l, s.cam) : false;
+      if (!custom) s.cam.style.transform = `scale(${1 + .035 * l / Math.min(14, s.end - s.start)})`;
+    }
+  }
+}
+
+/* =====================================================================
+   4. 环境光背景（随章节变换色调）
+   ===================================================================== */
+const PALETTE = {
+  s1: ['41,151,255', '48,209,88'], s2: ['41,151,255', '191,90,242'], s3: ['255,55,95', '255,159,10'], s4: ['41,151,255', '100,210,255'],
+  s5: ['191,90,242', '41,151,255'], s6: ['100,210,255', '191,90,242'], s7: ['48,209,88', '41,151,255'], s8: ['255,214,10', '41,151,255'],
+  s9: ['48,209,88', '100,210,255'], s10: ['41,151,255', '191,90,242'], s11: ['48,209,88', '255,255,255'], s12: ['48,209,88', '41,151,255'], s13: ['191,90,242', '255,55,95']
+};
+const bg = $('#bg'), bctx = bg.getContext('2d');
+const orbs = Array.from({ length: 6 }, (_, i) => ({ x: Math.random() * 1920, y: Math.random() * 1080, vx: (Math.random() - .5) * .5, vy: (Math.random() - .5) * .5, r: 380 + Math.random() * 320, k: i % 2, col: [41, 151, 255] }));
+const dust = Array.from({ length: 90 }, () => ({ x: Math.random() * 1920, y: Math.random() * 1080, s: Math.random() * 1.6 + .3, v: Math.random() * .25 + .05, a: Math.random() * .5 + .1 }));
+let curPal = PALETTE.s1;
+function drawBg() {
+  bctx.clearRect(0, 0, 1920, 1080);
+  orbs.forEach(o => {
+    o.x += o.vx; o.y += o.vy;
+    if (o.x < -200 || o.x > 2120) o.vx *= -1; if (o.y < -200 || o.y > 1280) o.vy *= -1;
+    const tgt = curPal[o.k].split(',').map(Number);
+    o.col = o.col.map((c, i) => lerp(c, tgt[i], .02));
+    const g = bctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+    g.addColorStop(0, `rgba(${o.col.map(Math.round).join(',')},.13)`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    bctx.fillStyle = g; bctx.beginPath(); bctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); bctx.fill();
+  });
+  dust.forEach(d => {
+    d.y -= d.v; if (d.y < -5) { d.y = 1085; d.x = Math.random() * 1920; }
+    bctx.fillStyle = `rgba(255,255,255,${d.a})`; bctx.beginPath(); bctx.arc(d.x, d.y, d.s, 0, Math.PI * 2); bctx.fill();
+  });
+}
+
+/* =====================================================================
+   5. 主循环 & 控制坞
+   ===================================================================== */
+const track = $('#track');
+scenes.forEach(s => { if (s.start > 0) { const k = document.createElement('div'); k.className = 'tick'; k.style.left = (s.start / TOTAL * 100) + '%'; k.title = s.name; track.appendChild(k); } });
+
+function frame() {
+  let t = getT();
+  if (P.playing && t >= TOTAL) { pause(); P.pausedT = t = TOTAL; }
+  if (P.playing && score.ctx) score.pump(t, P.startRef);
+  render(t);
+  const cur = scenes.find(s => t >= s.start && t < s.end) || scenes[scenes.length - 1];
+  curPal = PALETTE[cur.id] || curPal;
+  drawBg();
+  $('#fillbar').style.width = (t / TOTAL * 100) + '%';
+  setText($('#time'), 'time', `${mmss(t)} / ${mmss(TOTAL)}`);
+  setText($('#chap'), 'chap', cur.name);
+  requestAnimationFrame(frame);
+}
+
+let idleTimer = null;
+function showDock() {
+  if ($('#intro').style.display !== 'none' && !$('#intro').style.opacity) return;
+  $('#dock').classList.remove('hide'); document.body.classList.remove('idle');
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => { if (P.playing) { $('#dock').classList.add('hide'); document.body.classList.add('idle'); } }, 2600);
+}
+addEventListener('mousemove', showDock);
+
+$('#intro').addEventListener('click', start);
+$('#bPlay').onclick = () => P.playing ? pause() : play();
+$('#bReplay').onclick = () => { seekTo(0); if (!P.playing) play(); };
+$('#bMute').onclick = () => { score.setMuted(!score.muted); $('#icSnd').style.display = score.muted ? 'none' : ''; $('#icMute').style.display = score.muted ? '' : 'none'; };
+$('#bFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+track.addEventListener('click', e => { const r = track.getBoundingClientRect(); seekTo((e.clientX - r.left) / r.width * TOTAL); });
+
+addEventListener('keydown', e => {
+  if ($('#intro').style.display !== 'none') { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); start(); } return; }
+  if (e.code === 'Space') { e.preventDefault(); P.playing ? pause() : play(); }
+  else if (e.code === 'ArrowRight') seekTo(getT() + 5);
+  else if (e.code === 'ArrowLeft') seekTo(getT() - 5);
+  else if (e.code === 'KeyR') { seekTo(0); if (!P.playing) play(); }
+  else if (e.code === 'KeyM') $('#bMute').click();
+  else if (e.code === 'KeyF') $('#bFull').click();
+  showDock();
+});
+
+function copyClone(btn) {
+  navigator.clipboard.writeText('git clone https://github.com/alqnOffical/x-growth-studio.git').then(() => {
+    const o = btn.textContent; btn.textContent = '✓ 已复制'; setTimeout(() => btn.textContent = o, 1800);
+  });
+}
+
+/* 预览参数：?t=秒数 跳到指定时刻（静音、暂停）；加 &static 关闭过渡便于截图 */
+const qs = new URLSearchParams(location.search);
+if (qs.has('t')) {
+  $('#intro').style.display = 'none';
+  if (qs.has('static')) document.body.classList.add('static');
+  P.pausedT = clamp(+qs.get('t'), 0, TOTAL);
+  if (qs.has('play')) play();
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

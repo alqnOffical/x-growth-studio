@@ -35,7 +35,7 @@ import tkinter as tk
 from tkinter import messagebox
 
 SERVER_HOST = "127.0.0.1"
-SERVER_PORT = 8765
+SERVER_PORT = int(os.getenv("PORT", "8899"))
 SERVER_URL = f"http://{SERVER_HOST}:{SERVER_PORT}"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 # When frozen by PyInstaller, sys.executable points to X-Growth-Launcher.exe, NOT python.exe!
@@ -323,7 +323,7 @@ class XGrowthLauncher:
         addr_card.pack(fill=tk.X, pady=(0, 16))
 
         tk.Label(
-            addr_card, text="服务监听地址 (本地端口 8765)",
+            addr_card, text=f"服务监听地址 (本地端口 {SERVER_PORT})",
             font=(FONT_FAMILY, 9, "bold"), fg=COLOR_TEXT_MUTED, bg=COLOR_CARD
         ).pack(anchor="w")
 
@@ -462,10 +462,10 @@ class XGrowthLauncher:
 
     def _start_server_backend(self):
         try:
-            # Force clean up any dead/zombie process holding port 8765
+            # Force clean up any dead/zombie process holding target port
             if sys.platform == "win32":
                 subprocess.run(
-                    'powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-NetTCPConnection -LocalPort 8765 -ErrorAction SilentlyContinue | Where-Object { $_.OwningProcess -gt 0 } | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }"',
+                    f'powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-NetTCPConnection -LocalPort {SERVER_PORT} -ErrorAction SilentlyContinue | Where-Object {{ $_.OwningProcess -gt 0 }} | ForEach-Object {{ Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }}"',
                     shell=True, capture_output=True
                 )
             cmd = [PYTHON_EXE, APP_PY]
@@ -478,7 +478,7 @@ class XGrowthLauncher:
             for _ in range(6):
                 time.sleep(0.8)
                 if self.is_server_running():
-                    self.log("✔ 后台服务已成功启动并在端口 8765 就绪！")
+                    self.log(f"✔ 后台服务已成功启动并在端口 {SERVER_PORT} 就绪！")
                     return
             self.log("⚠ 服务启动指令已发送，等待端口完全响应...")
         except Exception as e:
@@ -494,7 +494,7 @@ class XGrowthLauncher:
                 pass
             if sys.platform == "win32":
                 subprocess.run(
-                    'powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-NetTCPConnection -LocalPort 8765 -ErrorAction SilentlyContinue | Where-Object { $_.OwningProcess -gt 0 } | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }; Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like \'*app.py*\' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"',
+                    f'powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-NetTCPConnection -LocalPort {SERVER_PORT} -ErrorAction SilentlyContinue | Where-Object {{ $_.OwningProcess -gt 0 }} | ForEach-Object {{ Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }}; Get-CimInstance Win32_Process | Where-Object {{ $_.CommandLine -like \'*x-growth-studio*app.py*\' }} | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }}"',
                     shell=True, capture_output=True
                 )
             if self.server_process:
