@@ -400,8 +400,12 @@ class ContextualThinker:
     @classmethod
     def generate_original_post(cls, topic: str = "", override_mode: str | None = None) -> tuple[str, str]:
         topic_text = topic.strip() or random.choice([
-            "打工人日常与摸鱼哲学", "独立开发与副业探索", "AI工具对日常效率的真实改变",
-            "生活松弛感与反内卷思考", "信息茧房与个人注意力管理", "极简生活与断舍离心态"
+            "𝕏创作者抱团与浇水互助", "涨粉复盘与账号运营干货", "早安晚安与高互动日常打卡",
+            "独立开发与副业搞钱", "出海SaaS与美金变现", "一人公司与超级个体",
+            "Web3与加密市场观察", "AI工具与硬核生产力", "AI Agent与全自动工作流",
+            "开源项目与极客好物推荐", "打工人日常与摸鱼哲学", "当代年轻人生活松弛感",
+            "互联网与信息茧房暴论", "搞笑段子与冷幽默观察", "人性洞察与社交潜规则",
+            "个人成长与极简自律", "消费主义避坑与极简理财", "深夜emo与人间清醒语录"
         ])
 
         active_provider = db.get_decrypted_active_provider(cls.ACTIVE_SESSION_PWD)
