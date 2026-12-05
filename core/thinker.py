@@ -400,6 +400,9 @@ class ContextualThinker:
     @classmethod
     def generate_original_post(cls, topic: str = "", override_mode: str | None = None) -> tuple[str, str]:
         topic_text = topic.strip() or random.choice([
+            "带结果的AI实测", "真实搞钱复盘", "强观点时事评论",
+            "反差/抽象段子", "清单合集", "真实失败/爆仓复盘",
+            "视觉化内容（数据对比/流程图卡）", "问答/互动钩子",
             "𝕏创作者抱团与浇水互助", "涨粉复盘与账号运营干货", "早安晚安与高互动日常打卡",
             "独立开发与副业搞钱", "出海SaaS与美金变现", "一人公司与超级个体",
             "Web3与加密市场观察", "AI工具与硬核生产力", "AI Agent与全自动工作流",
@@ -415,6 +418,18 @@ class ContextualThinker:
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {active_provider['api_key']}"
             }
+            category_guidance = {
+                "带结果的AI实测": "必须给出真实实测结果、前后效率/耗时对比或可验证数据，拒绝空泛吹水。",
+                "真实搞钱复盘": "必须带有具体收益、单量或成本数字，拆解可复用的真实动作，拒绝鸡汤。",
+                "强观点时事评论": "借势 AI 或加密圈近期热点事件，直接给出一句锋利、不模棱两可的狠观点。",
+                "反差/抽象段子": "短、狠、有强烈反差感，精准吐槽职场、币圈或生活荒诞瞬间，极具传播欲。",
+                "清单合集": "采用「我实测的X个工具 / 还能用的X个方案」结构，条理清晰，主打高收藏率。",
+                "真实失败/爆仓复盘": "带具体亏损/踩坑数字和真实原因复盘，客观坦诚不纯抱怨，让人忍不住看踩坑细节。",
+                "视觉化内容（数据对比/流程图卡）": "用清晰的箭头（→）、对比符号（VS / ❌ vs ✅）或分步结构排版，一眼看懂数据对比或流程。",
+                "问答/互动钩子": "先抛一个强共鸣观察，结尾必须用高互动问句收尾（如「你们怎么看？」「有人遇到过吗？」），引导评论区讨论。"
+            }
+            matched_guide = next((v for k, v in category_guidance.items() if k in topic_text), "")
+
             angle_prompts = [
                 "从最扎心的利益/收入反差切入，吐槽现实残酷",
                 "从平台规则变动/踩坑教训切入，狠狠吐槽行业乱象",
@@ -422,7 +437,7 @@ class ContextualThinker:
                 "从极度松弛/反内卷的生活态度切入，刺痛焦虑的打工人",
                 "分享一个令人震惊的反直觉认知，结尾抛出互动问题"
             ]
-            chosen_angle = random.choice(angle_prompts)
+            chosen_angle = matched_guide or random.choice(angle_prompts)
             nonce = random.randint(1000, 9999)
 
             payload = {
