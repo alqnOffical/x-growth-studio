@@ -23,7 +23,7 @@
   <meta name="twitter:image:alt" content="X-Growth Studio Official Preview Card">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@118,500..700&family=Noto+Sans+SC:wght@400;500;600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #000000;
@@ -39,7 +39,8 @@
       --x-green: #00ba7c;
       --x-yellow: #ffd400;
       --x-red: #f4212e;
-      --font: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      --font: "Archivo", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+      --font-display: "Unbounded", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif;
       --mono: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
     }
 
@@ -82,6 +83,10 @@
       justify-content: space-between;
       gap: 16px;
     }
+    .nav-brand, .hero-title, .section-title, .bento-title, .stat-num {
+      font-family: var(--font-display);
+    }
+
     .nav-brand {
       display: flex;
       align-items: center;
