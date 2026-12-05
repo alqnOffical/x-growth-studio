@@ -2737,16 +2737,22 @@
     // ===================================================================
     // ENTRY GATE
     // ===================================================================
-    function checkGate() {
+    async function checkGate() {
       const saved = sessionStorage.getItem('xgrowth_pwd');
       if (saved) {
-        sessionUnlockedPwd = saved;
-        document.getElementById('entryGateModal').classList.remove('show');
-        initApp();
-      } else {
-        document.getElementById('entryGateModal').classList.add('show');
-        setTimeout(() => document.getElementById('gateInputPwd')?.focus(), 100);
+        try {
+          const res = await apiCall('/api/auth/verify', 'POST', { password: saved });
+          if (res && res.ok) {
+            sessionUnlockedPwd = saved;
+            document.getElementById('entryGateModal').classList.remove('show');
+            initApp();
+            return;
+          }
+        } catch (e) {}
+        sessionStorage.removeItem('xgrowth_pwd');
       }
+      document.getElementById('entryGateModal').classList.add('show');
+      setTimeout(() => document.getElementById('gateInputPwd')?.focus(), 100);
     }
 
     async function verifyAndEnter() {
