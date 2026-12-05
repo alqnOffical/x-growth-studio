@@ -30,7 +30,7 @@
   <!-- Chunky Wide English Display (Unbounded + Archivo) + Crisp Chinese (Noto Sans SC) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@118,500;118,700;118,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+SC:wght@400;500;700;900&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@118,600;118,700;118,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+SC:wght@400;500;700;900&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -49,7 +49,7 @@
       --amber: #f59e0b;
       --font-display: 'Unbounded', 'Archivo', 'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei UI', 'Yu Gothic UI', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
       --font-en: 'Unbounded', 'Archivo', sans-serif;
-      --font-body: 'Archivo', 'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei UI', 'Yu Gothic UI', 'Noto Sans SC', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', 'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei UI', 'Yu Gothic UI', 'Noto Sans SC', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
       --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -130,20 +130,59 @@
       align-items: center;
       gap: 10px;
     }
-    .btn-lang {
-      font-family: var(--font-en);
-      font-size: 11.5px;
-      font-weight: 700;
+    .lang-picker { position: relative; }
+    .lang-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 600;
       color: var(--text);
       padding: 6px 12px;
       border-radius: 9999px;
       border: 1px solid var(--border);
+      background: rgba(22, 24, 28, 0.72);
       transition: background 0.2s ease, border-color 0.2s ease;
     }
-    .btn-lang:hover {
+    .lang-trigger:hover {
       background: var(--surface-2);
       border-color: #536471;
     }
+    .lang-trigger svg { width: 14px; height: 14px; opacity: 0.85; }
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 148px;
+      padding: 6px;
+      border-radius: 16px;
+      background: rgba(18, 20, 24, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 200;
+    }
+    .lang-menu.open { display: flex; animation: keynoteRise 0.22s var(--ease-apple); }
+    .lang-opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+    .lang-opt:hover { background: rgba(255, 255, 255, 0.08); }
+    .lang-opt.active { color: var(--blue); font-weight: 700; background: rgba(29, 155, 240, 0.12); }
     .btn-nav-dl {
       display: inline-flex;
       align-items: center;
@@ -965,6 +1004,89 @@
     .footer-links a:hover { color: #fff; }
     .footer-copy { font-size: 12.5px; color: #536471; }
 
+    /* Workflow Pipeline + Comparison + FAQ */
+    .pipe-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .pipe-step {
+      padding: 26px 22px;
+      border-radius: 22px;
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.3s var(--ease-apple), border-color 0.25s ease;
+    }
+    .pipe-step:hover { transform: translateY(-4px); border-color: rgba(29, 155, 240, 0.45); }
+    .pipe-num {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+    .pipe-step h3 { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: #fff; }
+    .pipe-step p { font-size: 13.5px; color: #8b9196; line-height: 1.65; }
+
+    .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .cmp-card {
+      padding: 30px;
+      border-radius: 24px;
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .cmp-card.win {
+      border-color: rgba(29, 155, 240, 0.42);
+      background: linear-gradient(180deg, rgba(29, 155, 240, 0.09) 0%, var(--surface-2) 60%);
+    }
+    .cmp-card h3 { font-family: var(--font-display); font-size: 19px; font-weight: 700; color: #fff; }
+    .cmp-list { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--text); }
+    .cmp-list li { display: flex; gap: 9px; line-height: 1.55; }
+    .cmp-list .bad { color: #f4212e; font-weight: 700; }
+    .cmp-list .good { color: var(--green); font-weight: 700; }
+
+    .faq-list { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .faq-item {
+      border-radius: 18px;
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+    .faq-item.open { border-color: rgba(29, 155, 240, 0.4); }
+    .faq-q {
+      width: 100%;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: left;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .faq-q span.plus {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      color: var(--blue);
+      transition: transform 0.25s var(--ease-apple);
+    }
+    .faq-item.open .faq-q span.plus { transform: rotate(45deg); }
+    .faq-a {
+      display: none;
+      padding: 0 24px 20px;
+      font-size: 14px;
+      color: #8b9196;
+      line-height: 1.75;
+    }
+    .faq-item.open .faq-a { display: block; }
+
     /* Smooth Scroll Reveal (Apple Keynote feel) */
     .reveal {
       opacity: 0;
@@ -980,10 +1102,12 @@
       .studio-body { grid-template-columns: 185px 1fr; }
       .studio-logs { display: none; }
       .span-7, .span-5, .span-4, .span-6 { grid-column: span 12; }
-      .sec-grid, .dl-grid { grid-template-columns: 1fr; }
+      .sec-grid, .dl-grid, .cmp-grid { grid-template-columns: 1fr; }
+      .pipe-grid { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 720px) {
       .nav-links { display: none; }
+      .pipe-grid { grid-template-columns: 1fr; }
       .studio-body { grid-template-columns: 1fr; }
       .studio-nav {
         flex-direction: row;
@@ -1030,7 +1154,18 @@
       </nav>
 
       <div class="nav-actions">
-        <button class="btn-lang" id="langBtn" type="button">中文 / EN / 日本語</button>
+        <div class="lang-picker" id="langPicker">
+          <button class="lang-trigger" id="langTrigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span id="langCurrentLabel">简体中文</span>
+            <span>▾</span>
+          </button>
+          <div class="lang-menu" id="langMenu" role="listbox">
+            <button class="lang-opt active" data-lang="zh" type="button"><span>🇨🇳 简体中文</span><span>✓</span></button>
+            <button class="lang-opt" data-lang="en" type="button"><span>🇺🇸 English</span><span></span></button>
+            <button class="lang-opt" data-lang="ja" type="button"><span>🇯🇵 日本語</span><span></span></button>
+          </div>
+        </div>
         <a href="#download" class="btn-nav-dl" data-i18n="nav_cta">下载 v1.5.0</a>
       </div>
     </div>
@@ -1375,6 +1510,105 @@
 
     <hr class="divider" />
 
+    <!-- 4-Step Workflow Pipeline -->
+    <section class="section" id="workflow">
+      <div class="container">
+        <div class="sec-head reveal">
+          <span class="sec-kicker">WORKFLOW PIPELINE</span>
+          <h2 class="sec-title" data-i18n="w_title">从看到推文到安全发出，每一步都透明可控。</h2>
+          <p class="sec-desc" data-i18n="w_desc">内置离线 OCR 与上下文理解，先把原帖和热评看懂，再按真人节奏决定怎么回、什么时候发。</p>
+        </div>
+        <div class="pipe-grid reveal">
+          <div class="pipe-step">
+            <span class="pipe-num">STEP 01</span>
+            <h3 data-i18n="w1_t">本地 CDP 接管浏览器</h3>
+            <p data-i18n="w1_d">直连本机 Chrome / Edge 调试端口或 AdsPower，直接复用你平时的登录状态和网络环境。</p>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">STEP 02</span>
+            <h3 data-i18n="w2_t">多模态 OCR + 语境读取</h3>
+            <p data-i18n="w2_d">内置 RapidOCR 离线识别推文配图文字，结合原帖正文与前排热评生成贴合语境的草稿。</p>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">STEP 03</span>
+            <h3 data-i18n="w3_t">广告过滤与 WAL 防重</h3>
+            <p data-i18n="w3_d">自动跳过推广贴与敏感词，毫秒级查询本地 SQLite 记录，确保多任务并行也不会重复回复。</p>
+          </div>
+          <div class="pipe-step">
+            <span class="pipe-num">STEP 04</span>
+            <h3 data-i18n="w4_t">拟人节奏 + 限流保护</h3>
+            <p data-i18n="w4_d">随机停留与逐字输入，检测到 X 异常或限流提示立即自动降频冷却，保护账号权重。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- Local vs Cloud SaaS Comparison -->
+    <section class="section" id="compare">
+      <div class="container">
+        <div class="sec-head center reveal">
+          <span class="sec-kicker">WHY LOCAL-FIRST</span>
+          <h2 class="sec-title" data-i18n="cmp_title">为什么不选云端托管工具？</h2>
+          <p class="sec-desc" data-i18n="cmp_desc">省下按月付费的订阅费只是其次，更重要的是把账号控制权彻底留在自己手里。</p>
+        </div>
+        <div class="cmp-grid reveal">
+          <div class="cmp-card">
+            <h3 data-i18n="cmp_bad_t">传统云端 SaaS 自动工具</h3>
+            <ul class="cmp-list">
+              <li><span class="bad">✕</span><span data-i18n="cmp_b1">必须导出并上传 X Session Cookie 到对方服务器</span></li>
+              <li><span class="bad">✕</span><span data-i18n="cmp_b2">机房 IP 异地登录，极易触发风控与账号锁定</span></li>
+              <li><span class="bad">✕</span><span data-i18n="cmp_b3">闭源黑盒运行，按月收取 $29~$99 订阅费</span></li>
+              <li><span class="bad">✕</span><span data-i18n="cmp_b4">配图识别必须走昂贵的云端多模态 API</span></li>
+            </ul>
+          </div>
+          <div class="cmp-card win">
+            <h3 data-i18n="cmp_good_t">X-Growth Studio 本地工作台</h3>
+            <ul class="cmp-list">
+              <li><span class="good">✓</span><span data-i18n="cmp_g1">Cookie 与 API Key 仅存在自己电脑，零云端上传</span></li>
+              <li><span class="good">✓</span><span data-i18n="cmp_g2">直连本机 Chrome 或 AdsPower，完全沿用原生网络</span></li>
+              <li><span class="good">✓</span><span data-i18n="cmp_g3">MIT 开源免费，绿色版双击即用，无需 Python 环境</span></li>
+              <li><span class="good">✓</span><span data-i18n="cmp_g4">内置 RapidOCR 离线识别配图文字，零额外识图费</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- FAQ Accordion -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="sec-head center reveal">
+          <span class="sec-kicker">FAQ</span>
+          <h2 class="sec-title" data-i18n="faq_title">常见问题</h2>
+          <p class="sec-desc" data-i18n="faq_desc">上手前大家最关心的几个实际问题。</p>
+        </div>
+        <div class="faq-list reveal">
+          <div class="faq-item open">
+            <button class="faq-q" type="button"><span data-i18n="q1">电脑上没有安装 Python，可以直接运行吗？</span><span class="plus">+</span></button>
+            <div class="faq-a" data-i18n="a1">可以。下载 v1.5.0 Windows 绿色版解压后，直接双击 X-Growth-Studio.exe 即可启动完整桌面控制中心与本地网页控制台，已内置全部依赖与离线 OCR 模型。</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button"><span data-i18n="q2">一定要购买或安装 AdsPower 才能用吗？</span><span class="plus">+</span></button>
+            <div class="faq-a" data-i18n="a2">不需要。个人单号可以直接选择「直连本机 Chrome」，点一下即可拉起调试窗口复用平时登录的 X 账号；如果你有多个账号需要隔离指纹与代理，也随时可以切换为 AdsPower 模式。</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button"><span data-i18n="q3">支持哪些大模型？不用 API 可以跑吗？</span><span class="plus">+</span></button>
+            <div class="faq-a" data-i18n="a3">支持 OpenAI、DeepSeek、Claude、Gemini 以及任意 OpenAI 兼容中转接口，API Key 使用你设定的主密码在本机加密存储；同时内置本地启发式思考引擎，不填 API Key 也能进行基础运行与测试。</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button"><span data-i18n="q4">遇到问题或有功能建议怎么联系？</span><span class="plus">+</span></button>
+            <div class="faq-a" data-i18n-html="a4">欢迎在 GitHub 仓库提交 Issue，或直接发邮件到 <strong>public@alqn.cc.cd</strong> 反馈。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
     <!-- Download -->
     <section class="section" id="download">
       <div class="container">
@@ -1659,7 +1893,20 @@
         d1_k: '推荐 · 开箱即用', d1_t: 'Windows 绿色免安装包', d1_d: '解压双击启动脚本，自动打开本地控制台 127.0.0.1:8899，内置引导向导 3 步连上本机 Chrome。',
         d1_btn: '立即下载 v1.5.0 绿色版 →',
         d2_k: '开发者 · 源码运行', d2_t: '从 GitHub 克隆运行', d2_d: '支持 Windows / macOS / Linux，Python 3.10+ 直接运行，方便自由定制人设与赛道规则。',
-        btn_copy: '复制'
+        btn_copy: '复制',
+        w_title: '从看到推文到安全发出，每一步都透明可控。', w_desc: '内置离线 OCR 与上下文理解，先把原帖和热评看懂，再按真人节奏决定怎么回、什么时候发。',
+        w1_t: '本地 CDP 接管浏览器', w1_d: '直连本机 Chrome / Edge 调试端口或 AdsPower，直接复用你平时的登录状态和网络环境。',
+        w2_t: '多模态 OCR + 语境读取', w2_d: '内置 RapidOCR 离线识别推文配图文字，结合原帖正文与前排热评生成贴合语境的草稿。',
+        w3_t: '广告过滤与 WAL 防重', w3_d: '自动跳过推广贴与敏感词，毫秒级查询本地 SQLite 记录，确保多任务并行也不会重复回复。',
+        w4_t: '拟人节奏 + 限流保护', w4_d: '随机停留与逐字输入，检测到 X 异常或限流提示立即自动降频冷却，保护账号权重。',
+        cmp_title: '为什么不选云端托管工具？', cmp_desc: '省下按月付费的订阅费只是其次，更重要的是把账号控制权彻底留在自己手里。',
+        cmp_bad_t: '传统云端 SaaS 自动工具', cmp_b1: '必须导出并上传 X Session Cookie 到对方服务器', cmp_b2: '机房 IP 异地登录，极易触发风控与账号锁定', cmp_b3: '闭源黑盒运行，按月收取 $29~$99 订阅费', cmp_b4: '配图识别必须走昂贵的云端多模态 API',
+        cmp_good_t: 'X-Growth Studio 本地工作台', cmp_g1: 'Cookie 与 API Key 仅存在自己电脑，零云端上传', cmp_g2: '直连本机 Chrome 或 AdsPower，完全沿用原生网络', cmp_g3: 'MIT 开源免费，绿色版双击即用，无需 Python 环境', cmp_g4: '内置 RapidOCR 离线识别配图文字，零额外识图费',
+        faq_title: '常见问题', faq_desc: '上手前大家最关心的几个实际问题。',
+        q1: '电脑上没有安装 Python，可以直接运行吗？', a1: '可以。下载 v1.5.0 Windows 绿色版解压后，直接双击 X-Growth-Studio.exe 即可启动完整桌面控制中心与本地网页控制台，已内置全部依赖与离线 OCR 模型。',
+        q2: '一定要购买或安装 AdsPower 才能用吗？', a2: '不需要。个人单号可以直接选择「直连本机 Chrome」，点一下即可拉起调试窗口复用平时登录的 X 账号；如果你有多个账号需要隔离指纹与代理，也随时可以切换为 AdsPower 模式。',
+        q3: '支持哪些大模型？不用 API 可以跑吗？', a3: '支持 OpenAI、DeepSeek、Claude、Gemini 以及任意 OpenAI 兼容中转接口，API Key 使用你设定的主密码在本机加密存储；同时内置本地启发式思考引擎，不填 API Key 也能进行基础运行与测试。',
+        q4: '遇到问题或有功能建议怎么联系？', a4: '欢迎在 GitHub 仓库提交 Issue，或直接发邮件到 <strong>public@alqn.cc.cd</strong> 反馈。'
       },
       en: {
         nav_studio: 'Studio', nav_feat: 'Features', nav_sec: 'Security', nav_dl: 'Download', nav_cta: 'Get v1.5.0',
@@ -1695,7 +1942,20 @@
         d1_k: 'Recommended · Plug & Play', d1_t: 'Windows Portable Bundle', d1_d: 'Unzip and launch. Opens 127.0.0.1:8899 with a guided 3-step Chrome setup.',
         d1_btn: 'Download v1.5.0 Portable →',
         d2_k: 'Developers · From Source', d2_t: 'Clone from GitHub', d2_d: 'Works on Windows, macOS & Linux with Python 3.10+. Easy to customize prompts.',
-        btn_copy: 'Copy'
+        btn_copy: 'Copy',
+        w_title: 'Transparent from reading a tweet to hitting Send.', w_desc: 'Built-in offline OCR and thread context reading—understand the post first, then reply at a human pace.',
+        w1_t: 'Local CDP Browser Control', w1_d: 'Attaches directly to local Chrome / Edge debug port or AdsPower on your everyday network.',
+        w2_t: 'Offline OCR + Thread Context', w2_d: 'Built-in RapidOCR reads text inside tweet images locally, combining post body and top replies.',
+        w3_t: 'Ad Filter & WAL Dedup', w3_d: 'Skips promoted posts and keywords automatically while checking local SQLite in milliseconds.',
+        w4_t: 'Human Cadence & Cooldown', w4_d: 'Randomized reading delays and typing pace. Backs off automatically if X shows rate-limit signals.',
+        cmp_title: 'Why not use a cloud SaaS bot?', cmp_desc: 'Saving $29–$99/month is nice—keeping your account out of datacenter IPs matters even more.',
+        cmp_bad_t: 'Typical Cloud SaaS Tools', cmp_b1: 'Require exporting and uploading your X session cookies', cmp_b2: 'Datacenter IPs trigger abnormal login & lockouts', cmp_b3: 'Closed-source black box with $29–$99/mo fees', cmp_b4: 'Charge extra or require cloud Vision APIs for images',
+        cmp_good_t: 'X-Growth Studio Local Workbench', cmp_g1: 'Cookies & encrypted API keys never leave your machine', cmp_g2: 'Direct Chrome CDP or AdsPower on your native connection', cmp_g3: 'MIT open source, zero-dependency Windows portable exe', cmp_g4: 'Bundled offline RapidOCR reads images at zero API cost',
+        faq_title: 'Frequently Asked Questions', faq_desc: 'Quick answers before you download.',
+        q1: 'Can I run this without installing Python?', a1: 'Yes. Download the v1.5.0 Windows portable zip, extract it, and double-click X-Growth-Studio.exe. Everything including offline OCR models is bundled.',
+        q2: 'Do I have to buy AdsPower to use it?', a2: 'No. Solo creators can use Direct Chrome CDP at zero cost—one click launches a debug Chrome window. AdsPower mode is also built in for multi-account teams.',
+        q3: 'Which LLM APIs are supported?', a3: 'OpenAI, DeepSeek, Claude, Gemini, and any OpenAI-compatible endpoint. Keys are encrypted locally with your master password, and a local fallback engine works even without an API key.',
+        q4: 'How can I send feedback or report bugs?', a4: 'Open an issue on GitHub or email us directly at <strong>public@alqn.cc.cd</strong>.'
       },
       ja: {
         nav_studio: 'コンソール', nav_feat: '主な機能', nav_sec: 'ローカル設計', nav_dl: 'ダウンロード', nav_cta: 'v1.5.0 を入手',
@@ -1731,14 +1991,38 @@
         d1_k: 'おすすめ・解凍してすぐ使える', d1_t: 'Windows ポータブル版', d1_d: '解凍して X-Growth-Studio.exe を開くだけ。Python 不要、オフライン OCR 内蔵で即利用可能。',
         d1_btn: 'v1.5.0 ポータブル版をダウンロード →',
         d2_k: '開発者向け・ソースから実行', d2_t: 'GitHub からクローンして起動', d2_d: 'Windows / macOS / Linux 対応（Python 3.10+）。プロンプトやルールのカスタマイズも自由です。',
-        btn_copy: 'コピー'
+        btn_copy: 'コピー',
+        w_title: '投稿の読み取りから送信まで、全工程が透明で安全。', w_desc: '内蔵のオフライン OCR と文脈解析で元ポストとリプ欄を理解し、人間らしいペースで返信します。',
+        w1_t: 'ローカル CDP でブラウザ接続', w1_d: 'ローカルの Chrome / Edge デバッグポートや AdsPower に直結し、普段の環境のまま動作。',
+        w2_t: 'オフライン OCR + 文脈理解', w2_d: '内蔵 RapidOCR で画像内の文字もオフライン抽出し、本文や上位リプと合わせて自然な返信を作成。',
+        w3_t: '広告除外 & WAL 重複防止', w3_d: 'プロモーション投稿を自動スキップし、ローカル SQLite でミリ秒単位の重複返信チェックを実施。',
+        w4_t: '人間らしい間隔と自動保護', w4_d: 'ランダムな閲覧・入力間隔に加え、X の制限シグナルを検知すると自動で冷却休止します。',
+        cmp_title: 'なぜクラウド代行を使わないのか？', cmp_desc: '月額コストを抑えるだけでなく、アカウントの主導権を手放さないことが一番の目的です。',
+        cmp_bad_t: '一般的なクラウド型 SaaS ツール', cmp_b1: 'X の Session Cookie を外部サーバーへ預ける必要がある', cmp_b2: 'データセンター IP によるログインでロックや凍結リスクが高い', cmp_b3: 'ソース非公開のブラックボックスで月額 $29〜$99 がかかる', cmp_b4: '画像認識には追加のクラウド Vision API 課金が必要',
+        cmp_good_t: 'X-Growth Studio ローカル環境', cmp_g1: 'Cookie も暗号化済み API キーも端末から一切外に出ない', cmp_g2: 'ローカル Chrome 直結または AdsPower で普段の回線をそのまま利用', cmp_g3: 'MIT オープンソース無料・Python 不要のポータブル exe あり', cmp_g4: 'RapidOCR を内蔵しており画像内テキストも追加コストゼロで読取',
+        faq_title: 'よくある質問', faq_desc: '導入前によくいただく質問をまとめました。',
+        q1: 'Python が入っていない Windows PC でも動きますか？', a1: 'はい。v1.5.0 ポータブル版を解凍して X-Growth-Studio.exe を開くだけで、オフライン OCR モデルを含めそのまま動作します。',
+        q2: 'AdsPower の契約は必須ですか？', a2: 'いいえ。1アカウント運用なら「ローカル Chrome 直結」で完全無料・ワンクリック起動できます。複数アカウント管理向けに AdsPower モードも用意しています。',
+        q3: 'どの LLM API に対応していますか？', a3: 'OpenAI、DeepSeek、Claude、Gemini および互換エンドポイントに対応。API キーはマスターパスワードでローカル暗号化保存されます。',
+        q4: 'バグ報告やフィードバック先はどこですか？', a4: 'GitHub Issues またはメール（<strong>public@alqn.cc.cd</strong>）までお気軽にご連絡ください。'
       }
     };
 
-    const langOrder = ['zh', 'en', 'ja'];
-    document.getElementById('langBtn').addEventListener('click', () => {
-      lang = langOrder[(langOrder.indexOf(lang) + 1) % langOrder.length];
+    const langLabels = { zh: '简体中文', en: 'English', ja: '日本語' };
+    const langPicker = document.getElementById('langPicker');
+    const langTrigger = document.getElementById('langTrigger');
+    const langMenu = document.getElementById('langMenu');
+    const langCurrentLabel = document.getElementById('langCurrentLabel');
+
+    function applyLang(nextLang) {
+      lang = nextLang;
       document.documentElement.lang = lang === 'zh' ? 'zh-CN' : (lang === 'ja' ? 'ja' : 'en');
+      langCurrentLabel.textContent = langLabels[lang];
+      document.querySelectorAll('.lang-opt').forEach((opt) => {
+        const active = opt.dataset.lang === lang;
+        opt.classList.toggle('active', active);
+        opt.querySelector('span:last-child').textContent = active ? '✓' : '';
+      });
       const d = i18n[lang];
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const k = el.getAttribute('data-i18n');
@@ -1753,6 +2037,32 @@
       const s = samples[lang][2];
       document.getElementById('xText').textContent = s.text;
       document.getElementById('xReply').textContent = s.reply;
+    }
+
+    langTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = langMenu.classList.toggle('open');
+      langTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.querySelectorAll('.lang-opt').forEach((opt) => {
+      opt.addEventListener('click', () => {
+        applyLang(opt.dataset.lang);
+        langMenu.classList.remove('open');
+        langTrigger.setAttribute('aria-expanded', 'false');
+      });
+    });
+    document.addEventListener('click', (e) => {
+      if (!langPicker.contains(e.target)) {
+        langMenu.classList.remove('open');
+        langTrigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // FAQ Accordion
+    document.querySelectorAll('.faq-q').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btn.parentElement.classList.toggle('open');
+      });
     });
   </script>
 </body>
