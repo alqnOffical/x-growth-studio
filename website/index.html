@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>𝕏 Growth Studio — 本地优先的创作者增长工作台</title>
+  <title>X-Growth Studio — 本地优先的创作者增长工作台</title>
   <meta name="description" content="X-Growth Studio: Privacy-first local CDP automation & AI engagement studio for X (Twitter) creators.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #000000;
@@ -20,8 +23,8 @@
       --x-green: #00ba7c;
       --x-yellow: #ffd400;
       --x-red: #f4212e;
-      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
-      --mono: "SF Mono", "Cascadia Mono", "Consolas", monospace;
+      --font: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      --mono: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -152,10 +155,10 @@
       box-shadow: 0 0 8px var(--x-green);
     }
     .hero-title {
-      font-size: clamp(38px, 6.2vw, 72px);
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      line-height: 1.06;
+      font-size: clamp(36px, 5.6vw, 64px);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.14;
       color: var(--text-strong);
       max-width: 880px;
       margin: 0 auto 20px;
@@ -301,12 +304,12 @@
       margin-bottom: 10px;
     }
     .section-title {
-      font-size: clamp(28px, 4.2vw, 44px);
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 700;
+      letter-spacing: -0.015em;
       color: var(--text-strong);
       margin-bottom: 14px;
-      line-height: 1.15;
+      line-height: 1.2;
     }
     .section-desc {
       font-size: 16px;
@@ -553,7 +556,7 @@
       <span data-i18n="hero_badge">v1.4.6 现已发布 · 支持免 AdsPower 直连本地浏览器</span>
     </div>
     <h1 class="hero-title" data-i18n="hero_title">
-      你的 𝕏 自动化增长引擎，<br><span class="accent">完全运行在本地。</span>
+      你的 <svg viewBox="0 0 24 24" style="width:0.84em;height:0.84em;fill:currentColor;vertical-align:-0.08em;margin:0 2px;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> 自动化增长引擎，<br><span class="accent">完全运行在本地。</span>
     </h1>
     <p class="hero-sub" data-i18n="hero_sub">
       结合本地 CDP 浏览器驱动与大模型上下文推理。自动抢评、26 赛道原创发帖、KOL 前排狙击、主帖评论承接，Cookie 永不离开你的电脑。
@@ -843,7 +846,7 @@
       en: {
         nav_features: 'Features', nav_security: 'Security', nav_download: 'Download', nav_get: 'Get v1.4.6',
         hero_badge: 'v1.4.6 Released · Direct Local Browser CDP Supported',
-        hero_title: 'Your 𝕏 Growth Engine,<br><span class="accent">100% Local-First.</span>',
+        hero_title: 'Your <svg viewBox="0 0 24 24" style="width:0.84em;height:0.84em;fill:currentColor;vertical-align:-0.08em;margin:0 2px;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Growth Engine,<br><span class="accent">100% Local-First.</span>',
         hero_sub: 'Combine local CDP browser automation with context-aware LLM reasoning. Timeline replies, 26 curated post tracks, KOL sniping — your cookies never leave your machine.',
         cta_dl: 'Download Windows Portable', cta_src: 'View on GitHub →',
         stat_1: 'Curated High-Traffic Post Tracks', stat_2: 'Local CDP · Zero Cloud Telemetry',
