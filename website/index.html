@@ -47,9 +47,9 @@
       --blue-hover: #1a8cd8;
       --green: #00ba7c;
       --amber: #f59e0b;
-      --font-display: 'Unbounded', 'Archivo', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-en: 'Archivo', 'Unbounded', sans-serif;
-      --font-body: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+      --font-display: 'Unbounded', 'Archivo', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', sans-serif;
+      --font-en: 'Unbounded', 'Archivo', sans-serif;
+      --font-body: 'Archivo', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
       --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -267,7 +267,7 @@
       opacity: 0;
       animation: keynoteRise 0.9s var(--ease-apple) 0.24s forwards;
     }
-    .hero-sub strong { color: #e7e9ea; font-weight: 600; }
+    .hero-sub strong { color: #e7e9ea; font-family: var(--font-display); font-weight: 700; }
 
     .hero-cta {
       display: flex;
@@ -777,7 +777,8 @@
     }
     .card-num span { color: var(--blue); }
     .card-h3 {
-      font-size: 21px;
+      font-family: var(--font-display);
+      font-size: 20px;
       font-weight: 700;
       color: #fff;
       margin-bottom: 10px;
@@ -878,7 +879,7 @@
       margin-bottom: 12px;
       display: block;
     }
-    .sec-card h3 { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .sec-card h3 { font-family: var(--font-display); font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 8px; }
     .sec-card p { font-size: 14px; color: #8b9196; line-height: 1.7; }
 
     .sec-note {
@@ -918,7 +919,7 @@
       margin-bottom: 10px;
       display: block;
     }
-    .dl-card h3 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .dl-card h3 { font-family: var(--font-display); font-size: 21px; font-weight: 700; color: #fff; margin-bottom: 8px; }
     .dl-card p { font-size: 14.5px; color: #8b9196; line-height: 1.7; }
     .cmd-block {
       position: relative;
