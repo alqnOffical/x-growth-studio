@@ -1436,14 +1436,17 @@
       </svg>
       <h2 style="font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 6px;">登录 X-Growth Studio</h2>
       <p style="font-size: 13px; color: var(--muted); margin-bottom: 24px;">安全凭证验证 · AES-256 密钥库保护</p>
-      <div class="form-group" style="text-align: left;">
-        <label>主管理密码</label>
-        <input type="text" class="x-secret-input" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" id="gateInputPwd" placeholder="输入管理密码 (默认: admin123)" onkeyup="if(event.key==='Enter') verifyAndEnter()">
-      </div>
-      <div id="gateErrorTip" style="font-size: 12px; color: var(--x-red); margin-bottom: 14px; min-height: 16px; text-align: left;"></div>
-      <button class="x-btn x-btn-white" style="width: 100%; padding: 12px; font-size: 15px;" onclick="verifyAndEnter()">
-        下一步
-      </button>
+      <form onsubmit="event.preventDefault(); verifyAndEnter();" autocomplete="on">
+        <input type="text" name="username" autocomplete="username" value="X-Growth Studio" style="position:absolute;opacity:0;width:0;height:0;pointer-events:none;" tabindex="-1" aria-hidden="true">
+        <div class="form-group" style="text-align: left;">
+          <label>主管理密码</label>
+          <input type="password" name="password" autocomplete="current-password" id="gateInputPwd" placeholder="输入管理密码 (默认: admin123)">
+        </div>
+        <div id="gateErrorTip" style="font-size: 12px; color: var(--x-red); margin-bottom: 14px; min-height: 16px; text-align: left;"></div>
+        <button type="submit" class="x-btn x-btn-white" style="width: 100%; padding: 12px; font-size: 15px;">
+          下一步
+        </button>
+      </form>
     </div>
   </div>
 
@@ -4824,6 +4827,11 @@
     });
 
     function initApp() {
+      document.querySelectorAll('input:not(#gateInputPwd):not([name="username"]), textarea').forEach(el => {
+        el.setAttribute('autocomplete', 'off');
+        el.setAttribute('data-lpignore', 'true');
+        el.setAttribute('data-1p-ignore', 'true');
+      });
       initCustomSelects();
       applyPreset();
       loadProviders();
