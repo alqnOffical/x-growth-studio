@@ -545,6 +545,7 @@
       box-shadow: 0 0 0 3px rgba(29, 155, 240, 0.16);
     }
     input::placeholder, textarea::placeholder { color: #536471; }
+    .x-secret-input { -webkit-text-security: disc; }
     select option, select optgroup { background: #16181c; color: var(--text); }
 
     /* Authentic X Toggle Switch */
@@ -1437,7 +1438,7 @@
       <p style="font-size: 13px; color: var(--muted); margin-bottom: 24px;">安全凭证验证 · AES-256 密钥库保护</p>
       <div class="form-group" style="text-align: left;">
         <label>主管理密码</label>
-        <input type="password" id="gateInputPwd" placeholder="输入管理密码 (默认: admin123)" onkeyup="if(event.key==='Enter') verifyAndEnter()">
+        <input type="text" class="x-secret-input" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" id="gateInputPwd" placeholder="输入管理密码 (默认: admin123)" onkeyup="if(event.key==='Enter') verifyAndEnter()">
       </div>
       <div id="gateErrorTip" style="font-size: 12px; color: var(--x-red); margin-bottom: 14px; min-height: 16px; text-align: left;"></div>
       <button class="x-btn x-btn-white" style="width: 100%; padding: 12px; font-size: 15px;" onclick="verifyAndEnter()">
@@ -1471,7 +1472,7 @@
       </div>
       <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">API 密钥采用 PBKDF2 + AES-256 加密存储，请输入主密码查看明文：</p>
       <div class="form-group">
-        <input type="password" id="unlockPwdInput" placeholder="输入主密码" onkeyup="if(event.key==='Enter') confirmUnlockKey()">
+        <input type="text" class="x-secret-input" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" id="unlockPwdInput" placeholder="输入主密码" onkeyup="if(event.key==='Enter') confirmUnlockKey()">
       </div>
       <div id="unlockResultBox" style="margin-bottom: 16px; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-family: var(--font-mono); font-size: 13px; word-break: break-all; color: var(--x-green); display: none;"></div>
       <div style="display: flex; gap: 10px;">
@@ -2643,7 +2644,7 @@
             </div>
             <div class="form-group" style="margin-bottom: 0;">
               <label>AdsPower API Key (如已开启安全鉴权)</label>
-              <input type="password" id="sysAdsKey" placeholder="留空则沿用默认或无鉴权">
+              <input type="text" class="x-secret-input" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" id="sysAdsKey" placeholder="留空则沿用默认或无鉴权">
             </div>
           </div>
 
@@ -2758,11 +2759,11 @@
             <div class="form-row">
               <div class="form-group" style="flex: 1.3;">
                 <label>API Key</label>
-                <input type="password" id="newApiKey" placeholder="输入 sk-xxxxxxxx">
+                <input type="text" class="x-secret-input" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" id="newApiKey" placeholder="输入 sk-xxxxxxxx">
               </div>
               <div class="form-group" style="flex: 1;">
                 <label>主密码确认加密</label>
-                <input type="password" id="newApiMasterPwd" placeholder="留空自动使用当前会话密码">
+                <input type="text" class="x-secret-input" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" id="newApiMasterPwd" placeholder="留空自动使用当前会话密码">
               </div>
             </div>
             <button class="x-btn x-btn-primary" style="width: 100%; padding: 10px;" onclick="addNewProvider()">🔒 加密并保存至密钥库</button>
@@ -2777,15 +2778,15 @@
           <div class="form-row">
             <div class="form-group" style="flex: 1;">
               <label>原密码</label>
-              <input type="password" id="oldMasterPwd" placeholder="输入当前主密码">
+              <input type="text" class="x-secret-input" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" id="oldMasterPwd" placeholder="输入当前主密码">
             </div>
             <div class="form-group" style="flex: 1;">
               <label>新密码 (至少4位)</label>
-              <input type="password" id="newMasterPwd" placeholder="输入新密码">
+              <input type="text" class="x-secret-input" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" id="newMasterPwd" placeholder="输入新密码">
             </div>
             <div class="form-group" style="flex: 1;">
               <label>确认新密码</label>
-              <input type="password" id="confirmMasterPwd" placeholder="再次输入新密码">
+              <input type="text" class="x-secret-input" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" id="confirmMasterPwd" placeholder="再次输入新密码">
             </div>
           </div>
           <button class="x-btn x-btn-white" style="width: 100%; padding: 10px;" onclick="changeMasterPassword()">更新主密码</button>
