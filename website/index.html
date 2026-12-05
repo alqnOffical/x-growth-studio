@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>𝕏 Growth Studio — 本地优先的创作者增长工作台</title>
+  <meta name="description" content="X-Growth Studio: Privacy-first local CDP automation & AI engagement studio for X (Twitter) creators.">
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #111215;
+      --surface-2: #16181c;
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --text: #e7e9ea;
+      --text-strong: #f5f5f7;
+      --muted: #868b91;
+      --x-blue: #1d9bf0;
+      --x-blue-hover: #1a8cd8;
+      --x-green: #00ba7c;
+      --x-yellow: #ffd400;
+      --x-red: #f4212e;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+      --mono: "SF Mono", "Cascadia Mono", "Consolas", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #000; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 9999px; }
+
+    /* Sticky Apple Vibrancy Navbar */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      height: 56px;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+    }
+    .nav-inner {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-strong);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: color 0.18s ease;
+    }
+    .nav-links a:hover { color: var(--text-strong); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 18px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-strong);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+    .pill-btn:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.34); }
+    .pill-btn:active { transform: scale(0.96); }
+    .pill-btn.primary { background: var(--x-blue); color: #fff; border-color: transparent; }
+    .pill-btn.primary:hover { background: var(--x-blue-hover); }
+    .pill-btn.white { background: #f5f5f7; color: #000; border-color: transparent; }
+    .pill-btn.white:hover { background: #ffffff; }
+    .pill-btn.sm { padding: 5px 13px; font-size: 12px; }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 124px 0 72px;
+      text-align: center;
+      position: relative;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 9999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
+    }
+    .dot-live {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--x-green);
+      box-shadow: 0 0 8px var(--x-green);
+    }
+    .hero-title {
+      font-size: clamp(38px, 6.2vw, 72px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.06;
+      color: var(--text-strong);
+      max-width: 880px;
+      margin: 0 auto 20px;
+      opacity: 0;
+      animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
+    }
+    .hero-title span.accent { color: var(--x-blue); }
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--muted);
+      max-width: 650px;
+      margin: 0 auto 34px;
+      line-height: 1.55;
+      opacity: 0;
+      animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards;
+    }
+    .hero-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 58px;
+      opacity: 0;
+      animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.34s forwards;
+    }
+    .hero-cta .pill-btn { padding: 13px 28px; font-size: 15px; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive 3D Studio Mockup */
+    .stage-wrap {
+      perspective: 1400px;
+      opacity: 0;
+      animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.44s forwards;
+    }
+    .studio-frame {
+      background: #0a0b0e;
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255,255,255,0.04) inset;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: left;
+    }
+    .studio-topbar {
+      height: 40px;
+      padding: 0 16px;
+      background: #121418;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mac-dots { display: flex; gap: 7px; }
+    .mac-dots span { width: 11px; height: 11px; border-radius: 50%; }
+    .studio-url {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      background: #000;
+      padding: 3px 16px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+    }
+    .studio-body {
+      display: grid;
+      grid-template-columns: 200px 1fr 250px;
+      min-height: 390px;
+    }
+    .mock-side {
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mock-nav {
+      padding: 9px 12px;
+      border-radius: 9999px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mock-nav.active {
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-weight: 700;
+    }
+    .mock-main {
+      border-right: 1px solid var(--border);
+      padding: 18px 20px;
+    }
+    .mock-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .mock-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .mock-thread {
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .mock-rail {
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mock-log {
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    /* Section Headers & Scroll Reveal */
+    .section { padding: 96px 0; }
+    .section-head {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 56px;
+    }
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--x-blue);
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: clamp(28px, 4.2vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-strong);
+      margin-bottom: 14px;
+      line-height: 1.15;
+    }
+    .section-desc {
+      font-size: 16px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Bento Grid */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background 0.25s ease;
+    }
+    .bento-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-strong);
+      background: #14161a;
+    }
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+    .span-6 { grid-column: span 6; }
+    .span-12 { grid-column: span 12; }
+
+    .bento-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: rgba(29, 155, 240, 0.12);
+      color: var(--x-blue);
+      margin-bottom: 14px;
+    }
+    .bento-tag.green { background: rgba(0, 186, 124, 0.12); color: var(--x-green); }
+    .bento-tag.yellow { background: rgba(255, 212, 0, 0.12); color: var(--x-yellow); }
+    .bento-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-strong);
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .bento-text {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Interactive Browser Switcher Demo inside Bento */
+    .demo-switch {
+      display: inline-flex;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 4px;
+      margin-top: 20px;
+    }
+    .demo-switch button {
+      padding: 7px 16px;
+      border-radius: 9999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .demo-switch button.active {
+      background: var(--x-blue);
+      color: #fff;
+    }
+    .demo-terminal {
+      margin-top: 14px;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #a5b4fc;
+      line-height: 1.6;
+    }
+
+    /* Scrolling Marquee for 26 Categories */
+    .marquee-wrap {
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      margin-top: 22px;
+    }
+    .marquee-track {
+      display: flex;
+      gap: 10px;
+      width: max-content;
+      animation: marquee 28s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    .cat-pill {
+      padding: 7px 14px;
+      border-radius: 9999px;
+      background: #000;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 0;
+    }
+    .stat-num {
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 800;
+      color: var(--text-strong);
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    /* Download / Quick Start Box */
+    .install-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .code-block {
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.75;
+      position: relative;
+      overflow-x: auto;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.12); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .studio-body { grid-template-columns: 1fr; }
+      .mock-side, .mock-rail { display: none; }
+      .span-7, .span-5, .span-4, .span-6 { grid-column: span 12; }
+      .stats-strip { grid-template-columns: repeat(2, 1fr); text-align: center; }
+      .install-box { grid-template-columns: 1fr; padding: 24px; }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hero { padding: 96px 0 48px; }
+      .mock-metrics { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="#" class="nav-brand">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        <span>Growth Studio</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features" data-i18n="nav_features">核心功能</a>
+        <a href="#security" data-i18n="nav_security">本地安全</a>
+        <a href="#download" data-i18n="nav_download">下载安装</a>
+        <a href="https://github.com/alqnOffical/x-growth-studio" target="_blank">GitHub</a>
+      </div>
+      <div class="nav-actions">
+        <button class="pill-btn sm" onclick="toggleLang()" id="langBtn">EN / 中文</button>
+        <a class="pill-btn sm primary" href="https://github.com/alqnOffical/x-growth-studio/releases/latest" target="_blank" data-i18n="nav_get">获取 v1.4.6</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero container">
+    <div class="hero-badge">
+      <span class="dot-live"></span>
+      <span data-i18n="hero_badge">v1.4.6 现已发布 · 支持免 AdsPower 直连本地浏览器</span>
+    </div>
+    <h1 class="hero-title" data-i18n="hero_title">
+      你的 𝕏 自动化增长引擎，<br><span class="accent">完全运行在本地。</span>
+    </h1>
+    <p class="hero-sub" data-i18n="hero_sub">
+      结合本地 CDP 浏览器驱动与大模型上下文推理。自动抢评、26 赛道原创发帖、KOL 前排狙击、主帖评论承接，Cookie 永不离开你的电脑。
+    </p>
+    <div class="hero-cta">
+      <a class="pill-btn white" href="https://github.com/alqnOffical/x-growth-studio/releases/latest" target="_blank" data-i18n="cta_dl">下载 Windows 绿色版</a>
+      <a class="pill-btn" href="https://github.com/alqnOffical/x-growth-studio" target="_blank" data-i18n="cta_src">查看开源仓库 →</a>
+    </div>
+
+    <!-- Interactive 3D Studio Mockup -->
+    <div class="stage-wrap">
+      <div class="studio-frame" id="studioFrame">
+        <div class="studio-topbar">
+          <div class="mac-dots">
+            <span style="background:#ff5f57;"></span>
+            <span style="background:#febc2e;"></span>
+            <span style="background:#28c840;"></span>
+          </div>
+          <div class="studio-url">http://127.0.0.1:8899</div>
+          <div style="font-size:11px; color:var(--x-green); font-weight:700;">● CDP CONNECTED</div>
+        </div>
+        <div class="studio-body">
+          <div class="mock-side">
+            <div class="mock-nav active">🏠 时间线抢评</div>
+            <div class="mock-nav">✍️ 独立发帖区</div>
+            <div class="mock-nav">💬 主帖评论回复</div>
+            <div class="mock-nav">🔔 通知互动区</div>
+            <div class="mock-nav">📅 工作安排表</div>
+            <div class="mock-nav">🚀 增长实验室 <span style="margin-left:auto;font-size:10px;background:var(--x-blue);color:#fff;padding:1px 6px;border-radius:9999px;">PRO</span></div>
+            <div class="mock-nav">⚙️ 设置与密钥库</div>
+          </div>
+          <div class="mock-main">
+            <div class="mock-metrics">
+              <div class="mock-card">
+                <div style="font-size:11px;color:var(--muted);">本次批次进度</div>
+                <div style="font-size:20px;font-weight:800;color:#fff;margin-top:4px;" id="liveCounter">618 / 1000</div>
+              </div>
+              <div class="mock-card">
+                <div style="font-size:11px;color:var(--muted);">实时执行速率</div>
+                <div style="font-size:20px;font-weight:800;color:var(--x-blue);margin-top:4px;">5.8 条/分</div>
+              </div>
+              <div class="mock-card">
+                <div style="font-size:11px;color:var(--muted);">防重去重库</div>
+                <div style="font-size:20px;font-weight:800;color:var(--x-green);margin-top:4px;">22,665</div>
+              </div>
+            </div>
+            <div class="mock-thread">
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-size:12px;font-weight:700;color:#fff;">@indie_maker · AI 实测</span>
+                <span style="font-size:11px;color:var(--x-blue);">正在上下文研判</span>
+              </div>
+              <div style="font-size:13px;color:var(--text);margin-bottom:10px;">
+                "把重复回复和内容排程接进本地工作流后，每天省下 2 小时专注写核心产品。"
+              </div>
+              <div style="padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--x-green);font-weight:700;" id="liveTypedReply">
+                ↳ 拟定回复：省下来的时间直接拿去打磨转化页，这才是正循环
+              </div>
+            </div>
+          </div>
+          <div class="mock-rail">
+            <div style="font-size:12px;font-weight:700;color:#fff;">引擎实时日志</div>
+            <div class="mock-log" id="mockLogs">
+              <div style="color:var(--x-green);">[SUCCESS] 回复 @dev_alex: 「具体才是钩子」</div>
+              <div style="color:#8ecdf8;">[INFO] WAL 并发写入无锁完成 (12ms)</div>
+              <div style="color:var(--x-yellow);">[WARN] 检测到已回复 #212695，自动跳过防重</div>
+              <div style="color:var(--x-green);">[SUCCESS] 回复 @saas_daily: 「现金流比估值诚实」</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STATS STRIP -->
+  <section class="container reveal">
+    <div class="stats-strip">
+      <div>
+        <div class="stat-num" data-count="26">26</div>
+        <div class="stat-label" data-i18n="stat_1">内置高流量发帖赛道模板</div>
+      </div>
+      <div>
+        <div class="stat-num">100%</div>
+        <div class="stat-label" data-i18n="stat_2">本地 CDP 运行 · 零云端上传</div>
+      </div>
+      <div>
+        <div class="stat-num">AES-256</div>
+        <div class="stat-label" data-i18n="stat_3">主密码加密保护 API 密钥库</div>
+      </div>
+      <div>
+        <div class="stat-num">WAL</div>
+        <div class="stat-label" data-i18n="stat_4">SQLite 高并发去重不锁库</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENTO FEATURES -->
+  <section class="section container" id="features">
+    <div class="section-head reveal">
+      <div class="section-kicker">CORE ARCHITECTURE</div>
+      <h2 class="section-title" data-i18n="feat_title">为长期起号与高转化打造</h2>
+      <p class="section-desc" data-i18n="feat_desc">不依赖高风险的网页爬虫或第三方托管，从浏览器接入、上下文思考到并发入库全部开源透明。</p>
+    </div>
+
+    <div class="bento">
+      <!-- Card 1: Dual Browser Mode -->
+      <div class="bento-card span-7 reveal">
+        <span class="bento-tag">FLEXIBLE CONNECTION</span>
+        <h3 class="bento-title" data-i18n="b1_title">支持 AdsPower，也支持直连本机浏览器</h3>
+        <p class="bento-text" data-i18n="b1_desc">
+          多号运营可对接 AdsPower 指纹浏览器；轻量单号测试无需安装任何第三方客户端，直接在设置中一键启动本机 Chrome / Edge 调试端口即可运行。
+        </p>
+        <div class="demo-switch">
+          <button class="active" onclick="switchBrowserDemo('direct', this)">直连本地 Chrome (9222)</button>
+          <button onclick="switchBrowserDemo('adspower', this)">AdsPower Local API (50325)</button>
+        </div>
+        <div class="demo-terminal" id="browserDemoTerminal">
+          $ mode = "direct_cdp" -> http://127.0.0.1:9222/json/version<br>
+          ✔ Connected directly to local Chrome debug profile (Zero third-party client needed)
+        </div>
+      </div>
+
+      <!-- Card 2: Growth Lab PRO -->
+      <div class="bento-card span-5 reveal">
+        <span class="bento-tag green">GROWTH LAB PRO</span>
+        <h3 class="bento-title" data-i18n="b2_title">增长实验室 PRO 套件</h3>
+        <p class="bento-text" data-i18n="b2_desc">
+          内置 KOL 前排狙击手、6 大爆款钩子库、语气人设克隆以及到达阅读/互动阈值自动追加引流的追评漏斗，从抢曝到转化闭环打通。
+        </p>
+      </div>
+
+      <!-- Card 3: 26 Post Categories -->
+      <div class="bento-card span-12 reveal">
+        <span class="bento-tag yellow">26 CURATED TRACKS</span>
+        <h3 class="bento-title" data-i18n="b3_title">26 大高互动发帖赛道与专属写作引导</h3>
+        <p class="bento-text" data-i18n="b3_desc">
+          选中对应赛道时，生成引擎自动匹配结构化角度（如实测对比、具体盈亏复盘、高收藏工具清单、结尾互动钩子），避免空洞模板话术。
+        </p>
+        <div class="marquee-wrap">
+          <div class="marquee-track">
+            <span class="cat-pill">🧪 带结果的AI实测</span>
+            <span class="cat-pill">💵 真实搞钱复盘</span>
+            <span class="cat-pill">⚡ 强观点时事评论</span>
+            <span class="cat-pill">🎭 反差/抽象段子</span>
+            <span class="cat-pill">📋 清单合集</span>
+            <span class="cat-pill">📉 真实失败/爆仓复盘</span>
+            <span class="cat-pill">📊 视觉化数据对比</span>
+            <span class="cat-pill">💬 问答/互动钩子</span>
+            <span class="cat-pill">💻 独立开发 Build in Public</span>
+            <span class="cat-pill">🚀 一人公司与超级个体</span>
+            <span class="cat-pill">🪙 Web3与加密市场观察</span>
+            <!-- duplicate for seamless loop -->
+            <span class="cat-pill">🧪 带结果的AI实测</span>
+            <span class="cat-pill">💵 真实搞钱复盘</span>
+            <span class="cat-pill">⚡ 强观点时事评论</span>
+            <span class="cat-pill">🎭 反差/抽象段子</span>
+            <span class="cat-pill">📋 清单合集</span>
+            <span class="cat-pill">📉 真实失败/爆仓复盘</span>
+            <span class="cat-pill">📊 视觉化数据对比</span>
+            <span class="cat-pill">💬 问答/互动钩子</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Dual Engine -->
+      <div class="bento-card span-6 reveal">
+        <span class="bento-tag">HYBRID REASONING</span>
+        <h3 class="bento-title" data-i18n="b4_title">大模型 API × 本地语境双引擎</h3>
+        <p class="bento-text" data-i18n="b4_desc">
+          支持 DeepSeek、OpenAI、通义千问、硅基流动等任意兼容接口，同时提供零花费的本地语境启发引擎，网络波动时自动回退不断线。
+        </p>
+      </div>
+
+      <!-- Card 5: Scheduler & Safety -->
+      <div class="bento-card span-6 reveal" id="security">
+        <span class="bento-tag green">ZERO TELEMETRY</span>
+        <h3 class="bento-title" data-i18n="b5_title">WAL 防锁库 · 互斥排程 · 零远端上传</h3>
+        <p class="bento-text" data-i18n="b5_desc">
+          所有自动化指令仅在本机 127.0.0.1 环回执行，Cookie 与加密密钥不接触任何外部服务器。排程调度器内置全局互斥锁，多任务平稳交替不打架。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD & QUICK START -->
+  <section class="section container" id="download">
+    <div class="install-box reveal">
+      <div>
+        <span class="bento-tag">OPEN SOURCE · MIT</span>
+        <h2 class="section-title" style="font-size:32px;" data-i18n="dl_title">一分钟启动你的本地工作台</h2>
+        <p class="section-desc" style="margin-bottom:22px;" data-i18n="dl_desc">
+          可直接下载 Windows 绿色免安装压缩包，或通过 Git / Pip 从源码透明运行，默认监听 8899 端口（可在设置页随时修改）。
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="pill-btn primary" href="https://github.com/alqnOffical/x-growth-studio/releases/latest" target="_blank">下载 v1.4.6 Release</a>
+          <a class="pill-btn" href="https://github.com/alqnOffical/x-growth-studio/blob/main/SECURITY.md" target="_blank">安全白皮书</a>
+        </div>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyInstall(this)">复制</button>
+        <span style="color:var(--muted);"># 1. Clone & install</span><br>
+        git clone https://github.com/alqnOffical/x-growth-studio.git<br>
+        cd x-growth-studio<br>
+        pip install -r requirements.txt<br><br>
+        <span style="color:var(--muted);"># 2. Launch Studio Console</span><br>
+        python app.py<br>
+        <span style="color:var(--x-green);">✔ Open http://127.0.0.1:8899</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="container">
+    <div class="footer-inner">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        <span>X-Growth Studio · MIT License</span>
+      </div>
+      <div>
+        <a href="https://github.com/alqnOffical/x-growth-studio" target="_blank" style="color:var(--muted);text-decoration:none;margin-right:18px;">GitHub Repository</a>
+        <a href="https://github.com/alqnOffical/x-growth-studio/releases" target="_blank" style="color:var(--muted);text-decoration:none;">All Releases</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll Reveal Observer
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // Subtle 3D Tilt on Hero Frame
+    const frame = document.getElementById('studioFrame');
+    if (frame && window.innerWidth > 900) {
+      document.addEventListener('mousemove', (e) => {
+        const rect = frame.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+        const x = (e.clientX / window.innerWidth - 0.5) * 4;
+        const y = (e.clientY / window.innerHeight - 0.5) * -3;
+        frame.style.transform = `rotateX(${y}deg) rotateY(${x}deg)`;
+      });
+    }
+
+    // Browser Mode Switcher Demo
+    function switchBrowserDemo(mode, btn) {
+      document.querySelectorAll('.demo-switch button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const term = document.getElementById('browserDemoTerminal');
+      if (mode === 'direct') {
+        term.innerHTML = '$ mode = "direct_cdp" -> http://127.0.0.1:9222/json/version<br><span style="color:var(--x-green);">✔ Connected directly to local Chrome debug profile (Zero third-party client needed)</span>';
+      } else {
+        term.innerHTML = '$ mode = "adspower" -> http://127.0.0.1:50325/api/v1/browser/active<br><span style="color:var(--x-blue);">✔ Connected to AdsPower isolated fingerprint profile via Local API</span>';
+      }
+    }
+
+    // Live Counter & Reply Loop
+    const replies = [
+      '↳ 拟定回复：省下来的时间直接拿去打磨转化页，这才是正循环',
+      '↳ 拟定回复：本地跑比云端托管踏实太多，至少账号在自己手里',
+      '↳ 拟定回复：先把最小闭环跑通，再考虑扩量才稳'
+    ];
+    let rIdx = 0, cnt = 618;
+    setInterval(() => {
+      rIdx = (rIdx + 1) % replies.length;
+      cnt++;
+      const repEl = document.getElementById('liveTypedReply');
+      const cntEl = document.getElementById('liveCounter');
+      if (repEl) repEl.textContent = replies[rIdx];
+      if (cntEl) cntEl.textContent = `${cnt} / 1000`;
+    }, 3400);
+
+    function copyInstall(btn) {
+      const cmd = `git clone https://github.com/alqnOffical/x-growth-studio.git\ncd x-growth-studio\npip install -r requirements.txt\npython app.py`;
+      navigator.clipboard.writeText(cmd);
+      btn.textContent = '已复制 ✔';
+      setTimeout(() => btn.textContent = '复制', 1800);
+    }
+
+    // Bilingual Toggle
+    let lang = 'zh';
+    const I18N = {
+      en: {
+        nav_features: 'Features', nav_security: 'Security', nav_download: 'Download', nav_get: 'Get v1.4.6',
+        hero_badge: 'v1.4.6 Released · Direct Local Browser CDP Supported',
+        hero_title: 'Your 𝕏 Growth Engine,<br><span class="accent">100% Local-First.</span>',
+        hero_sub: 'Combine local CDP browser automation with context-aware LLM reasoning. Timeline replies, 26 curated post tracks, KOL sniping — your cookies never leave your machine.',
+        cta_dl: 'Download Windows Portable', cta_src: 'View on GitHub →',
+        stat_1: 'Curated High-Traffic Post Tracks', stat_2: 'Local CDP · Zero Cloud Telemetry',
+        stat_3: 'Encrypted Local API Key Vault', stat_4: 'SQLite WAL Concurrency Mode',
+        feat_title: 'Built for Sustainable Creator Growth',
+        feat_desc: 'No risky cloud scraping or account sharing. Fully open-source from browser control to reasoning and local storage.',
+        b1_title: 'Works with AdsPower or Direct Local Chrome',
+        b1_desc: 'Connect AdsPower fingerprint profiles for multi-account ops, or launch local Chrome/Edge debugging port with zero third-party clients.',
+        b2_title: 'Growth Lab PRO Suite',
+        b2_desc: 'Target KOL front-row sniper, viral hook vault, persona voice cloner, and threshold-triggered auto-plug funnels.',
+        b3_title: '26 High-Traffic Post Categories',
+        b3_desc: 'Tailored structural prompts for AI benchmarks, monetization breakdowns, sharp news commentary, tool lists, and Q&A hooks.',
+        b4_title: 'Dual Engine: LLM APIs × Local Heuristics',
+        b4_desc: 'Supports DeepSeek, OpenAI, Qwen, SiliconFlow, and offline local context heuristics with automatic fallback.',
+        b5_title: 'WAL Concurrency · Mutex Scheduler · Zero Telemetry',
+        b5_desc: 'Executes strictly over loopback 127.0.0.1. Built-in task mutex locks prevent browser collisions during unattended runs.',
+        dl_title: 'Launch Your Local Studio in 60 Seconds',
+        dl_desc: 'Download the portable Windows release or run transparently from source on port 8899.'
+      }
+    };
+    const ZH_CACHE = {};
+    document.querySelectorAll('[data-i18n]').forEach(el => { ZH_CACHE[el.dataset.i18n] = el.innerHTML; });
+    function toggleLang() {
+      lang = (lang === 'zh') ? 'en' : 'zh';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        el.innerHTML = (lang === 'en' && I18N.en[k]) ? I18N.en[k] : ZH_CACHE[k];
+      });
+    }
+  </script>
+</body>
+</html>
