@@ -1,1051 +1,2159 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>X-Growth Studio — 运行在你自己电脑上的 X 增长工作台</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0d12'/%3E%3Crect x='1' y='1' width='30' height='30' rx='7' fill='none' stroke='%231d9bf0' stroke-opacity='0.5' stroke-width='1.5'/%3E%3Cpath d='M9 22L16 15L23 22M9 10L16 17L23 10' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' fill='none' opacity='0.32'/%3E%3Cpath d='M8 21L14 15L18 18.5L24 10' stroke='%231d9bf0' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M19.5 10H24V14.5' stroke='%231d9bf0' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
-  <meta name="description" content="运行在你自己电脑上的 X 账号自动化增长工作台。免 AdsPower 直连本地浏览器、26 个高流量发帖赛道、本地 AES-256 密钥库、Cookie 零上传。">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X-Growth Studio — 装在自己电脑里的 X 增长工作台</title>
+  <meta name="description" content="开源本地运行的 X 增长工作台。免 AdsPower 一键直连本地 Chrome，支持时间线抢评、26 套内容赛道发帖、KOL 前排狙击与 SQLite WAL 并发防重，Cookie 永不离开你的电脑。" />
+  <meta name="theme-color" content="#050608" />
 
-  <!-- Open Graph & X (Twitter) Link Preview Card -->
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://alqn.cc.cd/">
-  <meta property="og:site_name" content="X-Growth Studio">
-  <meta property="og:title" content="X-Growth Studio — 100% 本地优先的 X 增长工作台">
-  <meta property="og:description" content="免 AdsPower 直连本地浏览器 · 26 大爆款发帖赛道 · KOL 前排狙击 · AES-256 本地密钥库 · Cookie 零外传">
-  <meta property="og:image" content="https://alqn.cc.cd/og-card.png">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="X-Growth Studio — 100% 本地优先的 X 增长工作台">
-  <meta name="twitter:description" content="免 AdsPower 直连本地浏览器 · 26 大爆款发帖赛道 · KOL 前排狙击 · AES-256 本地密钥库 · Cookie 零外传">
-  <meta name="twitter:image" content="https://alqn.cc.cd/og-card.png">
-  <meta name="twitter:image:alt" content="X-Growth Studio Preview Card">
+  <!-- Open Graph / X Link Preview Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://alqn.cc.cd/" />
+  <meta property="og:site_name" content="X-Growth Studio" />
+  <meta property="og:title" content="X-Growth Studio — 装在自己电脑里的 X 增长工作台" />
+  <meta property="og:description" content="免 AdsPower 直连本地 Chrome · 自动抢评 · 26 套高流量赛道发帖 · SQLite WAL 防重 · Cookie 永不上传云端" />
+  <meta property="og:image" content="https://alqn.cc.cd/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="X-Growth Studio 本地 X 增长工作台预览卡片" />
 
-  <!-- Wide Chunky Latin Fonts (Unbounded + Archivo) + Crisp Chinese (Noto Sans SC) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@118,500..700&family=Noto+Sans+SC:wght@400;500;600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://alqn.cc.cd/" />
+  <meta name="twitter:title" content="X-Growth Studio — 装在自己电脑里的 X 增长工作台" />
+  <meta name="twitter:description" content="开源本地运行，免 AdsPower 直连 Chrome。抢评、原创发帖、评论承接，Cookie 永不离开本机。" />
+  <meta name="twitter:image" content="https://alqn.cc.cd/og-card.png" />
+
+  <!-- Custom SVG Favicon (Dark Squircle + Blue Growth-Arrow X) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23161b24'/%3E%3Cstop offset='100%25' stop-color='%23080a0f'/%3E%3C/linearGradient%3E%3ClinearGradient id='bl' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%231d9bf0'/%3E%3Cstop offset='100%25' stop-color='%2360d5ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)' stroke='%232a3241' stroke-width='2'/%3E%3Cpath d='M18 18 L46 46' stroke='%23ffffff' stroke-width='6.5' stroke-linecap='round' opacity='0.92'/%3E%3Cpath d='M18 46 L45 19' stroke='url(%23bl)' stroke-width='6.5' stroke-linecap='round'/%3E%3Cpath d='M33 19 H45 V31' fill='none' stroke='url(%23bl)' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- Fonts: Unbounded & Archivo (chunky/wide English display) + Noto Sans SC + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@118,500;118,700;118,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --bg: #000000;
-      --surface: #0e1014;
-      --surface-2: #16181c;
-      --surface-hover: #1c1f25;
-      --border: rgba(255, 255, 255, 0.11);
-      --border-strong: rgba(255, 255, 255, 0.2);
-      --border-subtle: rgba(255, 255, 255, 0.06);
-      --text: #e7e9ea;
-      --text-strong: #f5f5f7;
-      --muted: #868b92;
+      --bg: #050608;
+      --bg-elevated: #0b0d12;
+      --surface: rgba(15, 18, 25, 0.72);
+      --surface-solid: #0f1219;
+      --surface-hover: rgba(24, 29, 40, 0.85);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-strong: #f8fafc;
+      --text: #cbd5e1;
+      --muted: #8492a6;
       --blue: #1d9bf0;
-      --blue-hover: #1a8cd8;
-      --blue-tint: rgba(29, 155, 240, 0.13);
-      --green: #00ba7c;
-      --green-tint: rgba(0, 186, 124, 0.13);
-      --yellow: #ffd400;
-      --yellow-tint: rgba(255, 212, 0, 0.12);
-      --red: #f4212e;
-      --font-body: "Archivo", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
-      --font-display: "Unbounded", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif;
-      --font-mono: "Cascadia Mono", "Consolas", "SF Mono", monospace;
+      --cyan: #56ccf2;
+      --blue-glow: rgba(29, 155, 240, 0.22);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --font-display: 'Unbounded', 'Archivo', 'Noto Sans SC', -apple-system, sans-serif;
+      --font-en: 'Archivo', 'Unbounded', sans-serif;
+      --font-body: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 10px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; color-scheme: dark; }
+
     body {
-      font-family: var(--font-body);
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--text);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      overflow-x: hidden;
-      line-height: 1.55;
     }
 
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #000; }
-    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 9999px; }
-
-    /* Sticky Frosted Navbar */
-    .nav {
+    /* Ambient Background Architecture */
+    .bg-canvas {
       position: fixed;
-      top: 0; left: 0; right: 0;
-      height: 58px;
-      z-index: 100;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      overflow: hidden;
+    }
+    .bg-spotlight {
+      position: absolute;
+      top: -220px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1200px;
+      height: 680px;
+      background:
+        radial-gradient(ellipse 65% 55% at 50% 25%, rgba(29, 155, 240, 0.17) 0%, rgba(86, 204, 242, 0.06) 40%, transparent 74%),
+        radial-gradient(ellipse 40% 40% at 32% 20%, rgba(99, 102, 241, 0.10) 0%, transparent 65%);
+      filter: blur(18px);
+    }
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, #000 10%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, #000 10%, transparent 80%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
       padding: 0 24px;
     }
-    .nav-inner {
-      width: 100%;
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    /* Navbar */
+    .nav-wrap {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 14px 20px;
+      transition: padding 0.25s ease;
+    }
+    .nav-wrap.scrolled { padding: 10px 20px; }
+    .nav-bar {
       max-width: 1120px;
+      margin: 0 auto;
+      height: 56px;
+      padding: 0 12px 0 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      border-radius: 999px;
+      background: rgba(11, 13, 18, 0.68);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
     }
-    .nav-brand {
+    .brand {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      text-decoration: none;
-      color: var(--text-strong);
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 10px rgba(29, 155, 240, 0.25));
+    }
+    .brand-name {
       font-family: var(--font-display);
+      font-size: 14px;
       font-weight: 700;
-      font-size: 14.5px;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
+      color: var(--text-strong);
     }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 26px;
+      gap: 6px;
     }
     .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 500;
-      transition: color 0.16s ease;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      transition: color 0.18s ease, background 0.18s ease;
     }
-    .nav-links a:hover { color: var(--text-strong); }
+    .nav-links a:hover {
+      color: var(--text-strong);
+      background: rgba(255, 255, 255, 0.05);
+    }
     .nav-actions {
       display: flex;
       align-items: center;
       gap: 8px;
     }
-
-    /* Pill Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 9px 18px;
-      border-radius: 9999px;
-      font-family: var(--font-body);
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      border: 1px solid var(--border-strong);
-      background: transparent;
-      color: var(--text-strong);
-      transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
-      white-space: nowrap;
-    }
-    .btn:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.34); }
-    .btn:active { transform: scale(0.96); }
-    .btn.primary { background: var(--blue); color: #fff; border-color: transparent; font-weight: 700; }
-    .btn.primary:hover { background: var(--blue-hover); }
-    .btn.white { background: #f5f5f7; color: #000; border-color: transparent; font-weight: 700; }
-    .btn.white:hover { background: #ffffff; }
-    .btn.sm { padding: 6px 14px; font-size: 12px; }
-    .btn.lg { padding: 13px 28px; font-size: 15px; }
-
-    .container {
-      width: 100%;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    /* Hero */
-    .hero {
-      padding: 126px 0 64px;
-      text-align: center;
-    }
-    .hero-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 14px;
-      border-radius: 9999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+    .btn-lang {
+      font-family: var(--font-en);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text);
-      margin-bottom: 24px;
-      opacity: 0;
-      animation: riseIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.04s forwards;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      transition: border-color 0.2s, background 0.2s, color 0.2s;
     }
-    .dot-green {
-      width: 7px; height: 7px; border-radius: 50%;
+    .btn-lang:hover {
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+    .btn-nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #050608;
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      box-shadow: 0 2px 12px rgba(255, 255, 255, 0.16), inset 0 1px 0 #fff;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .btn-nav-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(29, 155, 240, 0.32), inset 0 1px 0 #fff;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 138px 0 72px;
+      text-align: center;
+      position: relative;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px 6px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.26);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #d1fae5;
+      margin-bottom: 26px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .hero-badge:hover {
+      transform: translateY(-1px);
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.13);
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
       background: var(--green);
-      box-shadow: 0 0 8px var(--green);
+      position: relative;
     }
+    .pulse-dot::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1.5px solid var(--green);
+      animation: pulseRing 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.7); opacity: 0.9; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    .badge-ver {
+      font-family: var(--font-en);
+      font-weight: 800;
+      color: #34d399;
+      letter-spacing: 0.01em;
+    }
+
     .hero-title {
       font-family: var(--font-display);
-      font-size: clamp(30px, 4.6vw, 56px);
-      font-weight: 700;
-      line-height: 1.2;
-      letter-spacing: -0.01em;
+      font-size: clamp(32px, 4.4vw, 56px);
+      font-weight: 800;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
       color: var(--text-strong);
-      max-width: 1080px;
-      margin: 0 auto 20px;
-      opacity: 0;
-      animation: riseIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
+      max-width: 1060px;
+      margin: 0 auto 22px;
     }
-    .hero-title .blue { color: var(--blue); }
+    .hero-title .line-2 {
+      display: block;
+      margin-top: 4px;
+      background: linear-gradient(95deg, #38bdf8 0%, #1d9bf0 45%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-x-svg {
+      display: inline-block;
+      width: 0.92em;
+      height: 0.92em;
+      vertical-align: -0.14em;
+      margin: 0 0.06em;
+      filter: drop-shadow(0 0 18px rgba(29, 155, 240, 0.35));
+    }
+
     .hero-sub {
-      font-size: clamp(15px, 1.8vw, 18.5px);
+      font-size: clamp(15px, 1.65vw, 18px);
       color: var(--muted);
-      max-width: 640px;
-      margin: 0 auto 32px;
-      line-height: 1.65;
-      opacity: 0;
-      animation: riseIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+      max-width: 660px;
+      margin: 0 auto 34px;
+      line-height: 1.75;
     }
-    .hero-cta {
+    .hero-sub strong {
+      color: var(--text-strong);
+      font-weight: 600;
+    }
+
+    .hero-cta-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
-      margin-bottom: 56px;
-      opacity: 0;
-      animation: riseIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards;
+      margin-bottom: 18px;
     }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 26px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #050608;
+      background: linear-gradient(180deg, #ffffff 0%, #e6edf7 100%);
+      box-shadow: 0 12px 34px rgba(29, 155, 240, 0.25), 0 1px 0 rgba(255,255,255,0.9) inset;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 42px rgba(29, 155, 240, 0.38), 0 1px 0 #fff inset;
+    }
+    .btn-primary .arrow {
+      transition: transform 0.2s ease;
+    }
+    .btn-primary:hover .arrow { transform: translateX(3px); }
 
-    @keyframes riseIn {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Interactive Studio Mockup */
-    .stage-wrap {
-      perspective: 1400px;
-      opacity: 0;
-      animation: riseIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.36s forwards;
-    }
-    .studio-window {
-      background: #08090c;
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 14px 24px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-strong);
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border-strong);
-      border-radius: 22px;
+      backdrop-filter: blur(12px);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.26);
+      transform: translateY(-2px);
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 54px;
+    }
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-meta .sep {
+      width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,0.22);
+    }
+
+    /* Living Interactive Workbench */
+    .workbench-aura {
+      position: relative;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    .workbench-aura::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(29, 155, 240, 0.35) 0%, rgba(255, 255, 255, 0.06) 35%, rgba(255, 255, 255, 0.02) 100%);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .workbench-aura::after {
+      content: '';
+      position: absolute;
+      top: -40px;
+      left: 15%;
+      right: 15%;
+      height: 120px;
+      background: radial-gradient(ellipse at center, rgba(29, 155, 240, 0.26), transparent 72%);
+      filter: blur(36px);
+      z-index: -1;
+      pointer-events: none;
+    }
+    .workbench {
+      position: relative;
+      z-index: 1;
+      background: #080a0f;
+      border-radius: 24px;
       overflow: hidden;
-      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.85);
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       text-align: left;
     }
-    .studio-bar {
-      height: 40px;
-      padding: 0 16px;
-      background: #121419;
-      border-bottom: 1px solid var(--border);
+    .wb-topbar {
+      height: 46px;
+      padding: 0 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      background: rgba(15, 18, 26, 0.92);
+      border-bottom: 1px solid var(--border);
     }
-    .win-dots { display: flex; gap: 7px; }
-    .win-dots span { width: 11px; height: 11px; border-radius: 50%; }
-    .win-addr {
+    .wb-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .wb-dot { width: 11px; height: 11px; border-radius: 50%; }
+    .wb-dot.r { background: #ff5f56; }
+    .wb-dot.y { background: #ffbd2e; }
+    .wb-dot.g { background: #27c93f; }
+    .wb-url {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+      padding: 4px 16px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .wb-url .lock { color: var(--green); font-size: 11px; }
+    .wb-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       font-family: var(--font-mono);
       font-size: 11.5px;
-      color: var(--muted);
-      background: #000;
-      padding: 3px 16px;
-      border-radius: 9999px;
-      border: 1px solid var(--border);
+      font-weight: 600;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 4px 11px;
+      border-radius: 999px;
     }
-    .studio-grid {
+    .wb-status-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    .wb-body {
       display: grid;
-      grid-template-columns: 205px 1fr 255px;
-      min-height: 396px;
+      grid-template-columns: 205px 1fr 275px;
+      min-height: 410px;
     }
-    .m-sidebar {
+
+    /* Left Rail */
+    .wb-sidebar {
+      padding: 16px 12px;
       border-right: 1px solid var(--border);
-      padding: 14px 10px;
+      background: rgba(10, 12, 18, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .wb-nav-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #556275;
+      padding: 4px 10px 6px;
+    }
+    .wb-tab {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+    .wb-tab:hover {
+      color: var(--text-strong);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .wb-tab.active {
+      color: #fff;
+      background: linear-gradient(90deg, rgba(29, 155, 240, 0.18) 0%, rgba(29, 155, 240, 0.06) 100%);
+      border: 1px solid rgba(29, 155, 240, 0.3);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .wb-tab-left { display: inline-flex; align-items: center; gap: 9px; }
+    .wb-tab svg { width: 16px; height: 16px; opacity: 0.85; flex-shrink: 0; }
+    .wb-tab.active svg { color: var(--blue); opacity: 1; }
+    .pro-chip {
+      font-family: var(--font-en);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #1d9bf0, #38bdf8);
+      color: #04111d;
+    }
+    .wb-sidebar-footer {
+      margin-top: auto;
+      padding: 12px 10px 4px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
-    .m-nav-btn {
-      width: 100%;
+    .wb-sidebar-footer strong {
+      font-family: var(--font-mono);
+      color: var(--text);
+      font-size: 11px;
+    }
+
+    /* Center Stage */
+    .wb-main {
+      padding: 20px;
       display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 9px 12px;
-      border-radius: 9999px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: var(--font-body);
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      text-align: left;
-      transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+      flex-direction: column;
+      gap: 16px;
+      background: radial-gradient(circle at 50% 0%, rgba(29, 155, 240, 0.05), transparent 65%);
     }
-    .m-nav-btn:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
-    .m-nav-btn:active { transform: scale(0.98); }
-    .m-nav-btn.active { background: rgba(255, 255, 255, 0.1); color: #fff; font-weight: 700; }
-    .m-main {
-      border-right: 1px solid var(--border);
-      padding: 18px 20px;
-    }
-    .m-pane { animation: paneFade 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+    .wb-pane { display: none; flex-direction: column; gap: 16px; animation: paneFade 0.24s ease; }
+    .wb-pane.active { display: flex; }
     @keyframes paneFade {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .m-metrics {
+
+    .metrics-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 12px;
     }
-    .m-stat {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 13px;
-    }
-    .m-stat-k { font-size: 11px; color: var(--muted); }
-    .m-stat-v {
-      font-family: var(--font-display);
-      font-size: 17px;
-      font-weight: 700;
-      color: #fff;
-      margin-top: 4px;
-      font-variant-numeric: tabular-nums;
-    }
-    .m-card {
-      background: #000;
-      border: 1px solid var(--border);
-      border-radius: 16px;
+    .metric-box {
       padding: 14px 16px;
-    }
-    .m-rail {
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .m-log-box {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      line-height: 1.65;
-      color: var(--muted);
-    }
-
-    /* Key Numbers Strip */
-    .numbers {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 18px;
-      padding: 46px 0;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      margin-top: 24px;
-    }
-    .num-val {
-      font-family: var(--font-display);
-      font-size: clamp(26px, 3.6vw, 40px);
-      font-weight: 700;
-      color: var(--text-strong);
-      font-variant-numeric: tabular-nums;
-    }
-    .num-lab { font-size: 13px; color: var(--muted); margin-top: 5px; }
-
-    /* Sections */
-    .section { padding: 88px 0; }
-    .sec-head {
-      text-align: center;
-      max-width: 680px;
-      margin: 0 auto 52px;
-    }
-    .sec-kicker {
-      font-family: var(--font-display);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--blue);
-      margin-bottom: 10px;
-      text-transform: uppercase;
-    }
-    .sec-title {
-      font-family: var(--font-display);
-      font-size: clamp(26px, 3.8vw, 40px);
-      font-weight: 700;
-      line-height: 1.22;
-      color: var(--text-strong);
-      margin-bottom: 12px;
-    }
-    .sec-desc { font-size: 15.5px; color: var(--muted); line-height: 1.65; }
-
-    /* Scroll Reveal */
-    .reveal {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .reveal.show { opacity: 1; transform: translateY(0); }
-
-    /* Bento Grid */
-    .bento {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 16px;
-    }
-    .card {
-      background: var(--surface);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.025);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 28px;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: var(--border-strong);
-      background: #13161b;
+    .metric-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
-    .c7 { grid-column: span 7; }
-    .c5 { grid-column: span 5; }
-    .c6 { grid-column: span 6; }
-    .c12 { grid-column: span 12; }
-
-    .tag {
-      display: inline-block;
-      font-family: var(--font-display);
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 9999px;
-      background: var(--blue-tint);
-      color: var(--blue);
-      margin-bottom: 14px;
-    }
-    .tag.green { background: var(--green-tint); color: var(--green); }
-    .tag.yellow { background: var(--yellow-tint); color: var(--yellow); }
-    .card-h {
+    .metric-val {
       font-family: var(--font-display);
       font-size: 20px;
       font-weight: 700;
       color: var(--text-strong);
-      margin-bottom: 10px;
-      line-height: 1.3;
+      letter-spacing: -0.02em;
     }
-    .card-p { font-size: 14px; color: var(--muted); line-height: 1.65; }
+    .metric-val.blue { color: #38bdf8; }
+    .metric-val.green { color: #34d399; }
 
-    /* Interactive Mode Toggle inside Card */
-    .seg {
-      display: inline-flex;
-      background: #000;
-      border: 1px solid var(--border);
-      border-radius: 9999px;
-      padding: 4px;
-      margin-top: 18px;
-      gap: 4px;
+    .tweet-card {
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: rgba(15, 18, 26, 0.85);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .seg button {
-      padding: 7px 15px;
-      border-radius: 9999px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: var(--font-body);
+    .tweet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tweet-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tweet-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1d9bf0, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-en);
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .tweet-name { font-size: 13.5px; font-weight: 700; color: var(--text-strong); }
+    .tweet-handle { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+    .tweet-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #38bdf8;
+      background: rgba(29, 155, 240, 0.12);
+      border: 1px solid rgba(29, 155, 240, 0.26);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .tweet-body {
+      font-size: 13.5px;
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .reply-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.07);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      font-size: 13px;
+      color: #a7f3d0;
+      line-height: 1.6;
+      min-height: 54px;
+    }
+    .reply-prefix {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #34d399;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .wb-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-sim {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
       font-size: 12.5px;
       font-weight: 600;
-      cursor: pointer;
-      transition: background 0.18s ease, color 0.18s ease;
+      color: #fff;
+      background: linear-gradient(135deg, #1d9bf0 0%, #0284c7 100%);
+      box-shadow: 0 4px 14px rgba(29, 155, 240, 0.3);
+      transition: transform 0.15s ease, filter 0.15s ease;
     }
-    .seg button.active { background: var(--blue); color: #fff; font-weight: 700; }
-    .term {
-      margin-top: 14px;
-      background: #000;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px 15px;
-      font-family: var(--font-mono);
+    .btn-sim:hover { transform: translateY(-1px); filter: brightness(1.1); }
+    .btn-sim:active { transform: translateY(0); }
+    .sim-hint { font-size: 11.5px; color: var(--muted); }
+
+    /* Pane 2: Post Studio */
+    .track-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .track-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
       font-size: 12px;
-      line-height: 1.65;
-      color: #c7d2fe;
+      font-weight: 500;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      transition: all 0.18s ease;
+    }
+    .track-chip:hover { color: #fff; border-color: var(--border-strong); }
+    .track-chip.active {
+      color: #fff;
+      background: rgba(29, 155, 240, 0.18);
+      border-color: rgba(29, 155, 240, 0.45);
+    }
+    .draft-preview {
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(15, 18, 26, 0.85);
+      border: 1px solid var(--border-strong);
+      font-size: 13.5px;
+      color: var(--text-strong);
+      line-height: 1.75;
+      white-space: pre-line;
     }
 
-    /* 26 Tracks Marquee */
-    .marquee {
+    /* Pane 3: Growth Lab PRO */
+    .pro-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .pro-item {
+      padding: 15px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pro-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pro-item-title { font-size: 13.5px; font-weight: 700; color: var(--text-strong); }
+    .pro-item-desc { font-size: 12px; color: var(--muted); line-height: 1.55; }
+    .ios-switch {
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      position: relative;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .ios-switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ios-switch.on { background: var(--green); }
+    .ios-switch.on::after { transform: translateX(16px); }
+
+    /* Pane 4: Connection */
+    .conn-card {
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+    .seg-btn.active {
+      background: rgba(29, 155, 240, 0.2);
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    .conn-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .conn-field {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+    }
+    .conn-field-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .conn-field-val { font-family: var(--font-mono); font-size: 13px; color: var(--text-strong); }
+
+    /* Right Rail: Live Telemetry Log */
+    .wb-log {
+      padding: 16px 14px;
+      border-left: 1px solid var(--border);
+      background: rgba(6, 8, 12, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wb-log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-strong);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .wb-log-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .log-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.55;
+      max-height: 325px;
+      overflow-y: auto;
+    }
+    .log-line {
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.02);
+      border-left: 2px solid transparent;
+    }
+    .log-line.ok { border-left-color: #10b981; color: #a7f3d0; }
+    .log-line.info { border-left-color: #38bdf8; color: #bae6fd; }
+    .log-line.warn { border-left-color: #f59e0b; color: #fde68a; }
+    .log-ts { color: #5c6b80; margin-right: 5px; }
+
+    /* Telemetry Strip */
+    .telemetry-strip {
+      padding: 36px 0 84px;
+    }
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-radius: 20px;
+      background: rgba(15, 18, 25, 0.55);
+      border: 1px solid var(--border);
       overflow: hidden;
-      margin-top: 20px;
-      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+    .telemetry-cell {
+      padding: 26px 24px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .telemetry-cell:last-child { border-right: none; }
+    .telemetry-num {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 2.4vw, 30px);
+      font-weight: 800;
+      color: var(--text-strong);
+      letter-spacing: -0.02em;
+    }
+    .telemetry-num span { color: var(--blue); }
+    .telemetry-label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Section Header */
+    .section {
+      padding: 84px 0;
+      position: relative;
+    }
+    .section-head {
+      max-width: 700px;
+      margin-bottom: 48px;
+    }
+    .section-head.center {
+      margin-left: auto;
+      margin-right: auto;
+      text-align: center;
+    }
+    .eyebrow {
+      font-family: var(--font-en);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 3.3vw, 40px);
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      color: var(--text-strong);
+      margin-bottom: 14px;
+    }
+    .section-desc {
+      font-size: 15.5px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    /* Asymmetric Bento Grid with Spotlight Hover */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+    }
+    .bento-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      background: linear-gradient(180deg, rgba(20, 24, 34, 0.78) 0%, rgba(11, 13, 19, 0.9) 100%);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+    .bento-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 0%), rgba(29, 155, 240, 0.14), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .bento-card:hover {
+      border-color: rgba(29, 155, 240, 0.32);
+      transform: translateY(-2px);
+    }
+    .bento-card:hover::before { opacity: 1; }
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+
+    .bento-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(29, 155, 240, 0.12);
+      border: 1px solid rgba(29, 155, 240, 0.28);
+      color: #38bdf8;
+      margin-bottom: 14px;
+    }
+    .bento-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+    .bento-text {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* Bento Visual: Dual Mode Switch */
+    .mode-demo {
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(5, 6, 9, 0.78);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mode-pills {
+      display: inline-flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 4px;
+      border-radius: 10px;
+      align-self: flex-start;
+    }
+    .mode-pill {
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    .mode-pill.active {
+      background: var(--blue);
+      color: #04111d;
+    }
+    .mode-detail {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.7;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+
+    /* Bento Visual: Marquee */
+    .marquee-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      padding: 6px 0;
     }
     .marquee-row {
       display: flex;
-      gap: 10px;
+      gap: 9px;
       width: max-content;
-      animation: slideLeft 30s linear infinite;
+      animation: marqueeLeft 26s linear infinite;
     }
-    .marquee-row:hover { animation-play-state: paused; }
-    .track-chip {
-      padding: 7px 14px;
-      border-radius: 9999px;
-      background: #000;
-      border: 1px solid var(--border);
+    .marquee-row.rev {
+      animation: marqueeRight 30s linear infinite;
+    }
+    .marquee-wrap:hover .marquee-row { animation-play-state: paused; }
+    @keyframes marqueeLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes marqueeRight {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+    .m-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
       white-space: nowrap;
     }
-    @keyframes slideLeft {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
+    .m-pill.hi {
+      color: #bae6fd;
+      background: rgba(29, 155, 240, 0.12);
+      border-color: rgba(29, 155, 240, 0.3);
     }
 
-    /* Local Security Architecture Row */
-    .sec-flow {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-top: 22px;
-    }
-    .sec-step {
-      background: #000;
+    /* Bento Visual: SQLite Dedup Log */
+    .dedup-box {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(5, 6, 9, 0.8);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-    }
-    .sec-step-num {
-      font-family: var(--font-display);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--green);
-      margin-bottom: 6px;
-    }
-    .sec-step-t { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px; }
-    .sec-step-d { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
-
-    /* Download Section */
-    .dl-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 36px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 28px;
-      align-items: center;
-    }
-    .code-box {
-      background: #000;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
       font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.75;
-      color: var(--text);
-      position: relative;
-      overflow-x: auto;
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
-    .copy-btn {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      padding: 5px 12px;
-      border-radius: 9999px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .copy-btn:hover { background: rgba(255, 255, 255, 0.14); }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 36px 0 48px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-    .footer-row {
+    .dedup-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.025);
     }
-    .footer-links { display: flex; gap: 18px; }
-    .footer-links a { color: var(--muted); text-decoration: none; }
-    .footer-links a:hover { color: #fff; }
+    .dedup-id { color: var(--text); }
+    .dedup-badge-ok { color: #34d399; }
+    .dedup-badge-skip { color: #fbbf24; }
 
-    @media (max-width: 920px) {
-      .studio-grid { grid-template-columns: 1fr; }
-      .m-sidebar, .m-rail { display: none; }
-      .c7, .c5, .c6 { grid-column: span 12; }
-      .numbers { grid-template-columns: repeat(2, 1fr); text-align: center; }
-      .sec-flow { grid-template-columns: 1fr; }
-      .dl-panel { grid-template-columns: 1fr; padding: 24px; }
+    /* Bento Visual: Pace Curve */
+    .pace-svg-box {
+      padding: 14px 16px 10px;
+      border-radius: 14px;
+      background: rgba(5, 6, 9, 0.8);
+      border: 1px solid var(--border);
     }
-    @media (max-width: 640px) {
+
+    /* Local Architecture Flow */
+    .arch-card {
+      border-radius: 26px;
+      padding: 36px 32px;
+      background: linear-gradient(180deg, rgba(16, 20, 29, 0.85) 0%, rgba(9, 11, 16, 0.95) 100%);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .arch-flow {
+      display: grid;
+      grid-template-columns: 1fr 56px 1fr 56px 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .arch-node {
+      padding: 22px 20px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .arch-node.core {
+      background: linear-gradient(180deg, rgba(29, 155, 240, 0.14) 0%, rgba(15, 23, 36, 0.7) 100%);
+      border-color: rgba(29, 155, 240, 0.42);
+      box-shadow: 0 0 36px rgba(29, 155, 240, 0.14);
+    }
+    .arch-step {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+    .arch-node h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+    .arch-node p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    .arch-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #38bdf8;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      opacity: 0.75;
+    }
+    .arch-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 16px 20px;
+      border-radius: 14px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      font-size: 13.5px;
+      color: #d1fae5;
+    }
+    .arch-banner strong { color: #fff; }
+
+    /* Download Section */
+    .dl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .dl-card {
+      padding: 32px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, rgba(20, 24, 34, 0.8) 0%, rgba(10, 12, 18, 0.92) 100%);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+    .dl-card.featured {
+      border-color: rgba(29, 155, 240, 0.38);
+      background: linear-gradient(180deg, rgba(29, 155, 240, 0.11) 0%, rgba(10, 12, 18, 0.95) 55%);
+    }
+    .dl-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-en);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(29, 155, 240, 0.16);
+      color: #38bdf8;
+      width: fit-content;
+      margin-bottom: 12px;
+    }
+    .dl-card h3 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-bottom: 8px;
+    }
+    .dl-card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .code-box {
+      position: relative;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: #050608;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: #e2e8f0;
+      line-height: 1.8;
+      overflow-x: auto;
+    }
+    .code-box .cmd-dim { color: #5c6b80; user-select: none; margin-right: 8px; }
+    .btn-copy {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-family: var(--font-body);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      transition: all 0.18s;
+    }
+    .btn-copy:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0 52px;
+      margin-top: 40px;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .footer-links a:hover { color: var(--text-strong); }
+    .footer-copy {
+      font-size: 12.5px;
+      color: #5c6b80;
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .wb-body { grid-template-columns: 185px 1fr; }
+      .wb-log { display: none; }
+      .telemetry-grid { grid-template-columns: repeat(2, 1fr); }
+      .telemetry-cell:nth-child(2) { border-right: none; }
+      .telemetry-cell:nth-child(1), .telemetry-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
+      .span-7, .span-5, .span-6 { grid-column: span 12; }
+      .arch-flow { grid-template-columns: 1fr; }
+      .arch-arrow { transform: rotate(90deg); height: 28px; }
+      .dl-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
       .nav-links { display: none; }
-      .hero { padding: 98px 0 44px; }
-      .m-metrics { grid-template-columns: 1fr; }
+      .wb-body { grid-template-columns: 1fr; }
+      .wb-sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 10px;
+      }
+      .wb-nav-label, .wb-sidebar-footer { display: none; }
+      .wb-tab { width: auto; white-space: nowrap; padding: 8px 12px; }
+      .metrics-row { grid-template-columns: 1fr; }
+      .pro-grid, .conn-fields { grid-template-columns: 1fr; }
+      .wb-url { display: none; }
     }
   </style>
 </head>
 <body>
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="bg-spotlight"></div>
+    <div class="bg-grid"></div>
+  </div>
 
-  <!-- NAVBAR -->
-  <nav class="nav">
-    <div class="nav-inner">
-      <a href="#" class="nav-brand">
-        <svg viewBox="0 0 32 32" width="26" height="26" fill="none" style="flex-shrink:0;">
-          <rect width="32" height="32" rx="8" fill="#12151c"/>
-          <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="7.25" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
-          <path d="M9.5 22L16 15.5L22.5 22M9.5 10L16 16.5L22.5 10" stroke="rgba(255,255,255,0.28)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M8.5 21L14 15.5L17.8 18.5L23.5 10.5" stroke="#1d9bf0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M19 10.5H23.5V15" stroke="#1d9bf0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Navigation -->
+  <header class="nav-wrap" id="navWrap">
+    <nav class="nav-bar">
+      <a href="#" class="brand" aria-label="X-Growth Studio">
+        <svg class="brand-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="navBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1b2230" />
+              <stop offset="100%" stop-color="#090c12" />
+            </linearGradient>
+            <linearGradient id="navBlue" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#1d9bf0" />
+              <stop offset="100%" stop-color="#60d5ff" />
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#navBg)" stroke="#2c3749" stroke-width="2" />
+          <path d="M18 18 L46 46" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" opacity="0.92" />
+          <path d="M18 46 L45 19" stroke="url(#navBlue)" stroke-width="6.5" stroke-linecap="round" />
+          <path d="M33 19 H45 V31" stroke="url(#navBlue)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
-        <span>X-Growth Studio</span>
+        <span class="brand-name">X-Growth Studio</span>
       </a>
+
       <div class="nav-links">
-        <a href="#features" data-i18n="nav_features">功能</a>
-        <a href="#security" data-i18n="nav_security">本地安全</a>
-        <a href="#download" data-i18n="nav_download">下载</a>
-        <a href="https://github.com/alqnOffical/x-growth-studio" target="_blank">GitHub</a>
+        <a href="#workbench" data-i18n="nav_wb">工作台</a>
+        <a href="#features" data-i18n="nav_feat">核心能力</a>
+        <a href="#security" data-i18n="nav_sec">本地架构</a>
+        <a href="#download" data-i18n="nav_dl">下载</a>
       </div>
+
       <div class="nav-actions">
-        <button class="btn sm" onclick="toggleLang()" id="langBtn">EN / 中文</button>
-        <a class="btn sm primary" href="https://github.com/alqnOffical/x-growth-studio/releases/latest" target="_blank" data-i18n="nav_get">下载 v1.4.6</a>
+        <button class="btn-lang" id="langToggle" type="button">EN / 中文</button>
+        <a href="#download" class="btn-nav-cta" data-i18n="nav_cta">下载 v1.4.6</a>
       </div>
-    </div>
-  </nav>
-
-  <!-- HERO -->
-  <header class="hero container">
-    <div class="hero-pill">
-      <span class="dot-green"></span>
-      <span data-i18n="hero_badge">v1.4.6 · 支持免 AdsPower 直连本地浏览器</span>
-    </div>
-    <h1 class="hero-title" data-i18n="hero_title">
-      跑在你自己电脑上的 <svg viewBox="0 0 24 24" style="width:0.82em;height:0.82em;fill:currentColor;vertical-align:-0.08em;margin:0 2px;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> 增长工具，<br><span class="blue">数据不离本机。</span>
-    </h1>
-    <p class="hero-sub" data-i18n="hero_sub">
-      把时间线抢评、原创发帖、评论回复和定时排程都交给本地控制台。开源可查，不上传 Cookie，把时间省下来写核心内容和做产品。
-    </p>
-    <div class="hero-cta">
-      <a class="btn lg white" href="https://github.com/alqnOffical/x-growth-studio/releases/latest" target="_blank" data-i18n="cta_dl">下载 Windows 绿色版</a>
-      <a class="btn lg" href="https://github.com/alqnOffical/x-growth-studio" target="_blank" data-i18n="cta_src">查看 GitHub 源码 →</a>
-    </div>
-
-    <!-- Interactive Studio Mockup (Clickable Tabs) -->
-    <div class="stage-wrap">
-      <div class="studio-window" id="studioWindow">
-        <div class="studio-bar">
-          <div class="win-dots">
-            <span style="background:#ff5f57;"></span>
-            <span style="background:#febc2e;"></span>
-            <span style="background:#28c840;"></span>
-          </div>
-          <div class="win-addr">http://127.0.0.1:8899</div>
-          <div style="font-size:11px; color:var(--green); font-weight:700;">● CDP READY</div>
-        </div>
-        <div class="studio-grid">
-          <div class="m-sidebar">
-            <button class="m-nav-btn active" onclick="switchMockTab('timeline', this)">🏠 时间线抢评</button>
-            <button class="m-nav-btn" onclick="switchMockTab('post', this)">✍️ 独立发帖区</button>
-            <button class="m-nav-btn" onclick="switchMockTab('lab', this)">🚀 增长实验室 <span style="margin-left:auto;font-size:10px;background:var(--blue);color:#fff;padding:1px 6px;border-radius:9999px;">PRO</span></button>
-            <button class="m-nav-btn" onclick="switchMockTab('settings', this)">⚙️ 端口与连接</button>
-          </div>
-          <div class="m-main" id="mockMainPane">
-            <!-- Initial Timeline Pane -->
-            <div class="m-pane">
-              <div class="m-metrics">
-                <div class="m-stat">
-                  <div class="m-stat-k">本轮进度</div>
-                  <div class="m-stat-v" id="liveCount">618 / 1000</div>
-                </div>
-                <div class="m-stat">
-                  <div class="m-stat-k">当前速率</div>
-                  <div class="m-stat-v" style="color:var(--blue);">5.8 / min</div>
-                </div>
-                <div class="m-stat">
-                  <div class="m-stat-k">防重记录</div>
-                  <div class="m-stat-v" style="color:var(--green);">22,665</div>
-                </div>
-              </div>
-              <div class="m-card">
-                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-                  <span style="font-size:12.5px;font-weight:700;color:#fff;">@indie_dev · 独立开发</span>
-                  <span style="font-size:11px;color:var(--blue);font-weight:600;">正在结合热评生成</span>
-                </div>
-                <div style="font-size:13px;color:var(--text);margin-bottom:10px;">
-                  "把重复回复和内容排程跑在本地之后，每天至少省出 2 小时专心写代码。"
-                </div>
-                <div style="padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--green);font-weight:600;" id="liveReply">
-                  ↳ 拟定回复：省下来的时间拿去打磨转化页，比盲刷时间线值多了
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="m-rail">
-            <div style="font-size:12px;font-weight:700;color:#fff;">实时执行日志</div>
-            <div class="m-log-box">
-              <div style="color:var(--green);">[SUCCESS] 回复 @dev_alex: 「具体才是钩子」</div>
-              <div style="color:#8ecdf8;">[INFO] SQLite WAL 写入完成 (9ms)</div>
-              <div style="color:var(--yellow);">[WARN] 帖子 #212695 已有回复，跳过防重</div>
-              <div style="color:var(--green);">[SUCCESS] 回复 @maker_lin: 「先跑通最小闭环」</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    </nav>
   </header>
 
-  <!-- NUMBERS -->
-  <section class="container reveal">
-    <div class="numbers">
-      <div>
-        <div class="num-val">26</div>
-        <div class="num-lab" data-i18n="s_1">内置高流量发帖赛道</div>
-      </div>
-      <div>
-        <div class="num-val">100%</div>
-        <div class="num-lab" data-i18n="s_2">本机运行 · 数据不上传云端</div>
-      </div>
-      <div>
-        <div class="num-val">AES-256</div>
-        <div class="num-lab" data-i18n="s_3">主密码本地加密 API 密钥</div>
-      </div>
-      <div>
-        <div class="num-val">MIT</div>
-        <div class="num-lab" data-i18n="s_4">完全开源 · 代码随时可查</div>
-      </div>
-    </div>
-  </section>
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <a href="#features" class="hero-badge">
+          <span class="pulse-dot"></span>
+          <span class="badge-ver">v1.4.6</span>
+          <span data-i18n="hero_badge">免 AdsPower 一键直连本地 Chrome · 开源可查</span>
+        </a>
 
-  <!-- FEATURES BENTO -->
-  <section class="section container" id="features">
-    <div class="sec-head reveal">
-      <div class="sec-kicker">WHAT IT DOES</div>
-      <h2 class="sec-title" data-i18n="f_title">把日常起号动作，变成稳定的本地流程</h2>
-      <p class="sec-desc" data-i18n="f_desc">没有黑盒托管，也不要求绑定第三方云服务。所有配置、发帖模板和防重数据全掌握在自己手里。</p>
-    </div>
+        <h1 class="hero-title" id="heroTitle">
+          <span data-i18n="hero_l1_a">装在自己电脑里的</span>
+          <svg class="hero-x-svg" viewBox="0 0 64 64" fill="none" aria-label="X">
+            <defs>
+              <linearGradient id="hxBlue" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0%" stop-color="#1d9bf0" />
+                <stop offset="100%" stop-color="#67e8f9" />
+              </linearGradient>
+            </defs>
+            <path d="M14 14 L50 50" stroke="#ffffff" stroke-width="8" stroke-linecap="round" />
+            <path d="M14 50 L49 15" stroke="url(#hxBlue)" stroke-width="8" stroke-linecap="round" />
+            <path d="M34 15 H49 V30" stroke="url(#hxBlue)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span data-i18n="hero_l1_b">增长工作台</span>
+          <span class="line-2" data-i18n="hero_l2">抢评、发帖、防重，全程本地跑。</span>
+        </h1>
 
-    <div class="bento">
-      <!-- Card 1: Direct Browser / AdsPower -->
-      <div class="card c7 reveal">
-        <span class="tag">BROWSER CONNECTION</span>
-        <h3 class="card-h" data-i18n="b1_h">不用装 AdsPower 也能直接跑</h3>
-        <p class="card-p" data-i18n="b1_p">
-          多号运营可以接 AdsPower 指纹浏览器；如果你只想轻量跑自己的号，直接在设置里点一下“一键启动调试浏览器”，就能通过本机 Chrome / Edge 的 9222 端口接管运行。
+        <p class="hero-sub" data-i18n-html="hero_sub">
+          不交账号密码，不上传 Cookie。接上你本机的 <strong>Chrome</strong> 或 <strong>AdsPower</strong>，把每天重复的刷屏、抢评和排程交给它，把时间留给真正重要的内容和产品。
         </p>
-        <div class="seg">
-          <button class="active" onclick="setConnDemo('direct', this)">直连本机 Chrome / Edge</button>
-          <button onclick="setConnDemo('adspower', this)">AdsPower Local API</button>
+
+        <div class="hero-cta-row">
+          <a href="https://github.com/alqnOffical/x-growth-studio/releases/latest" target="_blank" rel="noopener" class="btn-primary">
+            <span data-i18n="cta_dl">下载 Windows 绿色版</span>
+            <span class="arrow">→</span>
+          </a>
+          <a href="https://github.com/alqnOffical/x-growth-studio" target="_blank" rel="noopener" class="btn-secondary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.18c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            <span data-i18n="cta_gh">查看 GitHub 源码</span>
+          </a>
         </div>
-        <div class="term" id="connTerm">
-          mode: direct_cdp → http://127.0.0.1:9222/json/version<br>
-          <span style="color:var(--green);">✔ 已连接本机 Chrome 独立配置目录，无需安装第三方客户端</span>
+
+        <div class="hero-meta">
+          <span data-i18n="meta_1">MIT 开源协议</span>
+          <i class="sep"></i>
+          <span data-i18n="meta_2">Python + SQLite WAL</span>
+          <i class="sep"></i>
+          <span data-i18n="meta_3">0 云端依赖 · 本地 127.0.0.1</span>
         </div>
-      </div>
 
-      <!-- Card 2: Growth Lab PRO -->
-      <div class="card c5 reveal">
-        <span class="tag green">GROWTH LAB PRO</span>
-        <h3 class="card-h" data-i18n="b2_h">增长实验室 PRO</h3>
-        <p class="card-p" data-i18n="b2_p">
-          包含 KOL 前排抢评、常用爆款钩子库、语气人设克隆，以及帖子阅读/点赞达标后自动追加引流评论的追评漏斗。配合时间线、主帖回复和定时排程，减少手动盯盘时间。
-        </p>
-      </div>
+        <!-- Living Interactive Workbench -->
+        <div class="workbench-aura" id="workbench">
+          <div class="workbench">
+            <div class="wb-topbar">
+              <div class="wb-dots">
+                <span class="wb-dot r"></span>
+                <span class="wb-dot y"></span>
+                <span class="wb-dot g"></span>
+              </div>
+              <div class="wb-url">
+                <span class="lock">●</span>
+                <span>http://127.0.0.1:8899</span>
+              </div>
+              <div class="wb-status" id="wbStatusPill">
+                <span class="wb-status-dot"></span>
+                <span data-i18n="wb_status">CDP 9222 · 已就绪</span>
+              </div>
+            </div>
 
-      <!-- Card 3: 26 Post Tracks -->
-      <div class="card c12 reveal">
-        <span class="tag yellow">26 POST TRACKS</span>
-        <h3 class="card-h" data-i18n="b3_h">26 个高流量发帖赛道，按对应套路出稿</h3>
-        <p class="card-p" data-i18n="b3_p">
-          覆盖“带结果的 AI 实测、真实搞钱复盘、强观点时事评论、反差段子、工具清单合集、真实失败复盘、结构化对比、问答互动钩子”等赛道。选定类别后会自动按对应写法和节奏生成，减少空泛口水话。
-        </p>
-        <div class="marquee">
-          <div class="marquee-row">
-            <span class="track-chip">🧪 带结果的 AI 实测</span>
-            <span class="track-chip">💵 真实搞钱复盘</span>
-            <span class="track-chip">⚡ 强观点时事评论</span>
-            <span class="track-chip">🎭 反差 / 抽象段子</span>
-            <span class="track-chip">📋 实测工具清单合集</span>
-            <span class="track-chip">📉 真实失败 / 爆仓复盘</span>
-            <span class="track-chip">📊 视觉化对比 / 流程</span>
-            <span class="track-chip">💬 问答 / 互动钩子</span>
-            <span class="track-chip">💻 独立开发 Build in Public</span>
-            <span class="track-chip">🚀 一人公司与现金流</span>
-            <span class="track-chip">🪙 加密市场观察</span>
-            <!-- Duplicate for seamless loop -->
-            <span class="track-chip">🧪 带结果的 AI 实测</span>
-            <span class="track-chip">💵 真实搞钱复盘</span>
-            <span class="track-chip">⚡ 强观点时事评论</span>
-            <span class="track-chip">🎭 反差 / 抽象段子</span>
-            <span class="track-chip">📋 实测工具清单合集</span>
-            <span class="track-chip">📉 真实失败 / 爆仓复盘</span>
-            <span class="track-chip">📊 视觉化对比 / 流程</span>
-            <span class="track-chip">💬 问答 / 互动钩子</span>
+            <div class="wb-body">
+              <!-- Sidebar -->
+              <aside class="wb-sidebar" role="tablist">
+                <div class="wb-nav-label" data-i18n="wb_nav_lbl">工作台模块</div>
+                <button class="wb-tab active" data-pane="reply" role="tab" aria-selected="true">
+                  <span class="wb-tab-left">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                    <span data-i18n="tab_reply">时间线抢评</span>
+                  </span>
+                </button>
+                <button class="wb-tab" data-pane="post" role="tab" aria-selected="false">
+                  <span class="wb-tab-left">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    <span data-i18n="tab_post">独立发帖区</span>
+                  </span>
+                </button>
+                <button class="wb-tab" data-pane="pro" role="tab" aria-selected="false">
+                  <span class="wb-tab-left">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <span data-i18n="tab_pro">增长实验室</span>
+                  </span>
+                  <span class="pro-chip">PRO</span>
+                </button>
+                <button class="wb-tab" data-pane="conn" role="tab" aria-selected="false">
+                  <span class="wb-tab-left">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span data-i18n="tab_conn">端口与连接</span>
+                  </span>
+                </button>
+
+                <div class="wb-sidebar-footer">
+                  <span data-i18n="wb_engine">本地 SQLite WAL</span>
+                  <strong>xgrowth.db · 9ms</strong>
+                </div>
+              </aside>
+
+              <!-- Center Stage -->
+              <div class="wb-main">
+                <!-- Pane 1: Timeline Reply -->
+                <div class="wb-pane active" id="pane-reply">
+                  <div class="metrics-row">
+                    <div class="metric-box">
+                      <div class="metric-label" data-i18n="m_prog">本轮进度</div>
+                      <div class="metric-val" id="metricProg">649 / 1000</div>
+                    </div>
+                    <div class="metric-box">
+                      <div class="metric-label" data-i18n="m_rate">当前节奏</div>
+                      <div class="metric-val blue">5.8 / min</div>
+                    </div>
+                    <div class="metric-box">
+                      <div class="metric-label" data-i18n="m_dedup">防重记录</div>
+                      <div class="metric-val green" id="metricDedup">22,665</div>
+                    </div>
+                  </div>
+
+                  <div class="tweet-card">
+                    <div class="tweet-head">
+                      <div class="tweet-author">
+                        <div class="tweet-avatar" id="simAvatar">ID</div>
+                        <div>
+                          <div class="tweet-name" id="simName">indie_dev</div>
+                          <div class="tweet-handle" id="simHandle">@indie_dev · 2m</div>
+                        </div>
+                      </div>
+                      <span class="tweet-tag" data-i18n="sim_tag">上下文热评匹配</span>
+                    </div>
+                    <div class="tweet-body" id="simTweet">
+                      “把重复回复和内容排程搬到本地控制台之后，每天至少省出 2 小时专心写代码，最重要的是账号再也没出过异地风控。”
+                    </div>
+                    <div class="reply-box">
+                      <div class="reply-prefix">
+                        <span data-i18n="sim_reply_lbl">↳ 拟定回复</span>
+                        <span id="simLatency">SQLite 去重通过 · 312ms</span>
+                      </div>
+                      <div id="simReplyText">本地跑确实比云端托管踏实，至少 Cookie 一直在自己电脑里，节奏也能按真人习惯微调。</div>
+                    </div>
+                  </div>
+
+                  <div class="wb-action-bar">
+                    <button class="btn-sim" id="btnSimReply" type="button">
+                      <span>▶</span>
+                      <span data-i18n="btn_sim">模拟抢评下一条</span>
+                    </button>
+                    <span class="sim-hint" data-i18n="sim_hint">点击可实时体验上下文生成与右侧日志写入</span>
+                  </div>
+                </div>
+
+                <!-- Pane 2: Post Studio -->
+                <div class="wb-pane" id="pane-post">
+                  <div class="track-chips" id="trackChips">
+                    <button class="track-chip active" data-track="ai" type="button" data-i18n="tr_ai">带结果的 AI 实测</button>
+                    <button class="track-chip" data-track="money" type="button" data-i18n="tr_money">真实搞钱复盘</button>
+                    <button class="track-chip" data-track="hot" type="button" data-i18n="tr_hot">强观点时事评论</button>
+                    <button class="track-chip" data-track="meme" type="button" data-i18n="tr_meme">反差/抽象段子</button>
+                  </div>
+                  <div class="draft-preview" id="draftPreview"></div>
+                  <div class="wb-action-bar">
+                    <span class="sim-hint" data-i18n="post_hint">内置 26 套高流量赛道模板，支持定时队列与一键配图发帖</span>
+                  </div>
+                </div>
+
+                <!-- Pane 3: Growth Lab PRO -->
+                <div class="wb-pane" id="pane-pro">
+                  <div class="pro-grid">
+                    <div class="pro-item">
+                      <div class="pro-item-top">
+                        <span class="pro-item-title" data-i18n="pro_1_t">KOL 前排狙击</span>
+                        <button class="ios-switch on" type="button" aria-label="Toggle KOL Sniper"></button>
+                      </div>
+                      <div class="pro-item-desc" data-i18n="pro_1_d">监控大 V 最新动态，黄金 3 分钟内抢占高质量热评位。</div>
+                    </div>
+                    <div class="pro-item">
+                      <div class="pro-item-top">
+                        <span class="pro-item-title" data-i18n="pro_2_t">主帖评论承接</span>
+                        <button class="ios-switch on" type="button" aria-label="Toggle Reply Catch"></button>
+                      </div>
+                      <div class="pro-item-desc" data-i18n="pro_2_d">自动巡检自己发出的主帖评论区，及时接话拉高互动权重。</div>
+                    </div>
+                    <div class="pro-item">
+                      <div class="pro-item-top">
+                        <span class="pro-item-title" data-i18n="pro_3_t">风控自动降频</span>
+                        <button class="ios-switch on" type="button" aria-label="Toggle Cooldown"></button>
+                      </div>
+                      <div class="pro-item-desc" data-i18n="pro_3_d">实时识别限流与异常提示，自动暂停冷却，保护账号权重。</div>
+                    </div>
+                    <div class="pro-item">
+                      <div class="pro-item-top">
+                        <span class="pro-item-title" data-i18n="pro_4_t">定时排程发布</span>
+                        <button class="ios-switch" type="button" aria-label="Toggle Schedule"></button>
+                      </div>
+                      <div class="pro-item-desc" data-i18n="pro_4_d">按时区高活跃时段自动发帖，保持日更不断档。</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Pane 4: Port & Connection -->
+                <div class="wb-pane" id="pane-conn">
+                  <div class="conn-card">
+                    <div class="seg-control">
+                      <button class="seg-btn active" id="segChrome" type="button" data-i18n="conn_chrome">直连本地 Chrome (9222)</button>
+                      <button class="seg-btn" id="segAds" type="button" data-i18n="conn_ads">AdsPower 指纹浏览器</button>
+                    </div>
+                    <div class="conn-fields">
+                      <div class="conn-field">
+                        <div class="conn-field-label" data-i18n="conn_port_l">控制台本地端口</div>
+                        <div class="conn-field-val">http://127.0.0.1:8899</div>
+                      </div>
+                      <div class="conn-field">
+                        <div class="conn-field-label" data-i18n="conn_cdp_l">浏览器连接地址</div>
+                        <div class="conn-field-val" id="connEndpoint">http://127.0.0.1:9222</div>
+                      </div>
+                    </div>
+                    <div class="wb-action-bar">
+                      <button class="btn-sim" id="btnTestConn" type="button" data-i18n="btn_test_conn">测试连接延迟</button>
+                      <span class="sim-hint" id="connTestResult" data-i18n="conn_ok_hint">已验证：零第三方中转，页面内直接修改保存</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Rail: Live Logs -->
+              <aside class="wb-log">
+                <div class="wb-log-head">
+                  <span data-i18n="log_title">实时执行日志</span>
+                  <span class="wb-log-badge">LIVE</span>
+                </div>
+                <div class="log-stream" id="logStream">
+                  <div class="log-line ok"><span class="log-ts">16:40:12</span>回复 @dev_alex 成功 (312ms)</div>
+                  <div class="log-line info"><span class="log-ts">16:40:13</span>SQLite WAL 写入完成 (8ms)</div>
+                  <div class="log-line warn"><span class="log-ts">16:40:19</span>跳过已回复 ID #212695</div>
+                  <div class="log-line ok"><span class="log-ts">16:40:28</span>回复 @maker_lin 成功 (289ms)</div>
+                </div>
+              </aside>
+            </div>
           </div>
         </div>
       </div>
+    </section>
 
-      <!-- Card 4: Dual Engine -->
-      <div class="card c6 reveal">
-        <span class="tag">DUAL ENGINE</span>
-        <h3 class="card-h" data-i18n="b4_h">大模型 API + 本地离线双引擎</h3>
-        <p class="card-p" data-i18n="b4_p">
-          支持 DeepSeek、OpenAI、通义千问、硅基流动等任意兼容接口，Key 用你的主密码在本地 AES-256 加密保存。没有 API Key 或断网时，也可以直接切到本地语境引擎继续回复。
-        </p>
-      </div>
-
-      <!-- Card 5: Port & Scheduler -->
-      <div class="card c6 reveal">
-        <span class="tag green">RELIABLE OPS</span>
-        <h3 class="card-h" data-i18n="b5_h">页面内改端口 · 防重不锁库 · 互斥排程</h3>
-        <p class="card-p" data-i18n="b5_p">
-          服务端口、AdsPower 参数与直连调试端口都能在设置页直接修改。底层 SQLite 默认开启 WAL 模式防并发锁库，定时任务自带互斥锁，不会出现多个任务同时抢一个浏览器窗口的情况。
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- LOCAL SECURITY -->
-  <section class="section container" id="security">
-    <div class="card c12 reveal">
-      <span class="tag green">LOCAL-FIRST SECURITY</span>
-      <h3 class="card-h" data-i18n="sec_h">账号在你自己电脑里，不碰任何云端服务器</h3>
-      <p class="card-p" data-i18n="sec_p">
-        所有浏览器控制都在本机 127.0.0.1 环回接口完成，不中转登录态，不收集统计数据。代码全部公开在 GitHub 上，你可以直接看源码再运行。
-      </p>
-      <div class="sec-flow">
-        <div class="sec-step">
-          <div class="sec-step-num">01 / LOCAL CDP</div>
-          <div class="sec-step-t" data-i18n="sf1_t">仅连本机调试端口</div>
-          <div class="sec-step-d" data-i18n="sf1_d">直接操作你已经登录好的本地浏览器窗口，Cookie 和 Token 永不外发。</div>
-        </div>
-        <div class="sec-step">
-          <div class="sec-step-num">02 / AES-256 VAULT</div>
-          <div class="sec-step-t" data-i18n="sf2_t">密钥本地加密存放</div>
-          <div class="sec-step-d" data-i18n="sf2_d">大模型 API Key 经 PBKDF2 与 AES-256 加密后存在本地 SQLite 数据库。</div>
-        </div>
-        <div class="sec-step">
-          <div class="sec-step-num">03 / OPEN SOURCE</div>
-          <div class="sec-step-t" data-i18n="sf3_t">源码透明可审计</div>
-          <div class="sec-step-d" data-i18n="sf3_d">无加壳混淆，GitHub Actions 自动构建打包并附带 SHA256SUMS 校验和。</div>
+    <!-- Telemetry Numbers Strip -->
+    <section class="telemetry-strip">
+      <div class="container">
+        <div class="telemetry-grid reveal">
+          <div class="telemetry-cell">
+            <div class="telemetry-num">0 <span>Bytes</span></div>
+            <div class="telemetry-label" data-i18n="t_1">Cookie 与密码上传云端</div>
+          </div>
+          <div class="telemetry-cell">
+            <div class="telemetry-num">26<span>+</span></div>
+            <div class="telemetry-label" data-i18n="t_2">内置高流量原创发帖赛道</div>
+          </div>
+          <div class="telemetry-cell">
+            <div class="telemetry-num">&lt; 10<span>ms</span></div>
+            <div class="telemetry-label" data-i18n="t_3">SQLite WAL 并发防重延迟</div>
+          </div>
+          <div class="telemetry-cell">
+            <div class="telemetry-num">100<span>%</span></div>
+            <div class="telemetry-label" data-i18n="t_4">开源代码本地逐行可查</div>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- DOWNLOAD -->
-  <section class="section container" id="download">
-    <div class="dl-panel reveal">
-      <div>
-        <span class="tag">GET STARTED · v1.4.6</span>
-        <h2 class="sec-title" style="text-align:left;font-size:30px;margin-bottom:12px;" data-i18n="dl_h">1 分钟在本地跑起来</h2>
-        <p class="card-p" style="margin-bottom:22px;" data-i18n="dl_p">
-          Windows 用户可直接下载解压即用的绿色版压缩包；开发者也可以直接克隆源码运行，默认监听 8899 端口（可在设置页随时修改）。
-        </p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <a class="btn primary" href="https://github.com/alqnOffical/x-growth-studio/releases/latest" target="_blank" data-i18n="dl_btn1">下载 v1.4.6 绿色版</a>
-          <a class="btn" href="https://github.com/alqnOffical/x-growth-studio" target="_blank" data-i18n="dl_btn2">GitHub 仓库</a>
+    <!-- Asymmetric Bento Features -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">CORE CAPABILITIES</span>
+          <h2 class="section-title" data-i18n="feat_title">把重复运营动作做成顺手的本地工具</h2>
+          <p class="section-desc" data-i18n="feat_desc">不靠玄学外挂，也不把账号交给陌生服务器。每个模块都围绕「像真人一样稳定运行」打磨。</p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Card 1: Dual Browser Mode -->
+          <article class="bento-card span-7 reveal">
+            <div>
+              <div class="bento-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </div>
+              <h3 class="bento-title" data-i18n="b1_t">免 AdsPower，一键直连本机 Chrome / Edge</h3>
+              <p class="bento-text" data-i18n="b1_d">个人单号直接复用你平时登录 X 的本机浏览器，零月费开箱即用；多号运营也能无缝切换 AdsPower 指纹环境。</p>
+            </div>
+            <div class="mode-demo">
+              <div class="mode-pills">
+                <button class="mode-pill active" id="bModeChrome" type="button" data-i18n="b1_p1">直连本机 Chrome</button>
+                <button class="mode-pill" id="bModeAds" type="button" data-i18n="b1_p2">AdsPower 多号模式</button>
+              </div>
+              <div class="mode-detail" id="bModeDetail">
+                CDP Endpoint: http://127.0.0.1:9222 · 控制台一键拉起调试窗口，直接复用当前登录态，无需额外付费软件。
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: 26 Tracks Marquee -->
+          <article class="bento-card span-5 reveal">
+            <div>
+              <div class="bento-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              </div>
+              <h3 class="bento-title" data-i18n="b2_t">26 套高流量内容赛道</h3>
+              <p class="bento-text" data-i18n="b2_d">拒绝千篇一律的 AI 腔。覆盖实测、复盘、强观点、反差段子与清单合集，每天输出自带互动钩子。</p>
+            </div>
+            <div class="marquee-wrap" aria-hidden="true">
+              <div class="marquee-row">
+                <span class="m-pill hi">带结果的 AI 实测</span>
+                <span class="m-pill">真实搞钱复盘</span>
+                <span class="m-pill hi">强观点时事评论</span>
+                <span class="m-pill">反差/抽象段子</span>
+                <span class="m-pill">清单合集</span>
+                <span class="m-pill hi">带结果的 AI 实测</span>
+                <span class="m-pill">真实搞钱复盘</span>
+                <span class="m-pill hi">强观点时事评论</span>
+                <span class="m-pill">反差/抽象段子</span>
+                <span class="m-pill">清单合集</span>
+              </div>
+              <div class="marquee-row rev">
+                <span class="m-pill">真实失败/爆仓复盘</span>
+                <span class="m-pill hi">视觉化数据对比卡</span>
+                <span class="m-pill">问答/互动钩子</span>
+                <span class="m-pill">独立开发日志</span>
+                <span class="m-pill hi">效率工具深评</span>
+                <span class="m-pill">真实失败/爆仓复盘</span>
+                <span class="m-pill hi">视觉化数据对比卡</span>
+                <span class="m-pill">问答/互动钩子</span>
+                <span class="m-pill">独立开发日志</span>
+                <span class="m-pill hi">效率工具深评</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: SQLite WAL Dedup -->
+          <article class="bento-card span-5 reveal">
+            <div>
+              <div class="bento-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+              </div>
+              <h3 class="bento-title" data-i18n="b3_t">SQLite WAL 毫秒级防重</h3>
+              <p class="bento-text" data-i18n="b3_d">多任务并发跑也不会对同一条帖子重复回复，历史数据本地持久化，重启不丢记录。</p>
+            </div>
+            <div class="dedup-box">
+              <div class="dedup-row">
+                <span class="dedup-id">tweet_1894021984</span>
+                <span class="dedup-badge-ok">✓ 写入 · 0.6ms</span>
+              </div>
+              <div class="dedup-row">
+                <span class="dedup-id">tweet_1894021984</span>
+                <span class="dedup-badge-skip">⊘ 拦截重复</span>
+              </div>
+              <div class="dedup-row">
+                <span class="dedup-id">tweet_1894024110</span>
+                <span class="dedup-badge-ok">✓ 写入 · 0.5ms</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4: Human Rhythm & Anti-ban -->
+          <article class="bento-card span-7 reveal">
+            <div>
+              <div class="bento-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              </div>
+              <h3 class="bento-title" data-i18n="b4_t">拟人节奏控制 + 异常自动冷却</h3>
+              <p class="bento-text" data-i18n="b4_d">拒绝机械等间隔刷屏。随机化阅读停留与输入延迟，一旦检测到 X 限流信号立即暂停冷却，优先保号。</p>
+            </div>
+            <div class="pace-svg-box">
+              <svg viewBox="0 0 560 92" width="100%" height="92" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="paceFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1d9bf0" stop-opacity="0.32" />
+                    <stop offset="100%" stop-color="#1d9bf0" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <path d="M0 74 C45 68, 70 28, 120 34 C170 40, 195 66, 250 48 C305 30, 335 16, 395 26 C445 35, 480 62, 560 44 L560 92 L0 92 Z" fill="url(#paceFill)" />
+                <path d="M0 74 C45 68, 70 28, 120 34 C170 40, 195 66, 250 48 C305 30, 335 16, 395 26 C445 35, 480 62, 560 44" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+                <circle cx="120" cy="34" r="4.5" fill="#050608" stroke="#38bdf8" stroke-width="2.5" />
+                <circle cx="395" cy="26" r="4.5" fill="#050608" stroke="#34d399" stroke-width="2.5" />
+              </svg>
+            </div>
+          </article>
         </div>
       </div>
-      <div class="code-box">
-        <button class="copy-btn" onclick="copyCmd(this)">复制</button>
-        <span style="color:var(--muted);"># 1. 克隆并安装依赖</span><br>
-        git clone https://github.com/alqnOffical/x-growth-studio.git<br>
-        cd x-growth-studio<br>
-        pip install -r requirements.txt<br><br>
-        <span style="color:var(--muted);"># 2. 启动本地控制台</span><br>
-        python app.py<br>
-        <span style="color:var(--green);">✔ 浏览器打开 http://127.0.0.1:8899</span>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- FOOTER -->
-  <footer class="container">
-    <div class="footer-row">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <svg viewBox="0 0 32 32" width="18" height="18" fill="none">
-          <rect width="32" height="32" rx="8" fill="#12151c"/>
-          <path d="M9.5 22L16 15.5L22.5 22M9.5 10L16 16.5L22.5 10" stroke="rgba(255,255,255,0.28)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M8.5 21L14 15.5L17.8 18.5L23.5 10.5" stroke="#1d9bf0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M19 10.5H23.5V15" stroke="#1d9bf0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Local-First Security Architecture -->
+    <section class="section" id="security">
+      <div class="container">
+        <div class="section-head center reveal">
+          <span class="eyebrow">LOCAL-FIRST ARCHITECTURE</span>
+          <h2 class="section-title" data-i18n="sec_title">为什么坚持 100% 本地运行？</h2>
+          <p class="section-desc" data-i18n="sec_desc">市面上的云端托管工具需要你交出 Cookie 或绑定异地 IP，一旦出事账号直接报废。我们把整套引擎装进你自己的电脑。</p>
+        </div>
+
+        <div class="arch-card reveal">
+          <div class="arch-flow">
+            <div class="arch-node">
+              <span class="arch-step">01 · LOCAL BROWSER</span>
+              <h3 data-i18n="a1_t">你的本机浏览器</h3>
+              <p data-i18n="a1_d">直接复用你常用的 Chrome / AdsPower 环境与本机网络，登录态不跨设备迁移。</p>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">→</div>
+            <div class="arch-node core">
+              <span class="arch-step">02 · 127.0.0.1 ENGINE</span>
+              <h3 data-i18n="a2_t">X-Growth Studio 本地引擎</h3>
+              <p data-i18n="a2_d">通过本地 CDP 协议驱动交互，SQLite WAL 本地防重，API Key 仅在你本机加密存储。</p>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">→</div>
+            <div class="arch-node">
+              <span class="arch-step">03 · YOUR OWN MODEL</span>
+              <h3 data-i18n="a3_t">你自选的大模型 API</h3>
+              <p data-i18n="a3_d">仅发送公开推文文本用于生成回复，支持 OpenAI / DeepSeek / Claude / 兼容中转。</p>
+            </div>
+          </div>
+
+          <div class="arch-banner">
+            <span data-i18n-html="sec_banner">🛡️ <strong>零数据收集承诺：</strong>没有任何遥测上报、没有任何授权服务器，全部 Python 与前端源码在 GitHub 公开可审计。</span>
+            <a href="https://github.com/alqnOffical/x-growth-studio" target="_blank" rel="noopener" style="color:#34d399; font-weight:700;" data-i18n="sec_audit">去 GitHub 审查代码 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Quick Start -->
+    <section class="section" id="download">
+      <div class="container">
+        <div class="section-head center reveal">
+          <span class="eyebrow">GET STARTED · v1.4.6</span>
+          <h2 class="section-title" data-i18n="dl_title">2 分钟在你的电脑上跑起来</h2>
+          <p class="section-desc" data-i18n="dl_desc">提供免配置 Windows 绿色包与完整开源源码，按你的习惯任选其一。</p>
+        </div>
+
+        <div class="dl-grid">
+          <div class="dl-card featured reveal">
+            <div>
+              <span class="dl-tag" data-i18n="dl_rec">推荐 · 开箱即用</span>
+              <h3 data-i18n="dl_win_t">Windows 绿色免安装包</h3>
+              <p data-i18n="dl_win_d">解压后双击启动脚本，自动打开本地控制台 127.0.0.1:8899。内置引导向导，3 步连上本机 Chrome 即可开始。</p>
+            </div>
+            <div>
+              <a href="https://github.com/alqnOffical/x-growth-studio/releases/latest" target="_blank" rel="noopener" class="btn-primary" style="width:100%; justify-content:center;">
+                <span data-i18n="dl_win_btn">前往 Release 下载 v1.4.6</span>
+                <span class="arrow">→</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="dl-card reveal">
+            <div>
+              <span class="dl-tag" style="background:rgba(255,255,255,0.08); color:var(--text);" data-i18n="dl_dev">开发者 · 源码运行</span>
+              <h3 data-i18n="dl_src_t">从 GitHub 克隆运行</h3>
+              <p data-i18n="dl_src_d">支持 Windows / macOS / Linux，Python 3.10+ 直接运行，方便二次定制你自己的 Prompt 与赛道规则。</p>
+            </div>
+            <div class="code-box">
+              <button class="btn-copy" id="btnCopyCmd" type="button" data-i18n="btn_copy">复制</button>
+              <div><span class="cmd-dim">$</span>git clone https://github.com/alqnOffical/x-growth-studio.git</div>
+              <div><span class="cmd-dim">$</span>cd x-growth-studio && pip install -r requirements.txt</div>
+              <div><span class="cmd-dim">$</span>python app.py</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="64" height="64" rx="16" fill="#10141d" stroke="#263042" stroke-width="2" />
+          <path d="M18 18 L46 46" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" opacity="0.9" />
+          <path d="M18 46 L45 19" stroke="#1d9bf0" stroke-width="6.5" stroke-linecap="round" />
+          <path d="M33 19 H45 V31" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
-        <span>X-Growth Studio · MIT License</span>
+        <span class="brand-name">X-Growth Studio</span>
       </div>
       <div class="footer-links">
-        <a href="https://github.com/alqnOffical/x-growth-studio" target="_blank">GitHub</a>
-        <a href="https://github.com/alqnOffical/x-growth-studio/releases" target="_blank">Releases</a>
-        <a href="https://github.com/alqnOffical/x-growth-studio/blob/main/SECURITY.md" target="_blank">SECURITY.md</a>
+        <a href="https://github.com/alqnOffical/x-growth-studio" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/alqnOffical/x-growth-studio/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/alqnOffical/x-growth-studio/issues" target="_blank" rel="noopener">Issues</a>
       </div>
+      <div class="footer-copy" data-i18n="footer_copy">MIT Open Source · Built for creators who own their tools.</div>
     </div>
   </footer>
 
   <script>
-    // Scroll Reveal
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('show');
-          observer.unobserve(entry.target);
+    // 1. Navbar scroll state
+    const navWrap = document.getElementById('navWrap');
+    window.addEventListener('scroll', () => {
+      navWrap.classList.toggle('scrolled', window.scrollY > 24);
+    }, { passive: true });
+
+    // 2. Scroll reveal
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
         }
       });
     }, { threshold: 0.12 });
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 
-    // Gentle 3D Tilt on Desktop Hero Window
-    const win = document.getElementById('studioWindow');
-    if (win && window.innerWidth > 920) {
-      document.addEventListener('mousemove', (e) => {
-        const r = win.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > window.innerHeight) return;
-        const rx = (e.clientY / window.innerHeight - 0.5) * -2.6;
-        const ry = (e.clientX / window.innerWidth - 0.5) * 3.4;
-        win.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    // 3. Mouse-tracking spotlight on Bento cards
+    document.querySelectorAll('.bento-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--my', `${e.clientY - r.top}px`);
       });
-    }
+    });
 
-    // Interactive Tabs inside Studio Mockup
-    const MOCK_PANES = {
-      timeline: `
-        <div class="m-pane">
-          <div class="m-metrics">
-            <div class="m-stat"><div class="m-stat-k">本轮进度</div><div class="m-stat-v" id="liveCount">618 / 1000</div></div>
-            <div class="m-stat"><div class="m-stat-k">当前速率</div><div class="m-stat-v" style="color:var(--blue);">5.8 / min</div></div>
-            <div class="m-stat"><div class="m-stat-k">防重记录</div><div class="m-stat-v" style="color:var(--green);">22,665</div></div>
-          </div>
-          <div class="m-card">
-            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-              <span style="font-size:12.5px;font-weight:700;color:#fff;">@indie_dev · 独立开发</span>
-              <span style="font-size:11px;color:var(--blue);font-weight:600;">正在结合热评生成</span>
-            </div>
-            <div style="font-size:13px;color:var(--text);margin-bottom:10px;">"把重复回复和内容排程跑在本地之后，每天至少省出 2 小时专心写代码。"</div>
-            <div style="padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--green);font-weight:600;" id="liveReply">↳ 拟定回复：省下来的时间拿去打磨转化页，比盲刷时间线值多了</div>
-          </div>
-        </div>`,
-      post: `
-        <div class="m-pane">
-          <div class="m-card" style="margin-bottom:12px;">
-            <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">当前选中赛道 · 26 大模板</div>
-            <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:8px;">🧪 带结果的 AI 实测</div>
-            <div style="font-size:13px;color:var(--text);line-height:1.6;">
-              实测把早晚互动和定时发帖切到本地脚本后，30 天日均耗时从 95 分钟降到 12 分钟。<br><br>
-              不用云端托管，账号一直在自己电脑里，晚上睡觉前设好排程就行。
-            </div>
-          </div>
-          <div style="display:flex;gap:8px;">
-            <span class="track-chip" style="border-color:var(--blue);color:var(--blue);">队列优先发布</span>
-            <span class="track-chip">逐字拟人输入</span>
-          </div>
-        </div>`,
-      lab: `
-        <div class="m-pane">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div class="m-card"><div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;">⚡ KOL 前排抢评</div><div style="font-size:12px;color:var(--muted);">盯紧目标大 V 新帖，黄金时间抢前排曝光。</div></div>
-            <div class="m-card"><div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;">🔥 爆款钩子库</div><div style="font-size:12px;color:var(--muted);">内置 6 类高转发开头结构，一键套用。</div></div>
-            <div class="m-card"><div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;">🎭 语气人设克隆</div><div style="font-size:12px;color:var(--muted);">自定义行文口吻，保持账号说话风格统一。</div></div>
-            <div class="m-card"><div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;">🚀 自动追评漏斗</div><div style="font-size:12px;color:var(--muted);">阅读或点赞达标后，自动在评论区补挂产品链接。</div></div>
-          </div>
-        </div>`,
-      settings: `
-        <div class="m-pane">
-          <div class="m-card">
-            <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:10px;">端口与浏览器接入 (页面直接改)</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px;">
-              <div style="background:#111318;padding:10px;border-radius:10px;border:1px solid var(--border);"><div style="color:var(--muted);">服务端口</div><div style="color:#fff;font-family:var(--font-mono);margin-top:4px;">8899</div></div>
-              <div style="background:#111318;padding:10px;border-radius:10px;border:1px solid var(--border);"><div style="color:var(--muted);">接入方式</div><div style="color:var(--green);font-weight:700;margin-top:4px;">直连 Chrome (9222)</div></div>
-            </div>
-          </div>
-        </div>`
+    // 4. Workbench Tabs
+    const wbTabs = document.querySelectorAll('.wb-tab');
+    const wbPanes = document.querySelectorAll('.wb-pane');
+    wbTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.pane;
+        wbTabs.forEach((t) => {
+          const on = t === tab;
+          t.classList.toggle('active', on);
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        wbPanes.forEach((p) => p.classList.toggle('active', p.id === `pane-${target}`));
+      });
+    });
+
+    // 5. Interactive Reply Simulator + Live Log
+    let currentLang = 'zh';
+    let progCount = 649;
+    let dedupCount = 22665;
+    let simIdx = 0;
+
+    const simSamples = {
+      zh: [
+        { av: 'ML', name: 'maker_lin', handle: '@maker_lin · 1m', tweet: '“独立开发最难的其实不是写代码，而是写完之后每天坚持发声、和潜在用户聊起来。”', reply: '太真实了，冷启动阶段光靠埋头写功能没人看得到，把日常互动和产品进度都拆成短帖效果好很多。', ms: 284 },
+        { av: 'KC', name: 'kyle_codes', handle: '@kyle_codes · 3m', tweet: '“试了三个云端社媒自动工具，全都要求导 Cookie 过去，最后还是不敢把主号交出去。”', reply: '主号确实别交 Cookie 给第三方服务器，自己电脑本地接 Chrome 跑虽然多一步启动，但账号安全感完全不一样。', ms: 306 },
+        { av: 'ID', name: 'indie_dev', handle: '@indie_dev · 2m', tweet: '“把重复回复和内容排程搬到本地控制台之后，每天至少省出 2 小时专心写代码。”', reply: '本地跑确实比云端托管踏实，至少 Cookie 一直在自己电脑里，节奏也能按真人习惯微调。', ms: 312 }
+      ],
+      en: [
+        { av: 'ML', name: 'maker_lin', handle: '@maker_lin · 1m', tweet: '"The hardest part of indie hacking is not shipping code—it is showing up on X every day to talk to users."', reply: '100%. Building in silence kills momentum—turning daily ship logs into short replies works way better.', ms: 284 },
+        { av: 'KC', name: 'kyle_codes', handle: '@kyle_codes · 3m', tweet: '"Tried three cloud X automation tools. Every single one asked for my session cookies. Hard pass."', reply: 'Never hand main-account cookies to a cloud server. Running local CDP on your own machine is night and day safer.', ms: 306 },
+        { av: 'ID', name: 'indie_dev', handle: '@indie_dev · 2m', tweet: '"Moving daily replies and scheduling to a local workbench saved me 2+ hours every day for actual coding."', reply: 'Local-first is the way. Zero cloud cookies, human-paced intervals, and full control over every reply.', ms: 312 }
+      ]
     };
 
-    function switchMockTab(key, btn) {
-      document.querySelectorAll('.m-nav-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('mockMainPane').innerHTML = MOCK_PANES[key];
+    function appendLog(type, text) {
+      const stream = document.getElementById('logStream');
+      const now = new Date();
+      const ts = now.toTimeString().slice(0, 8);
+      const div = document.createElement('div');
+      div.className = `log-line ${type}`;
+      div.innerHTML = `<span class="log-ts">${ts}</span>${text}`;
+      stream.prepend(div);
+      while (stream.children.length > 6) stream.removeChild(stream.lastChild);
     }
 
-    // Live Reply Rotation on Timeline Tab
-    const sampleReplies = [
-      '↳ 拟定回复：省下来的时间拿去打磨转化页，比盲刷时间线值多了',
-      '↳ 拟定回复：本地跑比云端托管踏实，至少 Cookie 在自己电脑里',
-      '↳ 拟定回复：先把最小闭环跑顺，再慢慢加排程最稳'
-    ];
-    let rIdx = 0, cVal = 618;
-    setInterval(() => {
-      rIdx = (rIdx + 1) % sampleReplies.length;
-      cVal++;
-      const rep = document.getElementById('liveReply');
-      const cnt = document.getElementById('liveCount');
-      if (rep) rep.textContent = sampleReplies[rIdx];
-      if (cnt) cnt.textContent = `${cVal} / 1000`;
-    }, 3400);
+    let typingTimer = null;
+    document.getElementById('btnSimReply').addEventListener('click', () => {
+      const list = simSamples[currentLang];
+      const item = list[simIdx % list.length];
+      simIdx++;
+      progCount++;
+      dedupCount++;
 
-    // Browser Mode Demo Switch
-    function setConnDemo(mode, btn) {
-      document.querySelectorAll('.seg button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const t = document.getElementById('connTerm');
-      if (mode === 'direct') {
-        t.innerHTML = 'mode: direct_cdp → http://127.0.0.1:9222/json/version<br><span style="color:var(--green);">✔ 已连接本机 Chrome 独立配置目录，无需安装第三方客户端</span>';
+      document.getElementById('simAvatar').textContent = item.av;
+      document.getElementById('simName').textContent = item.name;
+      document.getElementById('simHandle').textContent = item.handle;
+      document.getElementById('simTweet').textContent = item.tweet;
+      document.getElementById('simLatency').textContent = currentLang === 'zh'
+        ? `SQLite 去重通过 · ${item.ms}ms`
+        : `SQLite dedup OK · ${item.ms}ms`;
+      document.getElementById('metricProg').textContent = `${progCount} / 1000`;
+      document.getElementById('metricDedup').textContent = dedupCount.toLocaleString();
+
+      const out = document.getElementById('simReplyText');
+      if (typingTimer) clearInterval(typingTimer);
+      out.textContent = '';
+      let i = 0;
+      typingTimer = setInterval(() => {
+        out.textContent += item.reply[i] || '';
+        i++;
+        if (i >= item.reply.length) {
+          clearInterval(typingTimer);
+          typingTimer = null;
+        }
+      }, 16);
+
+      appendLog('ok', currentLang === 'zh'
+        ? `回复 @${item.name} 成功 (${item.ms}ms)`
+        : `Replied @${item.name} (${item.ms}ms)`);
+    });
+
+    // 6. Interactive Post Track Switcher
+    const trackDrafts = {
+      zh: {
+        ai: '【带结果的 AI 实测】\n把过去 30 天的 200 条回复跑了一遍对比：\n\n1. 纯夸赞型回复：平均曝光 85\n2. 结合原帖补充一个具体数据或反例：平均曝光 1,420\n\n结论很简单：大模型不缺好词，缺的是你在本地喂给它的上下文与人设边界。',
+        money: '【真实搞钱复盘】\n做独立小工具的第 45 天，踩过最贵的坑不是服务器，而是闷头做了 3 周功能却一条动态没发。\n\n后来改成每天固定 20 分钟用本地工作台跟进垂直话题，第一批付费用户全是从评论区私信来的。',
+        hot: '【强观点时事评论】\n大部分人做不好 X，不是因为没买蓝标，也不是算法针对你。\n\n而是把信息流当成了发传单的公告栏——只发链接不参与讨论，平台自然不给初始流量池。',
+        meme: '【反差/抽象段子】\n以前：手写 10 条评论，9 条石沉大海，1 条被机器人点赞。\n现在：本地控制台按真人节奏帮我筛高热帖，我只负责喝着咖啡挑最想聊的几条亲自下场。'
+      },
+      en: {
+        ai: '[AI Test With Real Numbers]\nBenchmarked 200 replies over the last 30 days:\n\n1. Generic "great post!" replies: avg 85 impressions\n2. Context-aware replies adding 1 concrete detail: avg 1,420 impressions\n\nTakeaway: Better prompts matter less than feeding real thread context locally.',
+        money: '[Indie Revenue Notes]\nDay 45 building a micro-tool. My costliest mistake was coding in silence for 3 weeks.\n\nSwitching to 20 mins/day of targeted replies brought in our first paying users straight from thread DMs.',
+        hot: '[Strong Take]\nMost people struggle on X not because of the algorithm—\n\nbut because they treat the timeline like a billboard. Dropping links without joining conversations kills reach fast.',
+        meme: '[Dev Reality]\nBefore: Spend 2 hours scrolling and forget to ship.\nNow: Local workbench filters high-signal threads while I actually finish the release.'
+      }
+    };
+    let activeTrack = 'ai';
+    function renderDraft() {
+      document.getElementById('draftPreview').textContent = trackDrafts[currentLang][activeTrack];
+    }
+    renderDraft();
+    document.querySelectorAll('.track-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeTrack = chip.dataset.track;
+        document.querySelectorAll('.track-chip').forEach((c) => c.classList.toggle('active', c === chip));
+        renderDraft();
+      });
+    });
+
+    // 7. Interactive PRO Switches
+    document.querySelectorAll('.ios-switch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        sw.classList.toggle('on');
+        appendLog('info', currentLang === 'zh' ? '增长实验室策略已更新' : 'Growth Lab policy updated');
+      });
+    });
+
+    // 8. Interactive Connection Switch + Ping Test
+    const segChrome = document.getElementById('segChrome');
+    const segAds = document.getElementById('segAds');
+    const connEndpoint = document.getElementById('connEndpoint');
+    const wbStatusPill = document.getElementById('wbStatusPill');
+    segChrome.addEventListener('click', () => {
+      segChrome.classList.add('active');
+      segAds.classList.remove('active');
+      connEndpoint.textContent = 'http://127.0.0.1:9222';
+      wbStatusPill.querySelector('span:last-child').textContent = currentLang === 'zh' ? 'CDP 9222 · 已就绪' : 'CDP 9222 · Ready';
+    });
+    segAds.addEventListener('click', () => {
+      segAds.classList.add('active');
+      segChrome.classList.remove('active');
+      connEndpoint.textContent = 'http://local.adspower.net:50325';
+      wbStatusPill.querySelector('span:last-child').textContent = currentLang === 'zh' ? 'AdsPower · 已就绪' : 'AdsPower · Ready';
+    });
+    document.getElementById('btnTestConn').addEventListener('click', () => {
+      const res = document.getElementById('connTestResult');
+      res.textContent = currentLang === 'zh' ? '正在探测本地端口...' : 'Pinging local endpoint...';
+      setTimeout(() => {
+        res.textContent = currentLang === 'zh' ? '✓ 连接正常 (本地延迟 4ms · 零云端中转)' : '✓ Connected (4ms local latency · zero cloud hops)';
+        appendLog('ok', currentLang === 'zh' ? '本地浏览器连接检测通过 (4ms)' : 'Local browser handshake OK (4ms)');
+      }, 360);
+    });
+
+    // 9. Bento Dual Mode Toggle
+    const bModeChrome = document.getElementById('bModeChrome');
+    const bModeAds = document.getElementById('bModeAds');
+    const bModeDetail = document.getElementById('bModeDetail');
+    let bentoMode = 'chrome';
+    function renderBentoMode() {
+      if (bentoMode === 'chrome') {
+        bModeDetail.textContent = currentLang === 'zh'
+          ? 'CDP Endpoint: http://127.0.0.1:9222 · 控制台一键拉起调试窗口，直接复用当前登录态，无需额外付费软件。'
+          : 'CDP Endpoint: http://127.0.0.1:9222 · One-click debug launch from UI. Reuse your existing Chrome session at zero extra cost.';
       } else {
-        t.innerHTML = 'mode: adspower → http://127.0.0.1:50325/api/v1/browser/active<br><span style="color:var(--blue);">✔ 已通过 Local API 接管 AdsPower 指纹隔离环境</span>';
+        bModeDetail.textContent = currentLang === 'zh'
+          ? 'AdsPower Local API: :50325 · 按 Profile ID 独立隔离指纹与代理，适合多账号矩阵稳定并行。'
+          : 'AdsPower Local API: :50325 · Bind isolated browser profiles and proxies by Profile ID for multi-account teams.';
       }
     }
+    bModeChrome.addEventListener('click', () => {
+      bentoMode = 'chrome';
+      bModeChrome.classList.add('active');
+      bModeAds.classList.remove('active');
+      renderBentoMode();
+    });
+    bModeAds.addEventListener('click', () => {
+      bentoMode = 'ads';
+      bModeAds.classList.add('active');
+      bModeChrome.classList.remove('active');
+      renderBentoMode();
+    });
 
-    function copyCmd(btn) {
-      const text = 'git clone https://github.com/alqnOffical/x-growth-studio.git\ncd x-growth-studio\npip install -r requirements.txt\npython app.py';
-      navigator.clipboard.writeText(text);
-      btn.textContent = '已复制 ✔';
-      setTimeout(() => btn.textContent = '复制', 1800);
-    }
+    // 10. Copy Clone Command
+    const btnCopyCmd = document.getElementById('btnCopyCmd');
+    btnCopyCmd.addEventListener('click', () => {
+      const cmd = 'git clone https://github.com/alqnOffical/x-growth-studio.git && cd x-growth-studio && pip install -r requirements.txt && python app.py';
+      navigator.clipboard?.writeText(cmd);
+      btnCopyCmd.textContent = currentLang === 'zh' ? '已复制 ✓' : 'Copied ✓';
+      setTimeout(() => {
+        btnCopyCmd.textContent = currentLang === 'zh' ? '复制' : 'Copy';
+      }, 1800);
+    });
 
-    // Bilingual Toggle
-    let lang = 'zh';
-    const EN = {
-      nav_features: 'Features', nav_security: 'Security', nav_download: 'Download', nav_get: 'Get v1.4.6',
-      hero_badge: 'v1.4.6 · Direct Local Browser CDP Supported',
-      hero_title: 'Your <svg viewBox="0 0 24 24" style="width:0.82em;height:0.82em;fill:currentColor;vertical-align:-0.08em;margin:0 2px;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Growth Studio,<br><span class="blue">Running Locally.</span>',
-      hero_sub: 'Hand off timeline replies, scheduled posts, and comment follow-ups to a local console. Open source, zero cookie uploads — save your time for building and writing.',
-      cta_dl: 'Download Windows Portable', cta_src: 'View on GitHub →',
-      s_1: 'High-Traffic Post Tracks', s_2: 'Local Only · Zero Cloud Uploads',
-      s_3: 'Local Encrypted API Vault', s_4: 'Open Source & Auditable',
-      f_title: 'Turn Daily X Operations Into a Steady Local Routine',
-      f_desc: 'No black-box cloud hosting or account sharing. Keep your settings, templates, and deduplication history on your own machine.',
-      b1_h: 'Works With or Without AdsPower',
-      b1_p: 'Use AdsPower profiles for multi-account setups, or click one button in Settings to launch your local Chrome / Edge debug port directly.',
-      b2_h: 'Growth Lab PRO',
-      b2_p: 'Target KOL front-row replies, viral hook templates, voice persona tuning, and automatic follow-up plugs when a post takes off.',
-      b3_h: '26 Curated Post Tracks',
-      b3_p: 'Covers AI benchmarks with results, real monetization breakdowns, sharp news takes, tool lists, honest failure postmortems, and Q&A hooks.',
-      b4_h: 'LLM APIs + Local Offline Engine',
-      b4_p: 'Connect DeepSeek, OpenAI, Qwen, or SiliconFlow with AES-256 local key encryption — or switch to the zero-cost local engine anytime.',
-      b5_h: 'In-App Port Settings · WAL DB · Mutex Scheduler',
-      b5_p: 'Change server and CDP ports right in the UI. Built-in SQLite WAL mode prevents lockups, and task mutex locks stop browser collisions.',
-      sec_h: 'Your Account Stays on Your Machine',
-      sec_p: 'All browser automation runs strictly over loopback 127.0.0.1. No telemetry, no remote login relay, fully open source.',
-      sf1_t: 'Local CDP Only', sf1_d: 'Controls your already-logged-in local browser window directly. Cookies never leave your PC.',
-      sf2_t: 'Local AES-256 Vault', sf2_d: 'API keys are encrypted with PBKDF2 + AES-256 and stored in your local SQLite database.',
-      sf3_t: 'Transparent Source', sf3_d: 'No obfuscation. Automated GitHub Actions builds ship with SHA256SUMS verification.',
-      dl_h: 'Up and Running in 60 Seconds',
-      dl_p: 'Grab the portable Windows zip release or run from source on port 8899 (editable in Settings).',
-      dl_btn1: 'Download v1.4.6 Release', dl_btn2: 'GitHub Repo'
+    // 11. Full Bilingual i18n
+    const i18n = {
+      zh: {
+        nav_wb: '工作台', nav_feat: '核心能力', nav_sec: '本地架构', nav_dl: '下载', nav_cta: '下载 v1.4.6',
+        hero_badge: '免 AdsPower 一键直连本地 Chrome · 开源可查',
+        hero_l1_a: '装在自己电脑里的', hero_l1_b: '增长工作台', hero_l2: '抢评、发帖、防重，全程本地跑。',
+        hero_sub: '不交账号密码，不上传 Cookie。接上你本机的 <strong>Chrome</strong> 或 <strong>AdsPower</strong>，把每天重复的刷屏、抢评和排程交给它，把时间留给真正重要的内容和产品。',
+        cta_dl: '下载 Windows 绿色版', cta_gh: '查看 GitHub 源码',
+        meta_1: 'MIT 开源协议', meta_2: 'Python + SQLite WAL', meta_3: '0 云端依赖 · 本地 127.0.0.1',
+        wb_status: 'CDP 9222 · 已就绪', wb_nav_lbl: '工作台模块', wb_engine: '本地 SQLite WAL',
+        tab_reply: '时间线抢评', tab_post: '独立发帖区', tab_pro: '增长实验室', tab_conn: '端口与连接',
+        m_prog: '本轮进度', m_rate: '当前节奏', m_dedup: '防重记录',
+        sim_tag: '上下文热评匹配', sim_reply_lbl: '↳ 拟定回复', btn_sim: '模拟抢评下一条',
+        sim_hint: '点击可实时体验上下文生成与右侧日志写入',
+        tr_ai: '带结果的 AI 实测', tr_money: '真实搞钱复盘', tr_hot: '强观点时事评论', tr_meme: '反差/抽象段子',
+        post_hint: '内置 26 套高流量赛道模板，支持定时队列与一键配图发帖',
+        pro_1_t: 'KOL 前排狙击', pro_1_d: '监控大 V 最新动态，黄金 3 分钟内抢占高质量热评位。',
+        pro_2_t: '主帖评论承接', pro_2_d: '自动巡检自己发出的主帖评论区，及时接话拉高互动权重。',
+        pro_3_t: '风控自动降频', pro_3_d: '实时识别限流与异常提示，自动暂停冷却，保护账号权重。',
+        pro_4_t: '定时排程发布', pro_4_d: '按时区高活跃时段自动发帖，保持日更不断档。',
+        conn_chrome: '直连本地 Chrome (9222)', conn_ads: 'AdsPower 指纹浏览器',
+        conn_port_l: '控制台本地端口', conn_cdp_l: '浏览器连接地址',
+        btn_test_conn: '测试连接延迟', conn_ok_hint: '已验证：零第三方中转，页面内直接修改保存',
+        log_title: '实时执行日志',
+        t_1: 'Cookie 与密码上传云端', t_2: '内置高流量原创发帖赛道', t_3: 'SQLite WAL 并发防重延迟', t_4: '开源代码本地逐行可查',
+        feat_title: '把重复运营动作做成顺手的本地工具', feat_desc: '不靠玄学外挂，也不把账号交给陌生服务器。每个模块都围绕「像真人一样稳定运行」打磨。',
+        b1_t: '免 AdsPower，一键直连本机 Chrome / Edge', b1_d: '个人单号直接复用你平时登录 X 的本机浏览器，零月费开箱即用；多号运营也能无缝切换 AdsPower 指纹环境。',
+        b1_p1: '直连本机 Chrome', b1_p2: 'AdsPower 多号模式',
+        b2_t: '26 套高流量内容赛道', b2_d: '拒绝千篇一律的 AI 腔。覆盖实测、复盘、强观点、反差段子与清单合集，每天输出自带互动钩子。',
+        b3_t: 'SQLite WAL 毫秒级防重', b3_d: '多任务并发跑也不会对同一条帖子重复回复，历史数据本地持久化，重启不丢记录。',
+        b4_t: '拟人节奏控制 + 异常自动冷却', b4_d: '拒绝机械等间隔刷屏。随机化阅读停留与输入延迟，一旦检测到 X 限流信号立即暂停冷却，优先保号。',
+        sec_title: '为什么坚持 100% 本地运行？', sec_desc: '市面上的云端托管工具需要你交出 Cookie 或绑定异地 IP，一旦出事账号直接报废。我们把整套引擎装进你自己的电脑。',
+        a1_t: '你的本机浏览器', a1_d: '直接复用你常用的 Chrome / AdsPower 环境与本机网络，登录态不跨设备迁移。',
+        a2_t: 'X-Growth Studio 本地引擎', a2_d: '通过本地 CDP 协议驱动交互，SQLite WAL 本地防重，API Key 仅在你本机加密存储。',
+        a3_t: '你自选的大模型 API', a3_d: '仅发送公开推文文本用于生成回复，支持 OpenAI / DeepSeek / Claude / 兼容中转。',
+        sec_banner: '🛡️ <strong>零数据收集承诺：</strong>没有任何遥测上报、没有任何授权服务器，全部 Python 与前端源码在 GitHub 公开可审计。',
+        sec_audit: '去 GitHub 审查代码 →',
+        dl_title: '2 分钟在你的电脑上跑起来', dl_desc: '提供免配置 Windows 绿色包与完整开源源码，按你的习惯任选其一。',
+        dl_rec: '推荐 · 开箱即用', dl_win_t: 'Windows 绿色免安装包',
+        dl_win_d: '解压后双击启动脚本，自动打开本地控制台 127.0.0.1:8899。内置引导向导，3 步连上本机 Chrome 即可开始。',
+        dl_win_btn: '前往 Release 下载 v1.4.6',
+        dl_dev: '开发者 · 源码运行', dl_src_t: '从 GitHub 克隆运行',
+        dl_src_d: '支持 Windows / macOS / Linux，Python 3.10+ 直接运行，方便二次定制你自己的 Prompt 与赛道规则。',
+        btn_copy: '复制', footer_copy: 'MIT Open Source · Built for creators who own their tools.'
+      },
+      en: {
+        nav_wb: 'Workbench', nav_feat: 'Features', nav_sec: 'Local-First', nav_dl: 'Download', nav_cta: 'Get v1.4.6',
+        hero_badge: 'Direct local Chrome CDP · No AdsPower required',
+        hero_l1_a: 'Your Local', hero_l1_b: 'Growth Workbench', hero_l2: 'Replies, posts & dedup—100% on your machine.',
+        hero_sub: 'Zero cloud cookies. Zero shared servers. Connect your local <strong>Chrome</strong> or <strong>AdsPower</strong>, automate repetitive replies and scheduling, and spend your time shipping real work.',
+        cta_dl: 'Download Windows Portable', cta_gh: 'View on GitHub',
+        meta_1: 'MIT Open Source', meta_2: 'Python + SQLite WAL', meta_3: '0 Cloud Dependencies · 127.0.0.1',
+        wb_status: 'CDP 9222 · Ready', wb_nav_lbl: 'Workbench', wb_engine: 'Local SQLite WAL',
+        tab_reply: 'Timeline Replies', tab_post: 'Post Studio', tab_pro: 'Growth Lab', tab_conn: 'Connection',
+        m_prog: 'Session Progress', m_rate: 'Current Pace', m_dedup: 'Dedup Records',
+        sim_tag: 'Context-Aware Match', sim_reply_lbl: '↳ Draft Reply', btn_sim: 'Simulate Next Reply',
+        sim_hint: 'Click to preview live context generation & telemetry logs',
+        tr_ai: 'AI Test Results', tr_money: 'Indie Revenue Notes', tr_hot: 'Strong Takes', tr_meme: 'Dev Humor',
+        post_hint: '26 proven content tracks built in, with scheduled queues & media support',
+        pro_1_t: 'KOL Early Sniper', pro_1_d: 'Watch key creators and land high-signal replies in the first 3 minutes.',
+        pro_2_t: 'Thread Reply Catcher', pro_2_d: 'Auto-monitor replies under your own posts to keep engagement high.',
+        pro_3_t: 'Smart Cooldown', pro_3_d: 'Detects rate-limit warnings early and pauses automatically to protect reach.',
+        pro_4_t: 'Scheduled Queue', pro_4_d: 'Publish consistently during peak timezone hours without manual effort.',
+        conn_chrome: 'Direct Chrome (9222)', conn_ads: 'AdsPower Profiles',
+        conn_port_l: 'Local Console Port', conn_cdp_l: 'Browser Endpoint',
+        btn_test_conn: 'Ping Local Latency', conn_ok_hint: 'Verified: zero cloud relay, editable right in the UI',
+        log_title: 'Live Execution Log',
+        t_1: 'Cookies uploaded to cloud', t_2: 'Curated post tracks built in', t_3: 'SQLite WAL dedup latency', t_4: 'Open-source & auditable',
+        feat_title: 'Everyday X growth, built like a real desktop tool', feat_desc: 'No shady cloud proxies. Every module is engineered for human-paced reliability on your own hardware.',
+        b1_t: 'Direct Local Chrome / Edge — No AdsPower Needed', b1_d: 'Run solo directly on your everyday browser at zero monthly cost, or switch to AdsPower profiles whenever you scale.',
+        b1_p1: 'Direct Chrome CDP', b1_p2: 'AdsPower Multi-Profile',
+        b2_t: '26 Proven Content Tracks', b2_d: 'Skip generic AI slop. Built-in templates for real benchmarks, build logs, strong takes, and high-hook lists.',
+        b3_t: 'Millisecond SQLite WAL Dedup', b3_d: 'Concurrent workers never double-reply to the same tweet. Local persistence survives restarts.',
+        b4_t: 'Human Pacing + Auto Cooldown', b4_d: 'Randomized reading delays and typing cadence. Automatically backs off the moment X shows rate limits.',
+        sec_title: 'Why 100% Local-First?', sec_desc: 'Cloud growth SaaS tools demand your session cookies and run on datacenter IPs. We put the entire engine on 127.0.0.1.',
+        a1_t: 'Your Own Browser', a1_d: 'Reuses your everyday Chrome or AdsPower session and native network—no cross-device login anomalies.',
+        a2_t: 'X-Growth Studio Engine', a2_d: 'Drives interaction over local CDP, deduplicates via SQLite WAL, and encrypts API keys locally.',
+        a3_t: 'Your Own LLM API', a3_d: 'Sends only public tweet text to generate replies. Works with OpenAI, DeepSeek, Claude, or custom endpoints.',
+        sec_banner: '🛡️ <strong>Zero Telemetry Promise:</strong> No tracking, no license servers. Every line of Python & UI code is open on GitHub.',
+        sec_audit: 'Audit on GitHub →',
+        dl_title: 'Up and running in 2 minutes', dl_desc: 'Grab the zero-config Windows portable build or clone the open-source repo.',
+        dl_rec: 'Recommended · Plug & Play', dl_win_t: 'Windows Portable Bundle',
+        dl_win_d: 'Unzip and launch. Opens http://127.0.0.1:8899 with a guided 3-step Chrome setup.',
+        dl_win_btn: 'Download v1.4.6 Release',
+        dl_dev: 'Developers · From Source', dl_src_t: 'Clone from GitHub',
+        dl_src_d: 'Works on Windows, macOS & Linux with Python 3.10+. Easy to customize prompts and tracks.',
+        btn_copy: 'Copy', footer_copy: 'MIT Open Source · Built for creators who own their tools.'
+      }
     };
-    const ZH = {};
-    document.querySelectorAll('[data-i18n]').forEach(el => { ZH[el.dataset.i18n] = el.innerHTML; });
-    function toggleLang() {
-      lang = (lang === 'zh') ? 'en' : 'zh';
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const k = el.dataset.i18n;
-        el.innerHTML = (lang === 'en' && EN[k]) ? EN[k] : ZH[k];
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      currentLang = currentLang === 'zh' ? 'en' : 'zh';
+      document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+      const dict = i18n[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
       });
-    }
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-html');
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+      renderDraft();
+      renderBentoMode();
+      const first = simSamples[currentLang][2];
+      document.getElementById('simTweet').textContent = first.tweet;
+      document.getElementById('simReplyText').textContent = first.reply;
+    });
   </script>
 </body>
 </html>
