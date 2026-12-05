@@ -601,25 +601,169 @@
     .x-switch:active .x-switch-slider::before { width: 19px; }
     .x-switch input:checked + .x-switch-slider { background: var(--x-blue); }
     .x-switch input:checked + .x-switch-slider::before { transform: translateX(16px); }
-    .x-switch.turbo input:checked + .x-switch-slider { background: var(--x-red); }
-    .turbo-pill {
-      transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease;
+    .x-switch.turbo {
+      width: 36px;
+      height: 20px;
     }
-    .turbo-pill:active { transform: scale(0.97); }
+    .x-switch.turbo .x-switch-slider::before {
+      width: 14px;
+      height: 14px;
+      left: 3px;
+      top: 3px;
+    }
+    .x-switch.turbo:active .x-switch-slider::before { width: 16px; }
+    .x-switch.turbo input:checked + .x-switch-slider { background: var(--x-red); }
+    .x-switch.turbo input:checked + .x-switch-slider::before { transform: translateX(16px); }
 
     .turbo-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 5px 12px;
+      padding: 6px 13px;
       border-radius: 9999px;
       background: var(--x-red-tint);
       border: 1px solid rgba(244, 33, 46, 0.35);
       cursor: pointer;
       font-size: 12px;
       font-weight: 700;
-      color: var(--x-red);
+      color: #ff4d57;
       user-select: none;
+      line-height: 1;
+      white-space: nowrap;
+      transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .turbo-pill:hover {
+      background: rgba(244, 33, 46, 0.2);
+      border-color: rgba(244, 33, 46, 0.55);
+    }
+    .turbo-pill:active { transform: scale(0.97); }
+
+    /* Custom Animated Select Dropdown */
+    .x-select-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .x-select-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0d0e11;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 9px 13px;
+      color: var(--text-strong);
+      font-family: var(--font-x);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, transform 0.12s ease;
+    }
+    .x-select-trigger:hover {
+      border-color: rgba(255, 255, 255, 0.26);
+      background: #13151a;
+    }
+    .x-select-trigger:active { transform: scale(0.992); }
+    .x-select-wrap.open .x-select-trigger {
+      border-color: var(--x-blue);
+      background: #000;
+      box-shadow: 0 0 0 3px rgba(29, 155, 240, 0.18);
+    }
+    .x-select-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .x-select-chevron {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: var(--muted);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.18s ease;
+    }
+    .x-select-wrap.open .x-select-chevron {
+      transform: rotate(180deg);
+      color: var(--x-blue);
+    }
+    .x-select-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 120;
+      background: rgba(20, 22, 27, 0.96);
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.78);
+      opacity: 0;
+      transform: translateY(-6px) scale(0.97);
+      transform-origin: top center;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.24s cubic-bezier(0.34, 1.35, 0.64, 1), visibility 0.2s;
+    }
+    .x-select-wrap.drop-up .x-select-menu {
+      top: auto;
+      bottom: calc(100% + 6px);
+      transform-origin: bottom center;
+      transform: translateY(6px) scale(0.97);
+    }
+    .x-select-wrap.open .x-select-menu {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .x-select-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 8px 10px 4px;
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+    .x-select-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+    }
+    .x-select-option:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+    .x-select-option:active { transform: scale(0.985); }
+    .x-select-option.selected {
+      background: var(--x-blue-tint);
+      color: var(--x-blue);
+      font-weight: 700;
+    }
+    .x-select-check {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .x-select-option.selected .x-select-check {
+      opacity: 1;
+      transform: scale(1);
     }
 
     /* Segmented X Radio Pills */
@@ -1577,7 +1721,7 @@
             </label>
 
             <label class="turbo-pill">
-              <span class="x-switch turbo" style="width: 34px; height: 19px;">
+              <span class="x-switch turbo">
                 <input type="checkbox" id="timelineTurbo" onchange="toggleTimelineTurbo()">
                 <span class="x-switch-slider"></span>
               </span>
@@ -1754,7 +1898,7 @@
 
           <div class="x-switch-row" style="justify-content: flex-end;">
             <label class="turbo-pill">
-              <span class="x-switch turbo" style="width: 34px; height: 19px;">
+              <span class="x-switch turbo">
                 <input type="checkbox" id="postTurbo" onchange="togglePostTurbo()">
                 <span class="x-switch-slider"></span>
               </span>
@@ -1935,7 +2079,7 @@
               <span>顺手点赞网友评论</span>
             </label>
             <label class="turbo-pill">
-              <span class="x-switch turbo" style="width: 34px; height: 19px;">
+              <span class="x-switch turbo">
                 <input type="checkbox" id="profileRepTurbo" onchange="toggleProfileRepTurbo()">
                 <span class="x-switch-slider"></span>
               </span>
@@ -2082,7 +2226,7 @@
               <span>顺手点赞原帖</span>
             </label>
             <label class="turbo-pill">
-              <span class="x-switch turbo" style="width: 34px; height: 19px;">
+              <span class="x-switch turbo">
                 <input type="checkbox" id="notifTurbo" onchange="toggleNotifTurbo()">
                 <span class="x-switch-slider"></span>
               </span>
@@ -4574,7 +4718,112 @@
       }
     }
 
+    // ===================================================================
+    // CUSTOM ANIMATED SELECT DROPDOWNS
+    // ===================================================================
+    function closeAllCustomSelects(exceptWrap = null) {
+      document.querySelectorAll('.x-select-wrap.open').forEach(w => {
+        if (w !== exceptWrap) w.classList.remove('open');
+      });
+    }
+
+    function initCustomSelects() {
+      const nativeProp = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+      document.querySelectorAll('select').forEach(sel => {
+        if (sel.dataset.xCustomInit === '1') return;
+        sel.dataset.xCustomInit = '1';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'x-select-wrap';
+        sel.parentNode.insertBefore(wrap, sel);
+        sel.style.display = 'none';
+        wrap.appendChild(sel);
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'x-select-trigger';
+        trigger.innerHTML = `<span class="x-select-label"></span><svg class="x-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>`;
+        wrap.appendChild(trigger);
+
+        const menu = document.createElement('div');
+        menu.className = 'x-select-menu';
+        wrap.appendChild(menu);
+
+        const rebuildOptions = () => {
+          menu.innerHTML = '';
+          const addOpt = (optEl) => {
+            const item = document.createElement('div');
+            item.className = 'x-select-option' + (optEl.selected ? ' selected' : '');
+            item.dataset.value = optEl.value;
+            item.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(optEl.textContent)}</span><svg class="x-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>`;
+            item.addEventListener('click', (e) => {
+              e.stopPropagation();
+              nativeProp.set.call(sel, optEl.value);
+              syncDisplay();
+              wrap.classList.remove('open');
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            menu.appendChild(item);
+          };
+
+          Array.from(sel.children).forEach(child => {
+            if (child.tagName === 'OPTGROUP') {
+              const gl = document.createElement('div');
+              gl.className = 'x-select-group-label';
+              gl.textContent = child.label;
+              menu.appendChild(gl);
+              Array.from(child.children).forEach(addOpt);
+            } else if (child.tagName === 'OPTION') {
+              addOpt(child);
+            }
+          });
+        };
+
+        const syncDisplay = () => {
+          const curVal = nativeProp.get.call(sel);
+          const selectedOpt = sel.options[sel.selectedIndex];
+          trigger.querySelector('.x-select-label').textContent = selectedOpt ? selectedOpt.textContent : '';
+          menu.querySelectorAll('.x-select-option').forEach(o => {
+            o.classList.toggle('selected', o.dataset.value === curVal);
+          });
+        };
+
+        rebuildOptions();
+        syncDisplay();
+
+        Object.defineProperty(sel, 'value', {
+          configurable: true,
+          get() { return nativeProp.get.call(this); },
+          set(v) {
+            nativeProp.set.call(this, v);
+            syncDisplay();
+          }
+        });
+        sel.addEventListener('change', syncDisplay);
+
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willOpen = !wrap.classList.contains('open');
+          closeAllCustomSelects(wrap);
+          if (willOpen) {
+            const rect = trigger.getBoundingClientRect();
+            const spaceBelow = window.innerHeight - rect.bottom;
+            wrap.classList.toggle('drop-up', spaceBelow < 260 && rect.top > 260);
+            wrap.classList.add('open');
+          } else {
+            wrap.classList.remove('open');
+          }
+        });
+      });
+    }
+
+    document.addEventListener('click', () => closeAllCustomSelects());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAllCustomSelects();
+    });
+
     function initApp() {
+      initCustomSelects();
       applyPreset();
       loadProviders();
       loadSystemSettings();
