@@ -1277,6 +1277,196 @@
       animation: fadeInPage 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
+    /* Apple-Style Activation / Onboarding Sheet */
+    #onboardingModal {
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: saturate(180%) blur(28px);
+      -webkit-backdrop-filter: saturate(180%) blur(28px);
+    }
+    .ob-sheet {
+      background: linear-gradient(180deg, #121317 0%, #090a0d 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 28px;
+      width: 100%;
+      max-width: 600px;
+      padding: 32px 36px 26px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      animation: obSheetIn 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    @keyframes obSheetIn {
+      from { opacity: 0; transform: scale(0.92) translateY(16px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .ob-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 22px;
+    }
+    .ob-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.2);
+      transition: width 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
+    }
+    .ob-dot.active {
+      width: 24px;
+      background: var(--x-blue);
+    }
+    .ob-dot.done {
+      background: rgba(29, 155, 240, 0.45);
+    }
+    .ob-stage {
+      min-height: 330px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .ob-slide-next { animation: obSlideNext 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .ob-slide-prev { animation: obSlidePrev 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes obSlideNext {
+      from { opacity: 0; transform: translateX(26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes obSlidePrev {
+      from { opacity: 0; transform: translateX(-26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .ob-stagger {
+      opacity: 0;
+      animation: obFadeUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .ob-d1 { animation-delay: 0.04s; }
+    .ob-d2 { animation-delay: 0.11s; }
+    .ob-d3 { animation-delay: 0.18s; }
+    .ob-d4 { animation-delay: 0.25s; }
+    @keyframes obFadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ob-hero-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: #f5f5f7;
+      text-align: center;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .ob-hero-sub {
+      font-size: 14px;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+    /* Animated Hello Script & Checkmark Draw */
+    .ob-hello-svg path {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: obDrawStroke 1.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    @keyframes obDrawStroke {
+      to { stroke-dashoffset: 0; }
+    }
+    .ob-check-circle {
+      stroke-dasharray: 180;
+      stroke-dashoffset: 180;
+      animation: obDrawStroke 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+    }
+    .ob-check-mark {
+      stroke-dasharray: 60;
+      stroke-dashoffset: 60;
+      animation: obDrawStroke 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.48s forwards;
+    }
+    /* Apple Feature Row */
+    .ob-feature-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 10px 4px;
+    }
+    .ob-feature-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(29, 155, 240, 0.12);
+      color: var(--x-blue);
+    }
+    .ob-feature-icon.green { background: rgba(0, 186, 124, 0.12); color: var(--x-green); }
+    .ob-feature-icon.amber { background: rgba(255, 212, 0, 0.12); color: var(--x-yellow); }
+    /* Interactive Choice Cards */
+    .ob-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .ob-choice-card {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 18px 16px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+    .ob-choice-card:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.24);
+      transform: translateY(-2px);
+    }
+    .ob-choice-card:active { transform: scale(0.98); }
+    .ob-choice-card.selected {
+      background: rgba(29, 155, 240, 0.1);
+      border-color: var(--x-blue);
+      box-shadow: 0 0 0 1px var(--x-blue);
+    }
+    .ob-choice-check {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .ob-choice-card.selected .ob-choice-check {
+      background: var(--x-blue);
+      border-color: var(--x-blue);
+      color: #fff;
+      transform: scale(1.06);
+    }
+    .ob-bento-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .ob-bento-item {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    @media (max-width: 640px) {
+      .ob-sheet { padding: 24px 18px 20px; border-radius: 22px; }
+      .ob-hero-title { font-size: 21px; }
+      .ob-choice-grid, .ob-bento-grid { grid-template-columns: 1fr; }
+      .ob-stage { min-height: 280px; }
+    }
+
     /* Responsive Breakpoints (Desktop -> Tablet -> Mobile) */
     .x-rail-toggle-btn { display: none; }
     @media (max-width: 1220px) {
@@ -1398,29 +1588,23 @@
   <div id="xToastContainer"></div>
 
   <!-- ===================================================================
-       MODAL 0: FULL-PAGE INTERACTIVE ONBOARDING TOUR (新手引导)
+       MODAL 0: APPLE-STYLE ACTIVATION / ONBOARDING SHEET (激活引导)
        =================================================================== -->
   <div id="onboardingModal" class="modal-overlay">
-    <div class="modal-box wide" style="max-width: 580px; padding: 24px 28px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: var(--x-blue);"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
-          <span style="font-size: 15px; font-weight: 700; color: #fff;">X-Growth Studio · 新手操作向导</span>
-        </div>
-        <span id="tourStepBadge" class="chip-mode chip-muted" style="font-size: 11px;">1 / 5</span>
-      </div>
+    <div class="ob-sheet">
+      <div class="ob-dots" id="obProgressDots"></div>
 
       <!-- Slide Content -->
-      <div id="tourSlideContent" style="min-height: 190px; padding: 12px 4px;">
+      <div id="tourSlideContent" class="ob-stage">
         <!-- Injected via JavaScript -->
       </div>
 
-      <!-- Tour Bottom Bar -->
-      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 10px;">
-        <button class="x-btn x-btn-xs" style="color: var(--muted);" onclick="closeOnboardingTour()">跳过引导</button>
-        <div style="display: flex; gap: 8px;">
+      <!-- Bottom Navigation Bar -->
+      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 16px; margin-top: 18px;">
+        <button class="x-btn x-btn-xs" style="color: var(--muted); border-color: transparent;" onclick="closeOnboardingTour()">跳过设置</button>
+        <div style="display: flex; gap: 10px; align-items: center;">
           <button id="tourPrevBtn" class="x-btn x-btn-sm" onclick="prevTourStep()" style="display: none;">上一步</button>
-          <button id="tourNextBtn" class="x-btn x-btn-primary x-btn-sm" onclick="nextTourStep()">下一步 ➔</button>
+          <button id="tourNextBtn" class="x-btn x-btn-primary" style="padding: 9px 22px;" onclick="nextTourStep()">继续</button>
         </div>
       </div>
     </div>
@@ -4211,123 +4395,226 @@
     // ONBOARDING TOUR LOGIC
     // ===================================================================
     let tourCurrentStep = 0;
-    const TOUR_SLIDES = [
-      {
-        title: "欢迎使用 X-Growth Studio 增长工作台",
-        tag: "系统总览",
-        html: `
-          <div style="font-size: 14px; color: var(--text); line-height: 1.6;">
-            <p style="margin-bottom: 10px;"><b>X-Growth Studio</b> 专为 𝕏 个人创作者、独立开发者量身打造，涵盖四大核心自动化作业能力：</p>
-            <ul style="padding-left: 20px; color: var(--muted); display: flex; flex-direction: column; gap: 6px;">
-              <li><b style="color:var(--text);">时间线抢评</b>：毫秒级抓取最新高赞贴，结合上下文与热评梗高情商插话</li>
-              <li><b style="color:var(--text);">独立发帖区</b>：全自动原创写稿、待发推文队列管理、真人全键程拟人发布</li>
-              <li><b style="color:var(--text);">主帖评论回复</b>：自动巡检本人原创推文底下的留言，一对一博主回复拉升权重</li>
-              <li><b style="color:var(--text);">通知艾特互动</b>：自动扫描回复 @提及 与点赞互动，精准防重复</li>
-            </ul>
+    let tourDirection = 'next';
+    let obSelectedBrowser = 'adspower';
+    let obSelectedThinkMode = 'local';
+    const TOUR_TOTAL_STEPS = 5;
+
+    async function obSelectBrowser(mode) {
+      obSelectedBrowser = mode;
+      renderTourSlide(false);
+      try {
+        await apiCall('/api/settings/system', 'POST', { browser_mode: mode });
+        loadSystemSettings();
+      } catch (e) {}
+    }
+
+    async function obSelectThinkMode(mode) {
+      obSelectedThinkMode = mode;
+      renderTourSlide(false);
+      try {
+        await updateThinkMode(mode);
+      } catch (e) {}
+    }
+
+    function renderTourSlide(animate = true) {
+      const dotsEl = document.getElementById('obProgressDots');
+      if (dotsEl) {
+        dotsEl.innerHTML = Array.from({ length: TOUR_TOTAL_STEPS }, (_, idx) => {
+          const cls = idx === tourCurrentStep ? 'active' : (idx < tourCurrentStep ? 'done' : '');
+          return `<span class="ob-dot ${cls}"></span>`;
+        }).join('');
+      }
+
+      document.getElementById('tourPrevBtn').style.display = tourCurrentStep > 0 ? 'inline-flex' : 'none';
+      const nextBtn = document.getElementById('tourNextBtn');
+      if (tourCurrentStep === TOUR_TOTAL_STEPS - 1) {
+        nextBtn.textContent = '开始使用';
+        nextBtn.className = 'x-btn x-btn-white';
+      } else {
+        nextBtn.textContent = '继续';
+        nextBtn.className = 'x-btn x-btn-primary';
+      }
+
+      const stage = document.getElementById('tourSlideContent');
+      const animCls = animate ? (tourDirection === 'prev' ? 'ob-slide-prev' : 'ob-slide-next') : '';
+
+      let html = '';
+      if (tourCurrentStep === 0) {
+        html = `
+          <div style="text-align:center; margin-bottom:14px;" class="ob-stagger ob-d1">
+            <svg class="ob-hello-svg" viewBox="0 0 220 68" style="width:170px;height:52px;margin:0 auto 10px;display:block;" fill="none">
+              <path d="M22 52 C26 24, 34 10, 32 52 M24 34 C34 28, 44 26, 44 50 C44 54, 52 52, 56 44 C64 40, 72 32, 64 28 C56 26, 52 44, 62 50 C70 54, 80 42, 86 18 C88 10, 82 10, 80 22 C76 42, 80 54, 90 50 C98 46, 104 28, 108 18 C110 10, 104 10, 102 22 C98 42, 102 54, 114 48 C122 44, 126 30, 134 30 C142 30, 146 46, 136 50 C128 52, 124 38, 132 32 C140 28, 154 34, 162 44" stroke="#f5f5f7" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="ob-hero-title">欢迎使用 X-Growth Studio</div>
+            <div class="ob-hero-sub" style="margin-bottom:18px;">只需几步完成本地工作台激活，即可开启全自动增长</div>
           </div>
-        `
-      },
-      {
-        title: "第一步：连接 AdsPower 浏览器环境",
-        tag: "环境配置",
-        html: `
-          <div style="font-size: 14px; color: var(--text); line-height: 1.6;">
-            <p style="margin-bottom: 10px;">系统基于 <b>Playwright CDP</b> 驱动原生指纹浏览器，完全模拟真实鼠标轨迹与逐字击键：</p>
-            <ol style="padding-left: 20px; color: var(--muted); display: flex; flex-direction: column; gap: 8px;">
-              <li>在本地启动 <b>AdsPower 指纹浏览器</b> 客户端，并开启 Local API（默认端口 <code style="color:var(--x-blue);">50325</code>）</li>
-              <li>在 AdsPower 中启动已登录 𝕏 账号的浏览器环境</li>
-              <li>在配置文件 <code style="color:var(--x-green);">.env</code> 或环境变量中指定对应的 <code style="color:var(--x-green);">ADSPOWER_PROFILE_ID</code></li>
-              <li>后端通过 CDP 自动接管，完全免除无头浏览器封号风险</li>
-            </ol>
-          </div>
-        `
-      },
-      {
-        title: "第二步：选择双引擎（本地思考 / 大模型 API）",
-        tag: "思考大脑",
-        html: `
-          <div style="font-size: 14px; color: var(--text); line-height: 1.6;">
-            <p style="margin-bottom: 10px;">系统支持两大思考模式，可在左侧导航随时点击「设置与密钥库」自由切换：</p>
-            <div style="display:flex; flex-direction:column; gap:8px;">
-              <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 12px;">
-                <b style="color:var(--x-green);">🧠 本地深度语境思考 (零成本)</b>
-                <div style="font-size:12px; color:var(--muted); margin-top:3px;">基于自然语言规则引擎与评论区共识，结合自学吸收的话术库生成，无需任何 API Key 与外网连接。</div>
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <div class="ob-feature-row ob-stagger ob-d2">
+              <div class="ob-feature-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
               </div>
-              <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 12px;">
-                <b style="color:var(--x-blue);">⚡ 大模型 API 驱动 (DeepSeek / OpenAI 等)</b>
-                <div style="font-size:12px; color:var(--muted); margin-top:3px;">支持 AES-256 加密保存你的 API Key，实时大模型深度推理，发生网络异常自动回退本地，保证任务永不卡死。</div>
+              <div>
+                <div style="font-size:14px;font-weight:700;color:#fff;">纯本地浏览器接入，账号零外传</div>
+                <div style="font-size:12.5px;color:var(--muted);">支持 AdsPower 指纹浏览器或直连本机 Chrome / Edge，Cookie 永不离开你的电脑。</div>
+              </div>
+            </div>
+            <div class="ob-feature-row ob-stagger ob-d3">
+              <div class="ob-feature-icon green">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+              </div>
+              <div>
+                <div style="font-size:14px;font-weight:700;color:#fff;">双引擎语境思考与 26 大爆款发帖赛道</div>
+                <div style="font-size:12.5px;color:var(--muted);">支持 DeepSeek / OpenAI 等大模型 API，也支持零花费本地语境引擎。</div>
+              </div>
+            </div>
+            <div class="ob-feature-row ob-stagger ob-d4">
+              <div class="ob-feature-icon amber">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+              </div>
+              <div>
+                <div style="font-size:14px;font-weight:700;color:#fff;">SQLite 防重与多任务防冲突排程</div>
+                <div style="font-size:12.5px;color:var(--muted);">每条互动自动去重入库，搭配呼吸间隔保护与账号限制探测。</div>
               </div>
             </div>
           </div>
-        `
-      },
-      {
-        title: "第三步：极速模式、防重与呼吸间隔保护",
-        tag: "防风控机制",
-        html: `
-          <div style="font-size: 14px; color: var(--text); line-height: 1.6;">
-            <p style="margin-bottom: 8px;">为确保账号长期健康成长，系统内建多重安全防护机制：</p>
-            <ul style="padding-left: 20px; color: var(--muted); display: flex; flex-direction: column; gap: 6px;">
-              <li><b style="color:var(--text);">严格 SQLite 防重机制</b>：所有互动推文 ID 自动入库持久化，永不向同一推文重复发帖</li>
-              <li><b style="color:var(--text);">呼吸随机间隔</b>：在设置的最小/最大呼吸秒数之间拟人化随机等待</li>
-              <li><b style="color:var(--x-red);">⚡ 极速模式</b>：开启后零延迟极速抢评/发帖，适合快速起号或突发热点</li>
-              <li><b style="color:var(--x-yellow);">🛡️ 账号受限探测器</b>：右侧栏实时探查账号是否处于冷却或受限状态</li>
-            </ul>
+        `;
+      } else if (tourCurrentStep === 1) {
+        html = `
+          <div class="ob-stagger ob-d1">
+            <div class="ob-hero-title">选择浏览器接入方式</div>
+            <div class="ob-hero-sub">你可以连接 AdsPower 环境，也可以不装任何第三方客户端直连本机浏览器</div>
           </div>
-        `
-      },
-      {
-        title: "第四步：开启全自动日程工作安排",
-        tag: "全自动运营",
-        html: `
-          <div style="font-size: 14px; color: var(--text); line-height: 1.6;">
-            <p style="margin-bottom: 10px;">点击左侧导航 <b>「工作安排表」</b>，即可实现全天候 24 小时无人值守：</p>
-            <ul style="padding-left: 20px; color: var(--muted); display: flex; flex-direction: column; gap: 6px;">
-              <li>支持<b>每天定时</b>（如 09:30 发帖）、<b>周期循环</b>（如 每60分钟抢评50条）</li>
-              <li>内建<b>独占锁防冲突调度机制</b>，同一时刻自动协调浏览器，防止页面打架</li>
-              <li>随时可点击「⚡ 立即执行」单次测试，或点击「暂停/启用」灵活排程</li>
-            </ul>
-            <p style="margin-top: 14px; color: var(--x-green); font-weight: 700;">一切准备就绪！现在就开始你的 𝕏 自动化增长之旅吧。</p>
+          <div class="ob-choice-grid ob-stagger ob-d2">
+            <div class="ob-choice-card ${obSelectedBrowser === 'adspower' ? 'selected' : ''}" onclick="obSelectBrowser('adspower')">
+              <div class="ob-choice-check">${obSelectedBrowser === 'adspower' ? '✓' : ''}</div>
+              <div style="font-size:24px;margin-bottom:10px;">🌐</div>
+              <div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:6px;">AdsPower 指纹浏览器</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.5;">适合多账号矩阵与指纹隔离运营，通过本地 Local API 接管已开启的环境。</div>
+            </div>
+            <div class="ob-choice-card ${obSelectedBrowser === 'direct_cdp' ? 'selected' : ''}" onclick="obSelectBrowser('direct_cdp')">
+              <div class="ob-choice-check">${obSelectedBrowser === 'direct_cdp' ? '✓' : ''}</div>
+              <div style="font-size:24px;margin-bottom:10px;">⚡</div>
+              <div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:6px;">直连本机 Chrome / Edge</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.5;">无需安装 AdsPower，直接通过 9222 调试端口连接本机浏览器，开箱即用。</div>
+            </div>
           </div>
-        `
+          ${obSelectedBrowser === 'direct_cdp' ? `
+            <div class="ob-stagger ob-d3" style="margin-top:14px;text-align:center;">
+              <button class="x-btn x-btn-sm x-btn-white" onclick="launchDebugBrowser()">🚀 一键启动调试浏览器并登录</button>
+            </div>
+          ` : `
+            <div class="ob-stagger ob-d3" style="margin-top:14px;text-align:center;font-size:12px;color:var(--muted);">
+              提示：激活后可在「设置与密钥库」随时修改 Profile ID 与监听端口。
+            </div>
+          `}
+        `;
+      } else if (tourCurrentStep === 2) {
+        html = `
+          <div class="ob-stagger ob-d1">
+            <div class="ob-hero-title">选择你的思考大脑</div>
+            <div class="ob-hero-sub">所有 API 密钥均通过主管理密码在本地 AES-256 加密存储</div>
+          </div>
+          <div class="ob-choice-grid ob-stagger ob-d2">
+            <div class="ob-choice-card ${obSelectedThinkMode === 'api' ? 'selected' : ''}" onclick="obSelectThinkMode('api')">
+              <div class="ob-choice-check">${obSelectedThinkMode === 'api' ? '✓' : ''}</div>
+              <div style="font-size:24px;margin-bottom:10px;">✨</div>
+              <div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:6px;">大模型 API 驱动</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.5;">接入 DeepSeek / OpenAI / 通义千问等，高情商实时上下文推理与原创发帖。</div>
+            </div>
+            <div class="ob-choice-card ${obSelectedThinkMode === 'local' ? 'selected' : ''}" onclick="obSelectThinkMode('local')">
+              <div class="ob-choice-check">${obSelectedThinkMode === 'local' ? '✓' : ''}</div>
+              <div style="font-size:24px;margin-bottom:10px;">🧠</div>
+              <div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:6px;">本地语境引擎 (免 API)</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.5;">零成本离线思考，自动提取热评共识与已学习话术库，无需配置密钥。</div>
+            </div>
+          </div>
+          <div class="ob-stagger ob-d3" style="margin-top:14px;text-align:center;font-size:12px;color:var(--muted);">
+            注：独立原创发帖功能需要配置并激活大模型 API，可在「设置与密钥库」添加。
+          </div>
+        `;
+      } else if (tourCurrentStep === 3) {
+        html = `
+          <div class="ob-stagger ob-d1">
+            <div class="ob-hero-title">全链路增长工作流</div>
+            <div class="ob-hero-sub">五大模块协同运行，支持定时排程与无人值守</div>
+          </div>
+          <div class="ob-bento-grid">
+            <div class="ob-bento-item ob-stagger ob-d1">
+              <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:4px;">🏠 时间线抢评</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.45;">自动巡航时间线，结合热评氛围接话并顺手点赞，支持极速模式。</div>
+            </div>
+            <div class="ob-bento-item ob-stagger ob-d2">
+              <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:4px;">✍️ 独立发帖区</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.45;">内置 26 个高流量赛道预设与 AI 构思，支持队列优先发布。</div>
+            </div>
+            <div class="ob-bento-item ob-stagger ob-d3">
+              <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:4px;">🚀 增长实验室 PRO</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.45;">KOL 前排狙击、爆款钩子库、语气人设克隆与追评引流漏斗。</div>
+            </div>
+            <div class="ob-bento-item ob-stagger ob-d4">
+              <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:4px;">📅 工作安排表</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.45;">按时刻或间隔自动调度任务，内置互斥锁避免浏览器冲突。</div>
+            </div>
+          </div>
+        `;
+      } else {
+        html = `
+          <div style="text-align:center; padding: 14px 8px;">
+            <svg viewBox="0 0 72 72" style="width:72px;height:72px;margin:0 auto 18px;display:block;">
+              <circle class="ob-check-circle" cx="36" cy="36" r="28" fill="none" stroke="#00ba7c" stroke-width="3.2" stroke-linecap="round"/>
+              <path class="ob-check-mark" d="M23 36.5 L32 45.5 L49.5 27.5" fill="none" stroke="#00ba7c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="ob-hero-title ob-stagger ob-d2">一切就绪</div>
+            <div class="ob-hero-sub ob-stagger ob-d3" style="max-width:420px;margin:0 auto 14px;">
+              你的 X-Growth Studio 已完成初始化配置。<br>现在可以前往控制台启动任务，或进入「设置与密钥库」微调参数。
+            </div>
+            <div class="ob-stagger ob-d4" style="display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+              <span class="chip-mode">${obSelectedBrowser === 'direct_cdp' ? '⚡ 直连浏览器模式' : '🌐 AdsPower 模式'}</span>
+              <span class="chip-mode chip-green">${obSelectedThinkMode === 'api' ? '✨ 大模型 API 驱动' : '🧠 本地语境思考'}</span>
+            </div>
+          </div>
+        `;
       }
-    ];
 
-    function renderTourSlide() {
-      const slide = TOUR_SLIDES[tourCurrentStep];
-      document.getElementById('tourStepBadge').textContent = `${tourCurrentStep + 1} / ${TOUR_SLIDES.length}`;
-      document.getElementById('tourPrevBtn').style.display = tourCurrentStep > 0 ? 'inline-flex' : 'none';
-      document.getElementById('tourNextBtn').textContent = (tourCurrentStep === TOUR_SLIDES.length - 1) ? '完成并开始体验' : '下一步 ➔';
-      document.getElementById('tourSlideContent').innerHTML = `
-        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
-          <span class="chip-mode chip-green" style="font-size:11px;">${slide.tag}</span>
-          <h3 style="font-size:17px; font-weight:700; color:#fff;">${slide.title}</h3>
-        </div>
-        ${slide.html}
-      `;
+      stage.className = 'ob-stage ' + animCls;
+      stage.innerHTML = html;
+      if (animate) {
+        void stage.offsetWidth;
+      }
     }
 
-    function startOnboardingTour() {
+    async function startOnboardingTour() {
       tourCurrentStep = 0;
-      renderTourSlide();
+      tourDirection = 'next';
+      try {
+        const res = await apiCall('/api/settings/system');
+        if (res && res.ok && res.settings) {
+          obSelectedBrowser = res.settings.browser_mode || 'adspower';
+        }
+      } catch (e) {}
+      obSelectedThinkMode = document.getElementById('radioApi')?.checked ? 'api' : 'local';
+      renderTourSlide(true);
       document.getElementById('onboardingModal').classList.add('show');
     }
 
     function nextTourStep() {
-      if (tourCurrentStep < TOUR_SLIDES.length - 1) {
+      if (tourCurrentStep < TOUR_TOTAL_STEPS - 1) {
+        tourDirection = 'next';
         tourCurrentStep++;
-        renderTourSlide();
+        renderTourSlide(true);
       } else {
         closeOnboardingTour();
         localStorage.setItem('xgrowth_onboarded', '1');
-        showToast('新手引导已完成，随时可点击左下角「新手引导」重新查看', 'success');
+        showToast('激活引导已完成，随时可在「设置与密钥库」重新打开', 'success');
       }
     }
 
     function prevTourStep() {
       if (tourCurrentStep > 0) {
+        tourDirection = 'prev';
         tourCurrentStep--;
-        renderTourSlide();
+        renderTourSlide(true);
       }
     }
 
