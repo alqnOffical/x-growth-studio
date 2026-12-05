@@ -23,7 +23,9 @@ xgrowth.db
 
 # Build & PyInstaller
 build/
+build-exe/
 dist/
+dist-exe/
 dist-release/
 *.egg-info/
 *.whl

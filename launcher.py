@@ -37,26 +37,12 @@ from tkinter import messagebox
 SERVER_HOST = "127.0.0.1"
 SERVER_PORT = int(os.getenv("PORT", "8899"))
 SERVER_URL = f"http://{SERVER_HOST}:{SERVER_PORT}"
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-# When frozen by PyInstaller, sys.executable points to X-Growth-Launcher.exe, NOT python.exe!
-# We find system python or pythonw to launch app.py:
-def _find_python_exe():
-    import shutil
-    for py in ["pythonw", "python", "python3"]:
-        path = shutil.which(py)
-        if path:
-            return path
-    return sys.executable
+if getattr(sys, "frozen", False):
+    BASE_DIR = os.path.dirname(os.path.abspath(sys.executable))
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-PYTHON_EXE = _find_python_exe()
-# In frozen mode, app.py is in the parent directory of launcher or alongside it
-APP_PY = os.path.join(BASE_DIR, "app.py")
-if not os.path.exists(APP_PY):
-    # If compiled into X-Growth-Launcher subdirectory
-    parent_app = os.path.abspath(os.path.join(BASE_DIR, "..", "app.py"))
-    if os.path.exists(parent_app):
-        APP_PY = parent_app
-        BASE_DIR = os.path.abspath(os.path.join(BASE_DIR, ".."))
+import app as studio_app
 
 ANTIGRAVITY_EXE = os.path.expandvars(r"%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe")
 CHROME_PATH = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -430,7 +416,14 @@ class XGrowthLauncher:
         )
         self.console.pack(fill=tk.BOTH, expand=True)
 
-        self.log("𝕏 控制中心初始化就绪，正在探测服务...")
+        self.log("X-Growth Studio 控制中心初始化就绪，正在自动启动本地服务...")
+        self.root.after(250, self._auto_boot_server)
+
+    def _auto_boot_server(self):
+        if not self.is_server_running():
+            threading.Thread(target=self._start_server_backend, daemon=True).start()
+        else:
+            self.log(f"✔ 检测到本地服务已在运行: {SERVER_URL}")
 
     def log(self, text: str):
         t_str = time.strftime("%H:%M:%S")
@@ -461,49 +454,38 @@ class XGrowthLauncher:
             threading.Thread(target=self._start_server_backend, daemon=True).start()
 
     def _start_server_backend(self):
+        global SERVER_PORT, SERVER_URL
         try:
-            # Force clean up any dead/zombie process holding target port
-            if sys.platform == "win32":
-                subprocess.run(
-                    f'powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-NetTCPConnection -LocalPort {SERVER_PORT} -ErrorAction SilentlyContinue | Where-Object {{ $_.OwningProcess -gt 0 }} | ForEach-Object {{ Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }}"',
-                    shell=True, capture_output=True
+            def _on_ready(bound_port: int):
+                global SERVER_PORT, SERVER_URL
+                SERVER_PORT = bound_port
+                SERVER_URL = f"http://{SERVER_HOST}:{bound_port}"
+                self.root.after(0, lambda: self.log(f"✔ 本地引擎已在 {SERVER_URL} 就绪（零 Python 依赖 · OCR 已内置）"))
+
+            if studio_app.SERVER_INSTANCE is None:
+                self._server_thread = threading.Thread(
+                    target=studio_app.run_app,
+                    kwargs={"on_ready": _on_ready},
+                    daemon=True,
                 )
-            cmd = [PYTHON_EXE, APP_PY]
-            flags = 0
-            if sys.platform == "win32":
-                flags = subprocess.CREATE_NO_WINDOW
-            self.server_process = subprocess.Popen(
-                cmd, cwd=BASE_DIR, creationflags=flags
-            )
-            for _ in range(6):
-                time.sleep(0.8)
+                self._server_thread.start()
+            for _ in range(15):
+                time.sleep(0.4)
                 if self.is_server_running():
-                    self.log(f"✔ 后台服务已成功启动并在端口 {SERVER_PORT} 就绪！")
                     return
-            self.log("⚠ 服务启动指令已发送，等待端口完全响应...")
+            self.log("⚠ 服务启动指令已发送，等待端口响应...")
         except Exception as e:
             self.log(f"✖ 启动服务失败: {e}")
 
     def _stop_server_backend(self):
         try:
-            # Gracefully call shutdown endpoint first
+            studio_app.stop_server()
             try:
                 req = urllib.request.Request(f"{SERVER_URL}/api/shutdown_app", data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
-                urllib.request.urlopen(req, timeout=1.2)
+                urllib.request.urlopen(req, timeout=1.0)
             except Exception:
                 pass
-            if sys.platform == "win32":
-                subprocess.run(
-                    f'powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-NetTCPConnection -LocalPort {SERVER_PORT} -ErrorAction SilentlyContinue | Where-Object {{ $_.OwningProcess -gt 0 }} | ForEach-Object {{ Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }}; Get-CimInstance Win32_Process | Where-Object {{ $_.CommandLine -like \'*x-growth-studio*app.py*\' }} | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }}"',
-                    shell=True, capture_output=True
-                )
-            if self.server_process:
-                try:
-                    self.server_process.kill()
-                except Exception:
-                    pass
-                self.server_process = None
-            time.sleep(0.8)
+            time.sleep(0.4)
             self.log("✔ 后台服务已完全停止释放")
         except Exception as e:
             self.log(f"停止服务异常: {e}")
@@ -575,6 +557,10 @@ class XGrowthLauncher:
 
     def _on_close(self):
         self._monitoring = False
+        try:
+            studio_app.stop_server()
+        except Exception:
+            pass
         self.root.destroy()
 
 

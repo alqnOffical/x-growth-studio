@@ -12,26 +12,47 @@ Combines:
 """
 import io
 import base64
+import threading
 import numpy as np
 from PIL import Image
 
-try:
-    from rapidocr_onnxruntime import RapidOCR
-    OCR_ENGINE = RapidOCR()
-except Exception:
-    OCR_ENGINE = None
+_OCR_LOCK = threading.Lock()
+_OCR_ENGINE = None
+_OCR_INIT_ATTEMPTED = False
+
+
+def get_ocr_engine():
+    """Thread-safe lazy loader for RapidOCR so app startup is instantaneous."""
+    global _OCR_ENGINE, _OCR_INIT_ATTEMPTED
+    if _OCR_INIT_ATTEMPTED:
+        return _OCR_ENGINE
+    with _OCR_LOCK:
+        if _OCR_INIT_ATTEMPTED:
+            return _OCR_ENGINE
+        _OCR_INIT_ATTEMPTED = True
+        try:
+            from rapidocr_onnxruntime import RapidOCR
+            _OCR_ENGINE = RapidOCR()
+        except Exception:
+            _OCR_ENGINE = None
+        return _OCR_ENGINE
 
 
 class HybridVision:
     @classmethod
+    def is_ocr_available(cls) -> bool:
+        return get_ocr_engine() is not None
+
+    @classmethod
     def extract_local_ocr_text(cls, img_bytes: bytes) -> str:
         """Runs fast local RapidOCR on image bytes."""
-        if not OCR_ENGINE or not img_bytes:
+        engine = get_ocr_engine()
+        if not engine or not img_bytes:
             return ""
         try:
             pil_img = Image.open(io.BytesIO(img_bytes)).convert("RGB")
             np_img = np.array(pil_img)
-            result, _ = OCR_ENGINE(np_img)
+            result, _ = engine(np_img)
             if not result:
                 return ""
             extracted_lines = [item[1].strip() for item in result if item and len(item) > 1 and item[1].strip()]

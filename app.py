@@ -37,7 +37,7 @@ if sys.platform == "win32":
     if sys.stderr and hasattr(sys.stderr, "reconfigure"):
         sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-from core.config import SERVER_HOST, SERVER_PORT, BASE_DIR
+from core.config import SERVER_HOST, SERVER_PORT, BASE_DIR, RESOURCE_DIR
 from core.db import db
 from core.worker import worker
 from core.post_worker import post_worker
@@ -47,8 +47,9 @@ from core.limitation_detector import limitation_detector
 from core.schedule_manager import schedule_manager
 from core.thinker import ContextualThinker
 
-UI_INDEX_PATH = os.path.join(BASE_DIR, "ui", "index.html")
+UI_INDEX_PATH = os.path.join(RESOURCE_DIR, "ui", "index.html")
 SERVER_INSTANCE = None
+ACTUAL_PORT = SERVER_PORT
 
 
 class StudioRequestHandler(BaseHTTPRequestHandler):
@@ -88,7 +89,7 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
 
         if parsed.path.startswith("/assets/"):
             rel_name = os.path.basename(parsed.path)
-            asset_path = os.path.join(BASE_DIR, "ui", "assets", rel_name)
+            asset_path = os.path.join(RESOURCE_DIR, "ui", "assets", rel_name)
             if os.path.exists(asset_path):
                 ctype = "image/png" if rel_name.endswith(".png") else ("image/svg+xml" if rel_name.endswith(".svg") else "application/octet-stream")
                 with open(asset_path, "rb") as f:
@@ -677,7 +678,9 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             chrome_paths = [
                 r"C:\Program Files\Google\Chrome\Application\chrome.exe",
                 r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
-                os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe")
+                os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"),
+                r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"
             ]
             opened = False
             for p in chrome_paths:
@@ -709,8 +712,28 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         self._send_json({"error": "Not found"}, 404)
 
 
-def run_app():
+def stop_server():
     global SERVER_INSTANCE
+    try:
+        worker.stop()
+        post_worker.stop()
+        notification_worker.stop()
+        profile_worker.stop()
+        limitation_detector.stop()
+        schedule_manager.stop()
+    except Exception:
+        pass
+    if SERVER_INSTANCE:
+        try:
+            SERVER_INSTANCE.shutdown()
+            SERVER_INSTANCE.server_close()
+        except Exception:
+            pass
+        SERVER_INSTANCE = None
+
+
+def run_app(on_ready=None):
+    global SERVER_INSTANCE, ACTUAL_PORT
     env_pwd = os.getenv("MASTER_PASSWORD", "").strip()
     if not env_pwd or env_pwd == "admin123":
         import secrets
@@ -738,20 +761,38 @@ def run_app():
     except Exception:
         listen_port = SERVER_PORT
 
+    ThreadingHTTPServer.allow_reuse_address = True
+    bound_server = None
+    for candidate_port in range(listen_port, min(65536, listen_port + 20)):
+        try:
+            bound_server = ThreadingHTTPServer((SERVER_HOST, candidate_port), StudioRequestHandler)
+            listen_port = candidate_port
+            break
+        except OSError:
+            continue
+
+    if bound_server is None:
+        raise RuntimeError(f"无法绑定端口 {listen_port}~{listen_port + 19}，请检查端口占用。")
+
+    ACTUAL_PORT = listen_port
+    SERVER_INSTANCE = bound_server
+
     # schedule_manager is disabled by default unless explicitly triggered by user
     db.log("INFO", f"X-Growth Studio 已在端口 {listen_port} 启动 (排程调度器默认保持静默)")
     print(f"============================================================")
     print(f"⚡ X-Growth Studio 已启动: http://{SERVER_HOST}:{listen_port}")
     print(f"============================================================")
-    ThreadingHTTPServer.allow_reuse_address = True
-    SERVER_INSTANCE = ThreadingHTTPServer((SERVER_HOST, listen_port), StudioRequestHandler)
+    if on_ready:
+        try:
+            on_ready(listen_port)
+        except Exception:
+            pass
     try:
         SERVER_INSTANCE.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
-        worker.stop()
-        SERVER_INSTANCE.server_close()
+        stop_server()
 
 
 if __name__ == "__main__":

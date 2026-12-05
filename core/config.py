@@ -2,8 +2,17 @@
 Configuration & Constants for X-Growth Studio
 """
 import os
+import sys
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if getattr(sys, "frozen", False):
+    # Writable data (xgrowth.db, .env) lives next to the .exe
+    BASE_DIR = os.path.dirname(os.path.abspath(sys.executable))
+    # Bundled read-only assets (ui/, models/) live in PyInstaller _MEIPASS
+    RESOURCE_DIR = getattr(sys, "_MEIPASS", BASE_DIR)
+else:
+    BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    RESOURCE_DIR = BASE_DIR
+
 DB_PATH = os.path.join(BASE_DIR, "xgrowth.db")
 
 # AdsPower Local API Settings
