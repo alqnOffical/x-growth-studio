@@ -51,13 +51,8 @@ class LimitationDetector:
 
     @staticmethod
     def _get_cdp_ws() -> str:
-        url = f"{ADSPOWER_API_BASE}/api/v1/browser/active?user_id={DEFAULT_PROFILE_ID}"
-        req = urllib.request.Request(url, headers={"Authorization": f"Bearer {ADSPOWER_API_KEY}"})
-        with urllib.request.urlopen(req, timeout=5) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            if data.get("code") != 0 or "data" not in data:
-                raise RuntimeError(f"AdsPower 环境未激活: {data}")
-            return data["data"]["ws"]["puppeteer"]
+        from core.browser_connector import get_cdp_ws
+        return get_cdp_ws()
 
     def start(self, interval_seconds: int = 180, max_checks: int = 5) -> tuple[bool, str]:
         with self._lock:

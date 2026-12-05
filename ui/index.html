@@ -32,8 +32,8 @@
       --x-pink: #f91880;
       --x-backdrop: rgba(0, 0, 0, 0.56);
       --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
-      --font-x: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-      --font-mono: "SF Mono", "Cascadia Mono", "Consolas", monospace;
+      --font-x: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Cascadia Mono", "Consolas", "SF Mono", "Microsoft YaHei UI", monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -281,7 +281,7 @@
       font-size: 19px;
       font-weight: 700;
       color: var(--text-strong);
-      letter-spacing: -0.025em;
+      letter-spacing: 0;
     }
     .x-header-sub {
       font-size: 12px;
@@ -1344,24 +1344,23 @@
         </nav>
       </div>
 
-      <!-- Bottom Quick Controls + Status -->
+      <!-- Bottom Account & Unified Settings Entry (Pure X Style) -->
       <div>
-        <div class="x-sidebar-quick-actions" style="margin-bottom: 8px;">
-          <button class="x-sidebar-mini-btn" onclick="startOnboardingTour()" title="查看全站新手引导" style="color: var(--x-blue); border-color: rgba(29, 155, 240, 0.35);">💡 新手引导</button>
-          <button class="x-sidebar-mini-btn" onclick="openInChrome()" title="使用 Google Chrome 打开">Chrome</button>
-          <button class="x-sidebar-mini-btn danger" onclick="shutdownApp()" title="彻底关闭服务">关闭</button>
-        </div>
-        <div class="x-account-card" onclick="switchView('settings')" title="点击进入设置与密钥库" style="padding: 8px 12px;">
+        <div class="x-account-card" onclick="switchView('settings')" title="系统设置 · 端口 · 浏览器接入 · 新手引导" style="padding: 10px 12px;">
           <div class="x-avatar x-avatar-sm" style="background: #202327; border: 1px solid var(--border);">
-            <svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: currentColor;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+            <svg viewBox="0 0 24 24" style="width: 17px; height: 17px; fill: currentColor;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
           </div>
           <div class="x-account-meta">
-            <div class="x-account-name" style="font-size: 13px;">
+            <div class="x-account-name" style="font-size: 13.5px;">
               <span id="sidebarUserNameDisplay">X-Growth Studio</span>
-              <span id="topModePill" style="margin-left: auto; font-size: 10px; color: var(--x-blue); background: var(--x-blue-tint); padding: 1px 6px; border-radius: 9999px; font-weight: 700;">本地</span>
+              <span id="topModePill" style="margin-left: auto; font-size: 10px; color: var(--x-blue); background: var(--x-blue-tint); padding: 1px 7px; border-radius: 9999px; font-weight: 700;">本地</span>
             </div>
-            <div class="x-account-handle" id="sidebarHandleDisplay" style="font-size: 11px;">点击自定义账号信息</div>
+            <div class="x-account-handle" id="sidebarHandleDisplay" style="font-size: 11.5px;">点击进入设置</div>
           </div>
+          <svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.8; flex-shrink: 0;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
         </div>
       </div>
     </aside>
@@ -2359,6 +2358,90 @@
       <!-- VIEW 6: SETTINGS & ENCRYPTED API VAULT (设置与密钥库) -->
       <!-- ============================================================== -->
       <div id="viewSettings" class="view-page">
+        <!-- Quick Actions & Guide (Consolidated from sidebar) -->
+        <section class="x-section">
+          <div class="x-section-title">
+            <span>工作台快捷操作与引导</span>
+            <span class="chip-mode chip-muted" id="activePortTag">端口 --</span>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="x-btn x-btn-sm" onclick="startOnboardingTour()">💡 新手引导</button>
+            <button class="x-btn x-btn-sm" onclick="openInChrome()">🌐 在 Chrome 中打开</button>
+            <button class="x-btn x-btn-sm x-btn-danger-outline" style="margin-left: auto;" onclick="shutdownApp()">⏹ 关闭后台服务</button>
+          </div>
+        </section>
+
+        <!-- System Port & Browser Connection Mode (AdsPower OR Direct Browser CDP) -->
+        <section class="x-section">
+          <div class="x-section-title">
+            <span>端口与浏览器接入设置</span>
+            <span class="chip-mode" id="browserModeStatusChip">AdsPower</span>
+          </div>
+          <p style="font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.55;">
+            支持随时调整控制台端口，并可在 <strong>AdsPower 指纹浏览器</strong> 与 <strong>直连本地浏览器 (免 AdsPower)</strong> 之间一键切换。
+          </p>
+
+          <div class="form-row">
+            <div class="form-group" style="flex: 1;">
+              <label>控制台服务端口 (修改后下次重启生效)</label>
+              <input type="number" id="sysServerPort" value="8765" min="1024" max="65535" placeholder="例如: 8765 或 8899">
+            </div>
+            <div class="form-group" style="flex: 1.4;">
+              <label>浏览器接入模式</label>
+              <select id="sysBrowserMode" onchange="onBrowserModeChange()">
+                <option value="adspower">AdsPower 指纹浏览器 (Local API)</option>
+                <option value="direct_cdp">直连本地 Chrome / Edge 浏览器 (无需 AdsPower)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- AdsPower Specific Fields -->
+          <div id="boxAdsPowerConfig" style="background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 14px;">
+            <div style="font-size: 13px; font-weight: 700; color: var(--text-strong); margin-bottom: 10px;">AdsPower 本地连接参数</div>
+            <div class="form-row">
+              <div class="form-group" style="flex: 1.3; margin-bottom: 10px;">
+                <label>AdsPower Local API 地址</label>
+                <input type="text" id="sysAdsBase" placeholder="http://127.0.0.1:50325">
+              </div>
+              <div class="form-group" style="flex: 1; margin-bottom: 10px;">
+                <label>环境 Profile ID</label>
+                <input type="text" id="sysAdsProfile" placeholder="例如: k1bndyvs">
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label>AdsPower API Key (如已开启安全鉴权)</label>
+              <input type="password" id="sysAdsKey" placeholder="留空则沿用默认或无鉴权">
+            </div>
+          </div>
+
+          <!-- Direct Browser CDP Specific Fields -->
+          <div id="boxDirectCdpConfig" style="display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap;">
+              <span style="font-size: 13px; font-weight: 700; color: var(--text-strong);">直连本地 Chrome / Edge 参数 (免 AdsPower)</span>
+              <button class="x-btn x-btn-xs x-btn-white" onclick="launchDebugBrowser()">🚀 一键启动调试浏览器</button>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex: 0.8; margin-bottom: 6px;">
+                <label>浏览器调试端口</label>
+                <input type="number" id="sysDirectCdpPort" value="9222" min="1024" max="65535" oninput="syncDirectCdpUrl()">
+              </div>
+              <div class="form-group" style="flex: 1.6; margin-bottom: 6px;">
+                <label>CDP 地址 (支持 http:// 或 ws://)</label>
+                <input type="text" id="sysDirectCdpUrl" value="http://127.0.0.1:9222" placeholder="http://127.0.0.1:9222">
+              </div>
+            </div>
+            <div style="font-size: 11.5px; color: var(--muted); line-height: 1.5;">
+              点击右上角「一键启动调试浏览器」会自动以独立配置目录打开本机 Chrome/Edge 并开启调试端口；在弹出的窗口中登录一次 𝕏 账号即可长期复用，无需安装 AdsPower。
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="x-btn x-btn-primary" style="flex: 1.5;" onclick="saveSystemSettings()">保存端口与浏览器设置</button>
+            <button class="x-btn" style="flex: 1;" onclick="testBrowserConnection()">🔌 测试浏览器连接</button>
+          </div>
+          <div id="browserTestResult" style="margin-top: 8px; font-size: 12px; min-height: 16px;"></div>
+        </section>
+
         <!-- Custom Profile & Handle -->
         <section class="x-section">
           <div class="x-section-title"><span>账号与展示信息自定义</span></div>
@@ -2696,7 +2779,7 @@
       document.getElementById('mainHeaderTitle').textContent = meta.title;
       document.getElementById('mainHeaderSub').textContent = meta.sub;
       closeRightRailDrawer();
-      if (viewName === 'settings') loadProviders();
+      if (viewName === 'settings') { loadProviders(); loadSystemSettings(); }
       if (viewName === 'growthLab') loadGrowthLabData();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
@@ -4311,9 +4394,95 @@
       showToast('自定义账号展示信息已保存', 'success');
     }
 
+    // ===================================================================
+    // SYSTEM PORT & BROWSER CONNECTION SETTINGS (AdsPower / Direct CDP)
+    // ===================================================================
+    function onBrowserModeChange() {
+      const mode = document.getElementById('sysBrowserMode')?.value || 'adspower';
+      const adsBox = document.getElementById('boxAdsPowerConfig');
+      const cdpBox = document.getElementById('boxDirectCdpConfig');
+      const chip = document.getElementById('browserModeStatusChip');
+      if (adsBox) adsBox.style.display = (mode === 'adspower') ? 'block' : 'none';
+      if (cdpBox) cdpBox.style.display = (mode === 'direct_cdp') ? 'block' : 'none';
+      if (chip) {
+        chip.textContent = mode === 'direct_cdp' ? '直连浏览器 CDP' : 'AdsPower 模式';
+        chip.className = mode === 'direct_cdp' ? 'chip-mode chip-green' : 'chip-mode';
+      }
+    }
+
+    function syncDirectCdpUrl() {
+      const p = document.getElementById('sysDirectCdpPort')?.value || '9222';
+      const urlEl = document.getElementById('sysDirectCdpUrl');
+      if (urlEl && (!urlEl.value || urlEl.value.startsWith('http://127.0.0.1:'))) {
+        urlEl.value = `http://127.0.0.1:${p}`;
+      }
+    }
+
+    async function loadSystemSettings() {
+      try {
+        const res = await apiCall('/api/settings/system');
+        if (!res.ok || !res.settings) return;
+        const s = res.settings;
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+        setVal('sysServerPort', s.server_port);
+        setVal('sysBrowserMode', s.browser_mode || 'adspower');
+        setVal('sysAdsBase', s.adspower_api_base || '');
+        setVal('sysAdsProfile', s.adspower_profile_id || '');
+        setVal('sysAdsKey', s.adspower_api_key || '');
+        setVal('sysDirectCdpPort', s.direct_cdp_port || 9222);
+        setVal('sysDirectCdpUrl', s.direct_cdp_url || 'http://127.0.0.1:9222');
+        const portTag = document.getElementById('activePortTag');
+        if (portTag) portTag.textContent = `当前端口 ${s.active_server_port || s.server_port}`;
+        onBrowserModeChange();
+      } catch (e) {}
+    }
+
+    async function saveSystemSettings() {
+      const payload = {
+        server_port: parseInt(document.getElementById('sysServerPort')?.value || '8765', 10),
+        browser_mode: document.getElementById('sysBrowserMode')?.value || 'adspower',
+        adspower_api_base: document.getElementById('sysAdsBase')?.value.trim() || '',
+        adspower_profile_id: document.getElementById('sysAdsProfile')?.value.trim() || '',
+        adspower_api_key: document.getElementById('sysAdsKey')?.value.trim() || '',
+        direct_cdp_port: parseInt(document.getElementById('sysDirectCdpPort')?.value || '9222', 10),
+        direct_cdp_url: document.getElementById('sysDirectCdpUrl')?.value.trim() || ''
+      };
+      const res = await apiCall('/api/settings/system', 'POST', payload);
+      if (res.ok) {
+        showToast(res.message || '系统设置已保存', 'success');
+        loadSystemSettings();
+      } else {
+        showToast(res.message || '保存失败', 'error');
+      }
+    }
+
+    async function testBrowserConnection() {
+      const out = document.getElementById('browserTestResult');
+      if (out) { out.style.color = 'var(--muted)'; out.textContent = '正在探测浏览器 CDP 接口...'; }
+      await saveSystemSettings();
+      const res = await apiCall('/api/browser/test', 'POST');
+      if (out) {
+        out.style.color = res.ok ? 'var(--x-green)' : 'var(--x-red)';
+        out.textContent = (res.ok ? '✔ ' : '✖ ') + (res.message || '');
+      }
+      showToast(res.ok ? '浏览器连接正常！' : '连接失败，请查看下方提示', res.ok ? 'success' : 'error');
+    }
+
+    async function launchDebugBrowser() {
+      const port = parseInt(document.getElementById('sysDirectCdpPort')?.value || '9222', 10);
+      const res = await apiCall('/api/browser/launch_debug', 'POST', { port });
+      if (res.ok) {
+        showToast(res.message, 'success');
+        loadSystemSettings();
+      } else {
+        showToast(res.message || '启动失败', 'error');
+      }
+    }
+
     function initApp() {
       applyPreset();
       loadProviders();
+      loadSystemSettings();
       loadProfileCustomSettings();
       setInterval(pollState, 1500);
       pollState();

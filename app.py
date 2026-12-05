@@ -128,6 +128,13 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             })
             return
 
+        if parsed.path == "/api/settings/system":
+            from core.browser_connector import get_connection_settings
+            cfg = get_connection_settings()
+            cfg["active_server_port"] = SERVER_INSTANCE.server_port if SERVER_INSTANCE else SERVER_PORT
+            self._send_json({"ok": True, "settings": cfg})
+            return
+
         # --- Module 5: Growth Lab & Sniper Data ---
         if parsed.path == "/api/growth/data":
             self._send_json({
@@ -171,6 +178,72 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             label = "本地深度思考 (免API)" if mode == "local" else "多提供商 API 驱动"
             db.log("INFO", f"已切换当前思考模式为：{label}")
             self._send_json({"ok": True, "mode": mode, "label": label})
+            return
+
+        # --- System & Browser Connection Settings ---
+        if parsed.path == "/api/settings/system":
+            from core.browser_connector import get_connection_settings
+            bmode = str(body.get("browser_mode", "adspower")).strip()
+            if bmode not in ("adspower", "direct_cdp"):
+                bmode = "adspower"
+            db.set_setting("browser_mode", bmode)
+
+            if "adspower_api_base" in body:
+                db.set_setting("adspower_api_base", str(body.get("adspower_api_base", "")).strip())
+            if "adspower_api_key" in body:
+                db.set_setting("adspower_api_key", str(body.get("adspower_api_key", "")).strip())
+            if "adspower_profile_id" in body:
+                db.set_setting("adspower_profile_id", str(body.get("adspower_profile_id", "")).strip())
+            if "direct_cdp_url" in body:
+                db.set_setting("direct_cdp_url", str(body.get("direct_cdp_url", "")).strip())
+            if "direct_cdp_port" in body:
+                try:
+                    cdp_p = max(1024, min(65535, int(body.get("direct_cdp_port", 9222))))
+                    db.set_setting("direct_cdp_port", str(cdp_p))
+                    if not str(body.get("direct_cdp_url", "")).strip():
+                        db.set_setting("direct_cdp_url", f"http://127.0.0.1:{cdp_p}")
+                except Exception:
+                    pass
+
+            port_changed = False
+            if "server_port" in body:
+                try:
+                    sp = max(1024, min(65535, int(body.get("server_port", SERVER_PORT))))
+                    cur_port = SERVER_INSTANCE.server_port if SERVER_INSTANCE else SERVER_PORT
+                    db.set_setting("server_port", str(sp))
+                    port_changed = (sp != cur_port)
+                except Exception:
+                    pass
+
+            mode_label = "直连本地浏览器 (免 AdsPower)" if bmode == "direct_cdp" else "AdsPower 指纹浏览器"
+            db.log("INFO", f"已更新系统与浏览器接入设置：当前模式为 [{mode_label}]")
+            cfg = get_connection_settings()
+            cfg["active_server_port"] = SERVER_INSTANCE.server_port if SERVER_INSTANCE else SERVER_PORT
+            msg = "系统设置已保存！服务端口变更将在下次重启生效。" if port_changed else "系统与浏览器接入设置已保存并立即生效！"
+            self._send_json({"ok": True, "message": msg, "port_changed": port_changed, "settings": cfg})
+            return
+
+        if parsed.path == "/api/browser/test":
+            from core.browser_connector import test_browser_connection
+            ok, msg = test_browser_connection()
+            self._send_json({"ok": ok, "message": msg})
+            return
+
+        if parsed.path == "/api/browser/launch_debug":
+            from core.browser_connector import launch_debug_browser, get_connection_settings
+            cfg = get_connection_settings()
+            port = body.get("port") or cfg.get("direct_cdp_port", 9222)
+            try:
+                port = max(1024, min(65535, int(port)))
+            except Exception:
+                port = 9222
+            ok, msg = launch_debug_browser(port=port)
+            if ok:
+                db.set_setting("browser_mode", "direct_cdp")
+                db.set_setting("direct_cdp_port", str(port))
+                db.set_setting("direct_cdp_url", f"http://127.0.0.1:{port}")
+                db.log("SUCCESS", msg)
+            self._send_json({"ok": ok, "message": msg})
             return
 
         # --- Providers CRUD & Unlock ---
@@ -656,13 +729,22 @@ def run_app():
         init_pwd = env_pwd
 
     ContextualThinker.set_session_password(init_pwd)
+    # Honor custom server_port saved in Settings (SQLite), fallback to config.SERVER_PORT
+    listen_port = SERVER_PORT
+    try:
+        saved_port = db.get_setting("server_port", "").strip()
+        if saved_port:
+            listen_port = max(1024, min(65535, int(saved_port)))
+    except Exception:
+        listen_port = SERVER_PORT
+
     # schedule_manager is disabled by default unless explicitly triggered by user
-    db.log("INFO", f"X-Growth Studio 已在端口 {SERVER_PORT} 启动 (排程调度器默认保持静默)")
+    db.log("INFO", f"X-Growth Studio 已在端口 {listen_port} 启动 (排程调度器默认保持静默)")
     print(f"============================================================")
-    print(f"⚡ X-Growth Studio 已启动: http://{SERVER_HOST}:{SERVER_PORT}")
+    print(f"⚡ X-Growth Studio 已启动: http://{SERVER_HOST}:{listen_port}")
     print(f"============================================================")
     ThreadingHTTPServer.allow_reuse_address = True
-    SERVER_INSTANCE = ThreadingHTTPServer((SERVER_HOST, SERVER_PORT), StudioRequestHandler)
+    SERVER_INSTANCE = ThreadingHTTPServer((SERVER_HOST, listen_port), StudioRequestHandler)
     try:
         SERVER_INSTANCE.serve_forever()
     except KeyboardInterrupt:

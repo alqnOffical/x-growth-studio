@@ -1,0 +1,149 @@
+"""
+Unified Browser CDP Connector for X-Growth Studio
+Supports two connection modes configured live in Settings (SQLite):
+  1. 'adspower'   : Connect via AdsPower Local API (default)
+  2. 'direct_cdp' : Connect directly to local Chrome / Edge / Chromium via --remote-debugging-port (no AdsPower required)
+"""
+import json
+import os
+import subprocess
+import urllib.request
+
+from core.config import (
+    BASE_DIR,
+    ADSPOWER_API_BASE,
+    ADSPOWER_API_KEY,
+    DEFAULT_PROFILE_ID,
+    SERVER_PORT,
+    SELF_HANDLE,
+)
+from core.db import db
+
+
+def _no_proxy_opener():
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def get_connection_settings() -> dict:
+    """Read live system & browser connection settings from DB with config.py fallbacks."""
+    browser_mode = (db.get_setting("browser_mode", "adspower") or "adspower").strip()
+    if browser_mode not in ("adspower", "direct_cdp"):
+        browser_mode = "adspower"
+
+    adspower_base = (db.get_setting("adspower_api_base", "") or ADSPOWER_API_BASE).strip()
+    adspower_key = db.get_setting("adspower_api_key", "")
+    if adspower_key == "":
+        adspower_key = ADSPOWER_API_KEY
+    adspower_profile = (db.get_setting("adspower_profile_id", "") or DEFAULT_PROFILE_ID).strip()
+
+    direct_cdp_url = (db.get_setting("direct_cdp_url", "") or "http://127.0.0.1:9222").strip()
+    direct_cdp_port_str = (db.get_setting("direct_cdp_port", "") or "9222").strip()
+    try:
+        direct_cdp_port = max(1024, min(65535, int(direct_cdp_port_str)))
+    except Exception:
+        direct_cdp_port = 9222
+
+    port_str = (db.get_setting("server_port", "") or str(SERVER_PORT)).strip()
+    try:
+        server_port = max(1024, min(65535, int(port_str)))
+    except Exception:
+        server_port = SERVER_PORT
+
+    self_handle = (db.get_setting("profile_handle", "") or SELF_HANDLE).strip()
+
+    return {
+        "browser_mode": browser_mode,
+        "adspower_api_base": adspower_base,
+        "adspower_api_key": adspower_key,
+        "adspower_profile_id": adspower_profile,
+        "direct_cdp_url": direct_cdp_url,
+        "direct_cdp_port": direct_cdp_port,
+        "server_port": server_port,
+        "self_handle": self_handle,
+    }
+
+
+def get_cdp_ws() -> str:
+    """Resolve the active Playwright CDP WebSocket endpoint based on current settings."""
+    cfg = get_connection_settings()
+    opener = _no_proxy_opener()
+
+    if cfg["browser_mode"] == "direct_cdp":
+        target = cfg["direct_cdp_url"] or f"http://127.0.0.1:{cfg['direct_cdp_port']}"
+        if target.startswith("ws://") or target.startswith("wss://"):
+            return target
+        base = target.rstrip("/")
+        version_url = f"{base}/json/version"
+        try:
+            with opener.open(version_url, timeout=5) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                ws = data.get("webSocketDebuggerUrl")
+                if not ws:
+                    raise RuntimeError("浏览器调试接口未返回 webSocketDebuggerUrl")
+                return ws
+        except Exception as e:
+            raise RuntimeError(
+                f"无法直连本地浏览器 ({version_url})，请先在「设置」点击「一键启动调试浏览器」或以 --remote-debugging-port={cfg['direct_cdp_port']} 启动 Chrome/Edge。详情: {e}"
+            )
+
+    # Default: AdsPower Local API mode
+    api_base = cfg["adspower_api_base"].rstrip("/")
+    profile_id = cfg["adspower_profile_id"]
+    api_key = cfg["adspower_api_key"]
+    if not profile_id:
+        raise RuntimeError("尚未配置 AdsPower Profile ID，请前往「设置」填写或切换为「直连本地浏览器」模式。")
+
+    url = f"{api_base}/api/v1/browser/active?user_id={profile_id}"
+    headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+    req = urllib.request.Request(url, headers=headers)
+    with opener.open(req, timeout=5) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+        if data.get("code") != 0 or "data" not in data:
+            raise RuntimeError(f"AdsPower API error: {data}")
+        ws = data["data"].get("ws", {}).get("puppeteer")
+        if not ws:
+            raise RuntimeError(f"AdsPower 环境 ({profile_id}) 当前未启动！请先在 AdsPower 中打开该浏览器窗口。")
+        return ws
+
+
+def test_browser_connection() -> tuple[bool, str]:
+    """Test whether the currently configured browser endpoint is reachable."""
+    cfg = get_connection_settings()
+    try:
+        ws = get_cdp_ws()
+        mode_label = "直连本地浏览器" if cfg["browser_mode"] == "direct_cdp" else "AdsPower 指纹浏览器"
+        return True, f"连接成功 ({mode_label}) · CDP 就绪"
+    except Exception as e:
+        return False, str(e)
+
+
+def launch_debug_browser(port: int = 9222) -> tuple[bool, str]:
+    """Launch local Chrome or Edge with --remote-debugging-port so users can connect without AdsPower."""
+    candidates = [
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+        os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"),
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+    ]
+    exe = next((p for p in candidates if os.path.exists(p)), None)
+    if not exe:
+        return False, "未在常见路径找到 Chrome 或 Edge，请手动使用 --remote-debugging-port 参数启动浏览器。"
+
+    profile_dir = os.path.join(BASE_DIR, "browser_profile")
+    os.makedirs(profile_dir, exist_ok=True)
+
+    cmd = [
+        exe,
+        f"--remote-debugging-port={int(port)}",
+        f"--user-data-dir={profile_dir}",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "https://x.com/home",
+    ]
+    try:
+        subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        browser_name = "Chrome" if "chrome" in exe.lower() else "Edge"
+        return True, f"已启动调试版 {browser_name} (CDP 端口 {port})，请在该窗口中登录 𝕏 后即可直接运行任务！"
+    except Exception as e:
+        return False, f"启动调试浏览器失败: {e}"
