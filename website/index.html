@@ -30,7 +30,7 @@
   <!-- Chunky Wide English Display (Unbounded + Archivo) + Crisp Chinese (Noto Sans SC) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@118,500;118,700;118,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@118,500;118,700;118,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+SC:wght@400;500;700;900&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -47,9 +47,9 @@
       --blue-hover: #1a8cd8;
       --green: #00ba7c;
       --amber: #f59e0b;
-      --font-display: 'Unbounded', 'Archivo', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', sans-serif;
+      --font-display: 'Unbounded', 'Archivo', 'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei UI', 'Yu Gothic UI', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
       --font-en: 'Unbounded', 'Archivo', sans-serif;
-      --font-body: 'Archivo', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Archivo', 'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei UI', 'Yu Gothic UI', 'Noto Sans SC', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
       --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -1030,7 +1030,7 @@
       </nav>
 
       <div class="nav-actions">
-        <button class="btn-lang" id="langBtn" type="button">EN / 中文</button>
+        <button class="btn-lang" id="langBtn" type="button">中文 / EN / 日本語</button>
         <a href="#download" class="btn-nav-dl" data-i18n="nav_cta">下载 v1.5.0</a>
       </div>
     </div>
@@ -1427,6 +1427,7 @@
         <a href="https://github.com/alqnOffical/x-growth-studio" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/alqnOffical/x-growth-studio/releases" target="_blank" rel="noopener">Releases</a>
         <a href="https://github.com/alqnOffical/x-growth-studio/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="mailto:public@alqn.cc.cd">Feedback: public@alqn.cc.cd</a>
       </div>
       <div class="footer-copy">MIT Open Source · Built for creators who own their tools.</div>
     </div>
@@ -1488,6 +1489,11 @@
         { ava: 'ML', name: 'maker_lin', handle: '@maker_lin · 1m', text: '"The hardest part of indie hacking is not shipping code—it is showing up on X every day."', reply: '100%. Building in silence kills momentum—short daily replies work way better.', ms: 284 },
         { ava: 'KC', name: 'kyle_codes', handle: '@kyle_codes · 3m', text: '"Tried three cloud X tools. Every single one asked for my session cookies. Hard pass."', reply: 'Never hand main-account cookies to a cloud server. Local CDP on your own machine is night and day safer.', ms: 306 },
         { ava: 'ID', name: 'indie_dev', handle: '@indie_dev · 2m', text: '"Moving daily replies and scheduling to a local workbench saved me 2+ hours every day."', reply: 'Local-first is the way. Zero cloud cookies, human-paced intervals, full control.', ms: 312 }
+      ],
+      ja: [
+        { ava: 'ML', name: 'maker_lin', handle: '@maker_lin · 1m', text: '「個人開発で一番難しいのはコードを書くことではなく、毎日 X で発信し続けてユーザーと会話すること。」', reply: '本当にそれです。黙々と開発するより、日々の進捗や返信をローカルで回す方が反応が伸びます。', ms: 284 },
+        { ava: 'KC', name: 'kyle_codes', handle: '@kyle_codes · 3m', text: '「クラウド型の自動化ツールを3つ試したけど、どれも Cookie の提出が必須でメイン垢を預けるのが怖かった。」', reply: 'メインアカウントの Cookie はクラウドに渡さないのが鉄則。ローカル Chrome 直結なら安心感が段違いです。', ms: 306 },
+        { ava: 'ID', name: 'indie_dev', handle: '@indie_dev · 2m', text: '「毎日のリプライと投稿スケジュールをローカル環境に移してから、開発時間が毎日2時間以上増えた。」', reply: 'ローカル完結が一番ですね。Cookie は端末内に残り、投稿ペースも人間らしく調整できます。', ms: 312 }
       ]
     };
 
@@ -1511,7 +1517,7 @@
       document.getElementById('xText').textContent = item.text;
       document.getElementById('xLatency').textContent = lang === 'zh'
         ? `SQLite 去重通过 · ${item.ms}ms`
-        : `SQLite dedup OK · ${item.ms}ms`;
+        : (lang === 'ja' ? `SQLite 重複チェック通過 · ${item.ms}ms` : `SQLite dedup OK · ${item.ms}ms`);
       document.getElementById('kpiProg').textContent = `${prog} / 1000`;
       document.getElementById('kpiDedup').textContent = dedup.toLocaleString();
 
@@ -1525,7 +1531,7 @@
         if (i >= item.reply.length) { clearInterval(typeTimer); typeTimer = null; }
       }, 15);
 
-      pushLog('ok', lang === 'zh' ? `回复 @${item.name} 成功 (${item.ms}ms)` : `Replied @${item.name} (${item.ms}ms)`);
+      pushLog('ok', lang === 'zh' ? `回复 @${item.name} 成功 (${item.ms}ms)` : (lang === 'ja' ? `@${item.name} へ返信完了 (${item.ms}ms)` : `Replied @${item.name} (${item.ms}ms)`));
     });
 
     // 5. Post Track Switcher
@@ -1541,6 +1547,12 @@
         money: '[Indie Revenue Notes]\nDay 45 shipping a micro-tool. My costliest mistake was coding in silence for 3 weeks.\n\nSwitching to 20 mins/day of targeted replies brought in our first paying users straight from DMs.',
         hot: '[Strong Take]\nMost people struggle on X not because of the algorithm—\n\nbut because they treat the timeline like a billboard. Dropping links without joining threads kills reach fast.',
         meme: '[Dev Reality]\nBefore: Spend 2 hours scrolling and forget to ship.\nNow: Local workbench filters high-signal threads while I finish the release.'
+      },
+      ja: {
+        ai: '【実測データ付き AI 検証】\n過去30日間の200件のリプライを比較：\n\n1. 定型文の褒めコメント：平均インプ 85\n2. 文脈を踏まえて具体例を1つ足した返信：平均インプ 1,420\n\n結論：プロンプトの工夫より、スレッドの文脈をローカルで正しく渡すことが重要。',
+        money: '【個人開発・収益化の振り返り】\nマイクロツール開発45日目。一番の失敗は3週間黙々と実装して一度も投稿しなかったこと。\n\n毎日20分、ローカル環境から関連スレッドに返信し始めたら、最初の有料ユーザーはDMから来ました。',
+        hot: '【強い主張・トレンド解説】\nX が伸びないのはアルゴリズムのせいではありません。\n\nタイムラインを広告掲示板のように扱い、会話に参加せずリンクだけ貼っているからです。',
+        meme: '【開発者の本音】\n以前：TLを2時間眺めてリリースを忘れる。\n現在：ローカルワークベンチが良質な投稿だけ抽出し、自分は開発に集中できる。'
       }
     };
     let activeTrack = 'ai';
@@ -1591,10 +1603,14 @@
       mText.textContent = bentoMode === 'chrome'
         ? (lang === 'zh'
             ? 'CDP 端口: http://127.0.0.1:9222 · 控制台一键拉起调试窗口，直接复用当前登录态。'
-            : 'CDP Endpoint: http://127.0.0.1:9222 · One-click debug launch from UI, zero monthly fee.')
+            : (lang === 'ja'
+                ? 'CDP ポート: http://127.0.0.1:9222 · ワンクリックでデバッグ用ブラウザを起動し、ログイン状態をそのまま利用。'
+                : 'CDP Endpoint: http://127.0.0.1:9222 · One-click debug launch from UI, zero monthly fee.'))
         : (lang === 'zh'
             ? 'AdsPower Local API: :50325 · 按 Profile ID 独立隔离指纹与代理，适合多号矩阵并行。'
-            : 'AdsPower Local API: :50325 · Bind isolated browser profiles by Profile ID for multi-account ops.');
+            : (lang === 'ja'
+                ? 'AdsPower Local API: :50325 · Profile ID ごとに指紋とプロキシを分離し、複数アカウントを並列運用。'
+                : 'AdsPower Local API: :50325 · Bind isolated browser profiles by Profile ID for multi-account ops.'));
     }
     mChrome.addEventListener('click', () => { bentoMode = 'chrome'; mChrome.classList.add('active'); mAds.classList.remove('active'); renderMode(); });
     mAds.addEventListener('click', () => { bentoMode = 'ads'; mAds.classList.add('active'); mChrome.classList.remove('active'); renderMode(); });
@@ -1680,12 +1696,49 @@
         d1_btn: 'Download v1.5.0 Portable →',
         d2_k: 'Developers · From Source', d2_t: 'Clone from GitHub', d2_d: 'Works on Windows, macOS & Linux with Python 3.10+. Easy to customize prompts.',
         btn_copy: 'Copy'
+      },
+      ja: {
+        nav_studio: 'コンソール', nav_feat: '主な機能', nav_sec: 'ローカル設計', nav_dl: 'ダウンロード', nav_cta: 'v1.5.0 を入手',
+        hero_pill: 'AdsPower 不要・ローカル Chrome にワンクリック直結',
+        hero_l1_a: '自分の PC で動く', hero_l1_b: '成長ワークベンチ、', hero_l2: 'データは端末から出ない。',
+        hero_sub: 'ID・パスワードや Cookie をクラウドに預ける必要はありません。手元の <strong>Chrome</strong> や <strong>AdsPower</strong> に直接つなぎ、リプライ・26種の投稿生成・重複防止をすべてローカルで完結。',
+        cta_dl: 'Windows ポータブル版を入手', cta_gh: 'GitHub ソースを見る →',
+        wb_ready: 'CDP READY', tab_reply: 'タイムライン返信', tab_post: 'オリジナル投稿', tab_pro: '成長ラボ', tab_conn: 'ポートと接続',
+        k_prog: '進捗', k_rate: '現在のペース', k_dedup: '重複防止数',
+        x_match: '文脈リプライ生成', x_reply_lbl: '↳ 返信案', btn_sim: '次の返信をシミュレート', sim_note: 'クリックで生成プレビューと右側の実行ログを確認できます',
+        tr_ai: '実測データ付き AI 検証', tr_money: '個人開発・収益化記録', tr_hot: '強い主張・時事解説', tr_meme: '開発者ネタ',
+        p1_t: 'KOL 先取りリプライ', p1_d: '注目クリエイターの新着を監視し、最初の3分以内に質の高い返信を届けます。',
+        p2_t: '自投稿のリプ回収', p2_d: '自分の投稿についたコメントを巡回し、タイムリーな返信でエンゲージメントを維持。',
+        p3_t: '制限検知・自動クールダウン', p3_d: 'X のレート制限や警告を検知すると自動で一時停止し、アカウントを守ります。',
+        p4_t: '予約投稿キュー', p4_d: 'アクティブ時間帯に合わせて自動でスケジュール投稿を行います。',
+        c_chrome: 'ローカル Chrome 直結 (9222)', c_ads: 'AdsPower ブラウザ',
+        c_port_l: 'ローカル管理ポート', c_ep_l: 'ブラウザ接続先', c_ping: '接続テスト', c_hint: '画面上から直接変更・保存可能（外部中継なし）',
+        log_title: 'リアルタイム実行ログ',
+        f_title: '毎日の X 運用を、手になじむローカルツールに。', f_desc: '怪しいクラウド代行ではなく、自分の PC 上で人間らしいペースのまま安定稼働します。',
+        b1_t: 'AdsPower 不要・ローカル Chrome / Edge にワンクリック直結', b1_d: '個人運用なら普段のブラウザをそのまま利用でき月額コストゼロ。複数アカウント時は AdsPower へ即切替可能。',
+        b1_t1: 'Chrome CDP 直結', b1_t2: 'AdsPower 複数運用',
+        b2_t: '26種類の高反応コンテンツトラック', b2_d: 'ありきたりな AI 文体を排除。実測レビュー、開発ログ、強い主張、リスト形式など反応の取れる型を内蔵。',
+        b3_t: 'SQLite WAL ミリ秒重複防止', b3_d: '複数タスクを並列実行しても同じ投稿への二重返信を完全に防止。履歴もローカルに永続保存されます。',
+        b4_t: 'Cookie は端末外に一切送信しない', b4_d: 'ライセンスサーバーも外部プロキシも不要。すべて自分の 127.0.0.1 上で完結します。',
+        b5_t: '人間らしい間隔と自動保護', b5_d: 'ランダムな閲覧・入力遅延に加え、X の制限シグナルを検知したら自動で減速・休止します。',
+        s_title: 'あなたのアカウントは、あなたの PC の中だけに。', s_desc: 'Cookie のアップロードも第三者中継もゼロ。すべてのソースコードは GitHub で公開監査可能です。',
+        s1_t: '普段使いのブラウザをそのまま活用', s1_d: 'ローカルの Chrome や AdsPower に直接接続するため、不自然なログイン場所の変動が起きません。',
+        s2_t: '127.0.0.1 で全工程が完結', s2_d: '返信、投稿、SQLite WAL 重複チェック、API キーの暗号化まで、すべてローカルディスク内で処理。',
+        s3_t: '信頼できる LLM API キーを自分で選択', s3_d: '公開ポストの本文のみを OpenAI / DeepSeek / Claude などの指定先へ送信します。',
+        s_note: '<strong>ゼロテレメトリ宣言：</strong>アクセス解析・遠隔収集サーバーなし。MIT ライセンスで誰でもコードを確認・改変できます。',
+        s_link: 'GitHub でコードを見る →',
+        d_title: '2分でローカル起動。', d_desc: '設定不要の Windows ポータブル版と、フルオープンソース版を用意しています。',
+        d1_k: 'おすすめ・解凍してすぐ使える', d1_t: 'Windows ポータブル版', d1_d: '解凍して X-Growth-Studio.exe を開くだけ。Python 不要、オフライン OCR 内蔵で即利用可能。',
+        d1_btn: 'v1.5.0 ポータブル版をダウンロード →',
+        d2_k: '開発者向け・ソースから実行', d2_t: 'GitHub からクローンして起動', d2_d: 'Windows / macOS / Linux 対応（Python 3.10+）。プロンプトやルールのカスタマイズも自由です。',
+        btn_copy: 'コピー'
       }
     };
 
+    const langOrder = ['zh', 'en', 'ja'];
     document.getElementById('langBtn').addEventListener('click', () => {
-      lang = lang === 'zh' ? 'en' : 'zh';
-      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      lang = langOrder[(langOrder.indexOf(lang) + 1) % langOrder.length];
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : (lang === 'ja' ? 'ja' : 'en');
       const d = i18n[lang];
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const k = el.getAttribute('data-i18n');

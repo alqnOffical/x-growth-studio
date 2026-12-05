@@ -6,7 +6,9 @@ Supports two connection modes configured live in Settings (SQLite):
 """
 import json
 import os
+import shutil
 import subprocess
+import time
 import urllib.request
 
 from core.config import (
@@ -72,19 +74,28 @@ def get_cdp_ws() -> str:
         target = cfg["direct_cdp_url"] or f"http://127.0.0.1:{cfg['direct_cdp_port']}"
         if target.startswith("ws://") or target.startswith("wss://"):
             return target
-        base = target.rstrip("/")
-        version_url = f"{base}/json/version"
-        try:
-            with opener.open(version_url, timeout=5) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-                ws = data.get("webSocketDebuggerUrl")
-                if not ws:
-                    raise RuntimeError("浏览器调试接口未返回 webSocketDebuggerUrl")
-                return ws
-        except Exception as e:
-            raise RuntimeError(
-                f"无法直连本地浏览器 ({version_url})，请先在「设置」点击「一键启动调试浏览器」或以 --remote-debugging-port={cfg['direct_cdp_port']} 启动 Chrome/Edge。详情: {e}"
-            )
+        candidates_base = [target.rstrip("/")]
+        port_url = f"http://127.0.0.1:{cfg['direct_cdp_port']}"
+        if port_url not in candidates_base:
+            candidates_base.append(port_url)
+        localhost_url = f"http://localhost:{cfg['direct_cdp_port']}"
+        if localhost_url not in candidates_base:
+            candidates_base.append(localhost_url)
+
+        last_err = None
+        for base in candidates_base:
+            version_url = f"{base}/json/version"
+            try:
+                with opener.open(version_url, timeout=4) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    ws = data.get("webSocketDebuggerUrl")
+                    if ws:
+                        return ws
+            except Exception as e:
+                last_err = e
+        raise RuntimeError(
+            f"无法直连本地浏览器 (http://127.0.0.1:{cfg['direct_cdp_port']}/json/version)，请先在「设置」点击「启动调试 Chrome」或以 --remote-debugging-port={cfg['direct_cdp_port']} --remote-allow-origins=* 启动 Chrome/Edge。详情: {last_err}"
+        )
 
     # Default: AdsPower Local API mode
     api_base = cfg["adspower_api_base"].rstrip("/")
@@ -119,14 +130,29 @@ def test_browser_connection() -> tuple[bool, str]:
 
 def launch_debug_browser(port: int = 9222) -> tuple[bool, str]:
     """Launch local Chrome or Edge with --remote-debugging-port so users can connect without AdsPower."""
+    port = int(port)
+    opener = _no_proxy_opener()
+    version_url = f"http://127.0.0.1:{port}/json/version"
+
+    # If debug browser is already listening on this port, reuse it immediately
+    try:
+        with opener.open(version_url, timeout=1.2) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            if data.get("webSocketDebuggerUrl"):
+                return True, f"调试版浏览器已在端口 {port} 运行并就绪，可直接测试或启动任务！"
+    except Exception:
+        pass
+
     candidates = [
         r"C:\Program Files\Google\Chrome\Application\chrome.exe",
         r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
         os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"),
         r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
         r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        shutil.which("chrome") or "",
+        shutil.which("msedge") or "",
     ]
-    exe = next((p for p in candidates if os.path.exists(p)), None)
+    exe = next((p for p in candidates if p and os.path.exists(p)), None)
     if not exe:
         return False, "未在常见路径找到 Chrome 或 Edge，请手动使用 --remote-debugging-port 参数启动浏览器。"
 
@@ -135,7 +161,8 @@ def launch_debug_browser(port: int = 9222) -> tuple[bool, str]:
 
     cmd = [
         exe,
-        f"--remote-debugging-port={int(port)}",
+        f"--remote-debugging-port={port}",
+        "--remote-allow-origins=*",
         f"--user-data-dir={profile_dir}",
         "--no-first-run",
         "--no-default-browser-check",
@@ -144,6 +171,15 @@ def launch_debug_browser(port: int = 9222) -> tuple[bool, str]:
     try:
         subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         browser_name = "Chrome" if "chrome" in exe.lower() else "Edge"
-        return True, f"已启动调试版 {browser_name} (CDP 端口 {port})，请在该窗口中登录 𝕏 后即可直接运行任务！"
+        for _ in range(12):
+            time.sleep(0.35)
+            try:
+                with opener.open(version_url, timeout=1.0) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    if data.get("webSocketDebuggerUrl"):
+                        return True, f"已启动调试版 {browser_name} (CDP 端口 {port} 已就绪)，请在该窗口登录 X 后即可运行任务！"
+            except Exception:
+                continue
+        return True, f"已启动调试版 {browser_name} (端口 {port})，请等待窗口打开后登录 X。"
     except Exception as e:
         return False, f"启动调试浏览器失败: {e}"
