@@ -3005,21 +3005,15 @@
           </div>
         </section>
 
-        <!-- UI Theme Style Switcher (Classic vs Liquid Glass) -->
-        <section class="x-section">
-          <div class="x-section-title">
-            <span>界面主题风格 (UI 切换)</span>
-            <span class="chip-mode chip-muted" id="activeUiThemeTag">液态玻璃</span>
+        <!-- Sleek UI Theme Switcher -->
+        <section class="x-section" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:700; font-size:14px; color:var(--text-strong);">界面主题风格</div>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">可在「经典原版」与「Glisse 液态玻璃」之间切换</div>
           </div>
-          <div class="ui-theme-grid">
-            <button type="button" id="uiOptClassic" class="ui-theme-opt" onclick="setUiTheme('classic', true)">
-              <span class="ui-theme-opt-title">▣ 经典原版 (Classic X)</span>
-              <span class="ui-theme-opt-desc">纯黑 #000000 底色与锐利边框，零模糊高性能原版布局</span>
-            </button>
-            <button type="button" id="uiOptGlass" class="ui-theme-opt" onclick="setUiTheme('glass', true)">
-              <span class="ui-theme-opt-title">◈ 液态玻璃 (Liquid Glass)</span>
-              <span class="ui-theme-opt-desc">通透毛玻璃折射、高光边缘与柔和背景光晕</span>
-            </button>
+          <div style="display:inline-flex; gap:6px; padding:4px; border-radius:9999px; background:rgba(255,255,255,0.06); border:1px solid var(--border);">
+            <button type="button" id="uiOptClassic" class="x-btn x-btn-sm x-btn-primary" onclick="setUiTheme('classic', true)" style="border-radius:9999px; padding:5px 14px;">经典原版</button>
+            <button type="button" id="uiOptGlass" class="x-btn x-btn-sm" onclick="setUiTheme('glass', true)" style="border-radius:9999px; padding:5px 14px; background:transparent; border-color:transparent;">液态玻璃 (Glisse)</button>
           </div>
         </section>
 
