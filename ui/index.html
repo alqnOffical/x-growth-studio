@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@118,500;118,700;118,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/glisse.css">
   <style>
     :root {
       --bg: #000000;
@@ -1589,106 +1590,127 @@
        DUAL UI THEME: CLASSIC (ORIGINAL) VS GLISSE LIQUID GLASS ([data-ui="glass"])
        =================================================================== */
     html[data-ui="glass"] {
-      --lg-glass: rgba(28, 31, 40, 0.56);
+      --lg-glass: rgba(16, 23, 36, 0.56);
       --lg-glass-clear: rgba(255, 255, 255, 0.06);
-      --lg-edge: rgba(255, 255, 255, 0.16);
+      --lg-edge: rgba(155, 215, 255, 0.20);
       --lg-ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     html[data-ui="glass"] body {
       background:
-        radial-gradient(ellipse 65% 50% at 14% 8%, rgba(29, 155, 240, 0.20) 0%, transparent 60%),
-        radial-gradient(ellipse 55% 45% at 88% 82%, rgba(56, 189, 248, 0.16) 0%, rgba(124, 58, 237, 0.10) 40%, transparent 70%),
-        radial-gradient(ellipse 45% 40% at 52% 45%, rgba(0, 186, 124, 0.06) 0%, transparent 65%),
-        #04060a;
+        radial-gradient(ellipse 68% 55% at 16% 6%, rgba(29, 155, 240, 0.32) 0%, rgba(14, 116, 144, 0.14) 38%, transparent 66%),
+        radial-gradient(ellipse 55% 48% at 88% 85%, rgba(56, 189, 248, 0.18) 0%, rgba(99, 102, 241, 0.10) 42%, transparent 70%),
+        #050911;
       background-attachment: fixed;
     }
+    html[data-ui="glass"] .x-shell {
+      gap: 14px;
+      padding: 12px 14px;
+    }
     html[data-ui="glass"] .x-sidebar {
-      margin: 12px 0 12px 12px;
+      margin: 0;
       height: calc(100vh - 24px);
       top: 12px;
-      border-radius: 26px;
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.085) 0%, rgba(22, 25, 34, 0.58) 45%, rgba(16, 18, 25, 0.68) 100%);
-      backdrop-filter: blur(26px) saturate(185%);
-      -webkit-backdrop-filter: blur(26px) saturate(185%);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 18px 44px rgba(0, 0, 0, 0.42);
+      border-radius: 24px;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.09) 0%, rgba(16, 23, 36, 0.62) 48%, rgba(10, 15, 24, 0.74) 100%);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--lg-edge);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 18px 46px rgba(0, 0, 0, 0.45);
     }
     html[data-ui="glass"] .x-main {
       border-left: none;
       border-right: none;
     }
     html[data-ui="glass"] .x-header {
-      margin: 12px 18px 4px;
+      margin: 0 0 12px;
       border-radius: 22px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(20, 23, 31, 0.56) 100%);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 12px 32px rgba(0, 0, 0, 0.32);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(15, 22, 34, 0.60) 100%);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid var(--lg-edge);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 12px 32px rgba(0, 0, 0, 0.34);
     }
     html[data-ui="glass"] .x-section {
-      margin: 14px 18px;
+      margin: 0 0 14px;
       padding: 20px 22px;
-      border-radius: 24px;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.07) 0%, rgba(24, 27, 36, 0.46) 55%, rgba(16, 18, 24, 0.58) 100%);
-      backdrop-filter: blur(20px) saturate(170%);
-      -webkit-backdrop-filter: blur(20px) saturate(170%);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.17), 0 12px 30px rgba(0, 0, 0, 0.28);
+      border-radius: 22px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.075) 0%, rgba(16, 23, 36, 0.54) 55%, rgba(10, 15, 24, 0.66) 100%);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--lg-edge);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 14px 34px rgba(0, 0, 0, 0.32);
       transition: transform 0.35s var(--lg-ease), border-color 0.28s ease, box-shadow 0.35s ease;
     }
+    html[data-ui="glass"] .x-rail {
+      padding: 0;
+      gap: 14px;
+    }
+    html[data-ui="glass"] .x-rail-card,
     html[data-ui="glass"] .metric-cell,
     html[data-ui="glass"] .x-info-bar,
     html[data-ui="glass"] .x-account-card,
     html[data-ui="glass"] .x-list-card,
     html[data-ui="glass"] .modal-box {
-      border-radius: 20px;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(24, 27, 36, 0.56) 100%);
-      backdrop-filter: blur(22px) saturate(175%);
-      -webkit-backdrop-filter: blur(22px) saturate(175%);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.19), 0 12px 32px rgba(0, 0, 0, 0.32);
+      border-radius: 22px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(16, 23, 36, 0.58) 100%);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--lg-edge);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 32px rgba(0, 0, 0, 0.34);
       transition: transform 0.34s var(--lg-ease), border-color 0.25s ease, background 0.25s ease;
     }
     html[data-ui="glass"] .metric-cell:hover,
     html[data-ui="glass"] .x-list-card:hover {
       transform: translateY(-2px);
-      border-color: rgba(255, 255, 255, 0.24);
+      border-color: rgba(155, 215, 255, 0.34);
     }
     html[data-ui="glass"] .x-nav-item {
       border-radius: 9999px;
-      transition: transform 0.24s var(--lg-ease), background 0.24s ease, border-color 0.24s ease;
+      transition: transform 0.24s var(--lg-ease), background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
     }
     html[data-ui="glass"] .x-nav-item:hover {
       background: rgba(255, 255, 255, 0.09);
       transform: translateX(2px);
     }
     html[data-ui="glass"] .x-nav-item.active {
-      background: linear-gradient(180deg, rgba(29, 155, 240, 0.28), rgba(29, 155, 240, 0.16));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 6px 18px rgba(29, 155, 240, 0.18);
-      border: 1px solid rgba(96, 213, 255, 0.34);
+      background: radial-gradient(ellipse at 50% 0%, rgba(125, 211, 252, 0.26), rgba(29, 155, 240, 0.14) 75%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 4px 20px rgba(29, 155, 240, 0.22);
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      color: #fff;
     }
     html[data-ui="glass"] .x-btn {
       border-radius: 9999px;
       transition: transform 0.22s var(--lg-ease), background 0.22s ease, box-shadow 0.22s ease, filter 0.2s ease;
     }
     html[data-ui="glass"] .x-btn:active { transform: scale(0.96); }
-    html[data-ui="glass"] .x-btn:not(.x-btn-primary):not(.x-btn-danger) {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
-      border-color: rgba(255, 255, 255, 0.18);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 4px 14px rgba(0, 0, 0, 0.22);
+    html[data-ui="glass"] .x-btn-primary {
+      background: linear-gradient(180deg, #38bdf8 0%, #1d9bf0 100%);
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 6px 20px rgba(29, 155, 240, 0.35);
     }
-    html[data-ui="glass"] .x-btn:not(.x-btn-primary):not(.x-btn-danger):hover {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
-      border-color: rgba(255, 255, 255, 0.28);
+    html[data-ui="glass"] .x-btn:not(.x-btn-primary):not(.x-btn-danger):not(.x-btn-danger-outline) {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px rgba(0, 0, 0, 0.24);
+    }
+    html[data-ui="glass"] .x-btn:not(.x-btn-primary):not(.x-btn-danger):not(.x-btn-danger-outline):hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.07));
+      border-color: rgba(255, 255, 255, 0.30);
+    }
+    html[data-ui="glass"] .x-btn-danger,
+    html[data-ui="glass"] .x-btn-danger-outline {
+      background: linear-gradient(180deg, rgba(244, 33, 46, 0.20), rgba(244, 33, 46, 0.09));
+      border: 1px solid rgba(244, 33, 46, 0.42);
+      color: #ff6b74;
+      box-shadow: inset 0 1px 0 rgba(255, 180, 185, 0.20);
     }
     html[data-ui="glass"] input:not([type="checkbox"]):not([type="radio"]),
     html[data-ui="glass"] textarea,
     html[data-ui="glass"] select {
       border-radius: 14px;
-      background: rgba(10, 12, 18, 0.56);
+      background: rgba(7, 11, 18, 0.62);
       border-color: rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.42);
       transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
     }
     html[data-ui="glass"] .view-page.active {
@@ -1709,11 +1731,12 @@
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
     @media (max-width: 980px) {
+      html[data-ui="glass"] .x-shell { padding: 0; gap: 0; }
       html[data-ui="glass"] .x-sidebar {
         margin: 0; height: auto; top: auto; border-radius: 22px 22px 0 0;
       }
-      html[data-ui="glass"] .x-header { margin: 8px 10px 4px; }
-      html[data-ui="glass"] .x-section { margin: 10px; padding: 16px; border-radius: 20px; }
+      html[data-ui="glass"] .x-header { margin: 8px 10px 8px; }
+      html[data-ui="glass"] .x-section { margin: 0 10px 10px; padding: 16px; border-radius: 20px; }
     }
     .ui-theme-grid {
       display: grid;
@@ -5462,6 +5485,7 @@
     function setUiTheme(mode, notify = false) {
       const m = mode === 'classic' ? 'classic' : 'glass';
       document.documentElement.dataset.ui = m;
+      document.documentElement.setAttribute('data-theme', 'dark');
       try { localStorage.setItem('xg_ui_theme', m); } catch (e) {}
       const optC = document.getElementById('uiOptClassic');
       const optG = document.getElementById('uiOptGlass');
