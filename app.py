@@ -48,6 +48,7 @@ from core.schedule_manager import schedule_manager
 from core.thinker import ContextualThinker
 
 UI_INDEX_PATH = os.path.join(BASE_DIR, "ui", "index.html")
+UI_CLASSIC_PATH = os.path.join(BASE_DIR, "ui", "classic.html")
 SERVER_INSTANCE = None
 
 
@@ -77,7 +78,12 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         if parsed.path in ("/", "/index.html"):
-            with open(UI_INDEX_PATH, "rb") as f:
+            cookie_hdr = self.headers.get("Cookie", "")
+            use_classic = ("ui=classic" in (parsed.query or "")) or (
+                "ui=glass" not in (parsed.query or "") and "xg_ui=classic" in cookie_hdr
+            )
+            target_path = UI_CLASSIC_PATH if (use_classic and os.path.exists(UI_CLASSIC_PATH)) else UI_INDEX_PATH
+            with open(target_path, "rb") as f:
                 content = f.read()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
