@@ -1687,8 +1687,13 @@
         <div class="x-avatar"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:#fff;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></div>
         <div style="flex: 1;">
           <textarea id="quickComposeText" class="x-composer-textarea" rows="4" placeholder="有什么新鲜事？！" oninput="updateQuickComposeCount()"></textarea>
+          <input type="file" id="quickMediaInput" accept=".png,.jpg,.jpeg,.webp,.gif" multiple style="display:none" onchange="handleMediaFiles('quick', this.files)" />
+          <div id="quickMediaPreview" style="display:none; grid-template-columns:repeat(4,1fr); gap:8px; margin:8px 0;"></div>
           <div class="x-composer-toolbar">
-            <span id="quickComposeCount" style="font-size: 12px; color: var(--muted);">0 / 280 字</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button class="x-btn x-btn-sm" type="button" onclick="document.getElementById('quickMediaInput').click()">🖼️ 配图 (<span id="quickMediaCount">0</span>/4)</button>
+              <span id="quickComposeCount" style="font-size: 12px; color: var(--muted);">0 / 280 字</span>
+            </div>
             <div style="display: flex; gap: 8px;">
               <button class="x-btn x-btn-sm" onclick="quickAddToQueue()">加入待发队列</button>
               <button class="x-btn x-btn-primary x-btn-sm" style="padding: 8px 18px;" onclick="quickPublishNow()">发布推文</button>
@@ -2001,13 +2006,16 @@
         </section>
 
         <!-- Authentic X Inline Composer -->
-        <section class="x-composer">
+        <section class="x-composer" ondragover="event.preventDefault()" ondrop="event.preventDefault(); handleMediaFiles('main', event.dataTransfer.files)">
           <div class="x-avatar"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:#fff;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></div>
           <div class="x-composer-body">
-            <textarea id="manualPostContent" class="x-composer-textarea" rows="3" placeholder="有什么新鲜事？！输入推文正文，或点击「AI 构思文案」自动写稿..." oninput="updateMainComposeCount()"></textarea>
+            <textarea id="manualPostContent" class="x-composer-textarea" rows="3" placeholder="有什么新鲜事？！输入推文正文（支持拖拽图片到此处），或点击「AI 构思文案」自动写稿..." oninput="updateMainComposeCount()"></textarea>
+            <input type="file" id="mainMediaInput" accept=".png,.jpg,.jpeg,.webp,.gif" multiple style="display:none" onchange="handleMediaFiles('main', this.files)" />
+            <div id="mainMediaPreview" style="display:none; grid-template-columns:repeat(4,1fr); gap:8px; margin:8px 0 4px;"></div>
             <div class="x-composer-toolbar">
               <div class="x-char-ring-wrap">
                 <button class="x-btn x-btn-sm" style="color: var(--x-blue); border-color: rgba(29, 155, 240, 0.35);" onclick="generatePostCopy()">✨ AI 构思文案</button>
+                <button class="x-btn x-btn-sm" type="button" onclick="document.getElementById('mainMediaInput').click()">🖼️ 添加图片 (<span id="mainMediaCount">0</span>/4)</button>
                 <span id="mainComposeCount">0 / 280 字</span>
               </div>
               <div style="display: flex; gap: 8px;">
@@ -2132,8 +2140,13 @@
             <span>待发推文队列</span>
             <button class="x-btn x-btn-xs x-btn-danger-outline" onclick="clearPostQueue()">清空队列</button>
           </div>
-          <div id="postQueueList" style="border: 1px solid var(--border); border-radius: 12px; max-height: 180px; overflow-y: auto; background: rgba(10, 13, 19, 0.7);">
+          <div id="postQueueList" style="border: 1px solid var(--border); border-radius: 12px; max-height: 180px; overflow-y: auto; background: rgba(10, 13, 19, 0.7); margin-bottom: 12px;">
             <div style="color: var(--muted); font-size: 12px; text-align: center; padding: 14px;">队列为空，启动引擎将全自动构思发帖</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:rgba(10,13,19,0.5);">
+            <span style="font-size:12px; color:var(--muted); white-space:nowrap;">🖼️ 自动配图素材目录（可选）</span>
+            <input id="autoMediaDirInput" type="text" class="x-input" style="flex:1; min-width:180px; padding:6px 10px; font-size:12px;" placeholder="例如 E:\x_images（AI 自动发帖时随机抽取未用配图）" />
+            <button class="x-btn x-btn-xs" type="button" onclick="saveAutoMediaDir()">保存目录</button>
           </div>
         </section>
 
@@ -3249,12 +3262,69 @@
         showToast('生成文案失败，请检查 API 配置', 'error');
       }
     }
+    const postMediaState = { main: [], quick: [] };
+    function renderMediaPreview(scope) {
+      const box = document.getElementById(scope === 'quick' ? 'quickMediaPreview' : 'mainMediaPreview');
+      const cnt = document.getElementById(scope === 'quick' ? 'quickMediaCount' : 'mainMediaCount');
+      const list = postMediaState[scope] || [];
+      if (cnt) cnt.textContent = String(list.length);
+      if (!box) return;
+      if (list.length === 0) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      box.style.display = 'grid';
+      box.innerHTML = list.map((m, idx) => `
+        <div style="position:relative; border-radius:10px; overflow:hidden; border:1px solid var(--border); height:72px; background:#0d0e10;">
+          <img src="${m.url}" style="width:100%; height:100%; object-fit:cover; display:block;" />
+          <button type="button" onclick="removeMediaItem('${scope}', ${idx})" style="position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:9999px; background:rgba(0,0,0,0.75); color:#fff; border:1px solid rgba(255,255,255,0.2); font-size:11px; line-height:1; cursor:pointer;">✕</button>
+        </div>
+      `).join('');
+    }
+    function removeMediaItem(scope, idx) {
+      postMediaState[scope].splice(idx, 1);
+      renderMediaPreview(scope);
+    }
+    async function handleMediaFiles(scope, fileList) {
+      if (!fileList || fileList.length === 0) return;
+      const cur = postMediaState[scope];
+      for (const file of Array.from(fileList)) {
+        if (cur.length >= 4) {
+          showToast('每条推文最多只能附带 4 张图片', 'warn');
+          break;
+        }
+        const b64 = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(file);
+        });
+        const res = await apiCall('/api/post/upload_media', 'POST', { filename: file.name, data_base64: b64 });
+        if (res.ok) {
+          cur.push({ path: res.path, url: res.url, name: res.name });
+        } else {
+          showToast(res.message || '图片上传失败', 'error');
+        }
+      }
+      const inp = document.getElementById(scope === 'quick' ? 'quickMediaInput' : 'mainMediaInput');
+      if (inp) inp.value = '';
+      renderMediaPreview(scope);
+    }
+    async function saveAutoMediaDir() {
+      const folder = (document.getElementById('autoMediaDirInput')?.value || '').trim();
+      const res = await apiCall('/api/post/auto_media', 'POST', { folder });
+      showToast(res.message || (res.ok ? '已保存' : '保存失败'), res.ok ? 'success' : 'error');
+    }
+
     async function quickAddToQueue() {
       const content = document.getElementById('quickComposeText').value.trim();
-      if (!content) return showToast('推文内容不能为空', 'warn');
-      const res = await apiCall('/api/post/queue/add', 'POST', { content, topic: getEffectivePostTopic() });
+      const media_paths = postMediaState.quick.map(m => m.path);
+      if (!content && media_paths.length === 0) return showToast('推文内容和配图不能同时为空', 'warn');
+      const res = await apiCall('/api/post/queue/add', 'POST', { content, topic: getEffectivePostTopic(), media_paths });
       if (res.ok) {
         document.getElementById('quickComposeText').value = '';
+        postMediaState.quick = [];
+        renderMediaPreview('quick');
         updateQuickComposeCount();
         closeQuickCompose();
         showToast('已加入待发推文队列', 'success');
@@ -3263,13 +3333,16 @@
     }
     async function quickPublishNow() {
       const content = document.getElementById('quickComposeText').value.trim();
-      if (!content) return showToast('请输入或先生成推文正文', 'warn');
-      const ok = await xConfirm('立即发布推文', '确认立即在已连接的 AdsPower 窗口中发布这条推文？', '立即发布', false);
+      const media_paths = postMediaState.quick.map(m => m.path);
+      if (!content && media_paths.length === 0) return showToast('请输入或先生成推文正文', 'warn');
+      const ok = await xConfirm('立即发布推文', '确认立即在已连接的浏览器窗口中发布这条推文？', '立即发布', false);
       if (!ok) return;
-      const res = await apiCall('/api/post/publish_now', 'POST', { content, topic: getEffectivePostTopic() });
+      const res = await apiCall('/api/post/publish_now', 'POST', { content, topic: getEffectivePostTopic(), media_paths });
       showToast(res.message || (res.ok ? '已发送发布指令' : '发布失败'), res.ok ? 'success' : 'error');
       if (res.ok) {
         document.getElementById('quickComposeText').value = '';
+        postMediaState.quick = [];
+        renderMediaPreview('quick');
         updateQuickComposeCount();
         closeQuickCompose();
         pollState();
@@ -3636,12 +3709,15 @@
     async function publishPostNow() {
       const content = document.getElementById('manualPostContent').value.trim();
       const topic = getEffectivePostTopic();
-      if (!content) return showToast('请输入或先生成推文正文', 'warn');
-      if (await xConfirm('立即发布推文', '确认立即在已连接的 AdsPower 窗口中发布这条推文？', '立即发布', false)) {
-        const res = await apiCall('/api/post/publish_now', 'POST', { content, topic });
+      const media_paths = postMediaState.main.map(m => m.path);
+      if (!content && media_paths.length === 0) return showToast('请输入或先生成推文正文', 'warn');
+      if (await xConfirm('立即发布推文', '确认立即在已连接的浏览器窗口中发布这条推文？', '立即发布', false)) {
+        const res = await apiCall('/api/post/publish_now', 'POST', { content, topic, media_paths });
         showToast(res.message, res.ok ? 'success' : 'error');
         if (res.ok) {
           document.getElementById('manualPostContent').value = '';
+          postMediaState.main = [];
+          renderMediaPreview('main');
           updateMainComposeCount();
           pollState();
         }
@@ -3650,10 +3726,13 @@
     async function addToPostQueue() {
       const content = document.getElementById('manualPostContent').value.trim();
       const topic = getEffectivePostTopic();
-      if (!content) return showToast('推文内容不能为空', 'warn');
-      const res = await apiCall('/api/post/queue/add', 'POST', { content, topic });
+      const media_paths = postMediaState.main.map(m => m.path);
+      if (!content && media_paths.length === 0) return showToast('推文内容和配图不能同时为空', 'warn');
+      const res = await apiCall('/api/post/queue/add', 'POST', { content, topic, media_paths });
       if (res.ok) {
         document.getElementById('manualPostContent').value = '';
+        postMediaState.main = [];
+        renderMediaPreview('main');
         updateMainComposeCount();
         showToast('已加入待发推文队列', 'success');
         pollState();
@@ -4168,13 +4247,20 @@
           if (q.length === 0) {
             qList.innerHTML = '<div style="color:var(--muted); font-size:12px; text-align:center; padding:14px;">待发队列为空，启动引擎将全自动构思发帖</div>';
           } else {
-            qList.innerHTML = q.map(it => `
+            qList.innerHTML = q.map(it => {
+              const mBadge = (it.media_paths && it.media_paths.length) ? `<span style="color:var(--x-blue); margin-right:6px;">[🖼️ ${it.media_paths.length}图]</span>` : '';
+              return `
               <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border-bottom:1px solid var(--border-subtle); font-size:12px; gap:10px;">
-                <span style="color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">#${it.id} [${escapeHtml(it.topic || '自定义')}] ${escapeHtml(it.content)}</span>
+                <span style="color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">#${it.id} [${escapeHtml(it.topic || '自定义')}] ${mBadge}${escapeHtml(it.content)}</span>
                 <button class="x-btn x-btn-xs x-btn-danger-outline" onclick="deleteQueueItem(${it.id})">删除</button>
               </div>
-            `).join('');
+            `;
+            }).join('');
           }
+        }
+        const autoDirInp = document.getElementById('autoMediaDirInput');
+        if (autoDirInp && document.activeElement !== autoDirInp && typeof data.post_auto_media_dir === 'string') {
+          autoDirInp.value = data.post_auto_media_dir;
         }
 
         const phBody = document.getElementById('postHistoryBody');

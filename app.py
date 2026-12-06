@@ -102,6 +102,28 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                 self.wfile.write(content)
                 return
 
+        if parsed.path.startswith("/api/post/media/"):
+            rel_name = os.path.basename(parsed.path)
+            media_path = os.path.join(BASE_DIR, "media_uploads", rel_name)
+            if os.path.isfile(media_path):
+                ext = os.path.splitext(rel_name)[1].lower()
+                ctype = {
+                    ".png": "image/png",
+                    ".jpg": "image/jpeg",
+                    ".jpeg": "image/jpeg",
+                    ".webp": "image/webp",
+                    ".gif": "image/gif",
+                }.get(ext, "application/octet-stream")
+                with open(media_path, "rb") as f:
+                    content = f.read()
+                self.send_response(200)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(content)))
+                self.send_header("Cache-Control", "public, max-age=3600")
+                self.end_headers()
+                self.wfile.write(content)
+                return
+
         if parsed.path == "/api/status":
             self._send_json({
                 "status": worker.get_status(),
@@ -116,6 +138,7 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                 "notif_history": db.get_recent_history(limit=50, module_type="notifier"),
                 "profile_history": db.get_recent_history(limit=50, module_type="profile_replier"),
                 "post_queue": db.get_post_queue(status="pending"),
+                "post_auto_media_dir": db.get_setting("post_auto_media_dir", ""),
                 "logs": db.get_recent_logs(limit=80),
                 "learned_count": db.get_learned_count(),
                 "think_mode": db.get_setting("think_mode", "local")
@@ -383,13 +406,59 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self._send_json({"ok": ok, "turbo": post_worker.turbo_mode, "message": msg})
             return
 
+        if parsed.path == "/api/post/upload_media":
+            import base64
+            import uuid
+            filename = os.path.basename(str(body.get("filename", "image.png")))
+            ext = os.path.splitext(filename)[1].lower()
+            if ext not in (".png", ".jpg", ".jpeg", ".webp", ".gif"):
+                self._send_json({"ok": False, "message": "仅支持 png / jpg / jpeg / webp / gif 格式图片"})
+                return
+            raw_b64 = str(body.get("data_base64", "")).strip()
+            if "," in raw_b64 and raw_b64.startswith("data:"):
+                raw_b64 = raw_b64.split(",", 1)[1]
+            try:
+                img_bytes = base64.b64decode(raw_b64)
+            except Exception:
+                self._send_json({"ok": False, "message": "图片 Base64 解析失败"})
+                return
+            if not img_bytes or len(img_bytes) > 15 * 1024 * 1024:
+                self._send_json({"ok": False, "message": "图片不能为空且单张不超过 15MB"})
+                return
+            media_dir = os.path.join(BASE_DIR, "media_uploads")
+            os.makedirs(media_dir, exist_ok=True)
+            saved_name = f"{int(time.time())}_{uuid.uuid4().hex[:8]}{ext}"
+            saved_path = os.path.join(media_dir, saved_name)
+            with open(saved_path, "wb") as f:
+                f.write(img_bytes)
+            self._send_json({
+                "ok": True,
+                "path": saved_path,
+                "url": f"/api/post/media/{saved_name}",
+                "name": saved_name
+            })
+            return
+
+        if parsed.path == "/api/post/auto_media":
+            folder = str(body.get("folder", "")).strip()
+            if folder and not os.path.isdir(folder):
+                self._send_json({"ok": False, "message": f"目录不存在: {folder}"})
+                return
+            db.set_setting("post_auto_media_dir", folder)
+            db.log("INFO", f"[发帖模块] 自动配图素材目录已更新: {folder or '已清空'}")
+            self._send_json({"ok": True, "folder": folder, "message": "自动配图目录已保存"})
+            return
+
         if parsed.path == "/api/post/publish_now":
             content = body.get("content", "").strip()
             topic = body.get("topic", "").strip()
-            if not content:
-                self._send_json({"ok": False, "message": "推文内容不能为空"})
+            media_paths = body.get("media_paths") or []
+            if not isinstance(media_paths, list):
+                media_paths = []
+            if not content and not media_paths:
+                self._send_json({"ok": False, "message": "推文内容和配图不能同时为空"})
                 return
-            ok, msg = post_worker.publish_single_post(content, topic)
+            ok, msg = post_worker.publish_single_post(content, topic, media_paths=media_paths[:4])
             self._send_json({"ok": ok, "message": msg})
             return
 
@@ -402,11 +471,14 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         if parsed.path == "/api/post/queue/add":
             content = body.get("content", "").strip()
             topic = body.get("topic", "").strip()
-            if not content:
-                self._send_json({"ok": False, "message": "待发内容不能为空"})
+            media_paths = body.get("media_paths") or []
+            if not isinstance(media_paths, list):
+                media_paths = []
+            if not content and not media_paths:
+                self._send_json({"ok": False, "message": "待发内容和配图不能同时为空"})
                 return
-            qid = db.add_to_post_queue(content, topic)
-            db.log("INFO", f"[发帖模块] 已将推文加入待发队列 #{qid}")
+            qid = db.add_to_post_queue(content, topic, media_paths=media_paths[:4])
+            db.log("INFO", f"[发帖模块] 已将推文加入待发队列 #{qid}" + (f" (附带 {min(4, len(media_paths))} 张图)" if media_paths else ""))
             self._send_json({"ok": True, "id": qid, "message": "已加入发帖队列"})
             return
 

@@ -6,9 +6,11 @@ Handles:
 - Human-like typing, modal opening, send button click, and confirmation
 - Dedicated SQLite metrics and persistence
 """
+import os
 import time
 import random
 import threading
+import json
 from playwright.sync_api import sync_playwright
 
 from core.config import ADSPOWER_API_BASE, ADSPOWER_API_KEY, DEFAULT_PROFILE_ID
@@ -139,8 +141,56 @@ class PostWorker:
             except Exception:
                 return False
 
-    def publish_single_post(self, content: str, topic: str = "") -> tuple[bool, str]:
-        """Directly publish a single tweet right now via CDP."""
+    def _attach_media(self, page, media_paths: list[str] | None) -> tuple[bool, str]:
+        """Attach up to 4 local images/GIFs via X's hidden fileInput and wait for preview upload."""
+        valid_paths = [p for p in (media_paths or []) if p and os.path.isfile(p)][:4]
+        if not valid_paths:
+            return True, ""
+        try:
+            file_input = page.locator("input[data-testid='fileInput'], input[type='file'][accept*='image']").first
+            if not file_input or file_input.count() == 0:
+                return False, "未能定位到推文图片上传控件 (fileInput)"
+            file_input.set_input_files(valid_paths)
+            # Wait for attachment preview & send button enabled (GIF/large images can take a few seconds)
+            for _ in range(24):
+                time.sleep(0.5)
+                att = page.locator("div[data-testid='attachments']").first
+                send_btn = page.locator("button[data-testid='tweetButton'], button[data-testid='tweetButtonInline']").first
+                if att.count() > 0 and att.is_visible() and send_btn.count() > 0 and send_btn.is_enabled():
+                    db.log("INFO", f"[发帖模块] 已附加 {len(valid_paths)} 张配图并加载完成")
+                    return True, ""
+            return True, ""
+        except Exception as e:
+            return False, f"附加配图失败: {e}"
+
+    def _pick_auto_media(self) -> list[str]:
+        """Pick 1 random unused image from configured local media folder (optional)."""
+        folder = (db.get_setting("post_auto_media_dir", "") or "").strip()
+        if not folder or not os.path.isdir(folder):
+            return []
+        exts = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+        files = [
+            os.path.join(folder, name)
+            for name in os.listdir(folder)
+            if os.path.splitext(name)[1].lower() in exts and os.path.isfile(os.path.join(folder, name))
+        ]
+        if not files:
+            return []
+        try:
+            used = set(json.loads(db.get_setting("used_auto_media", "[]") or "[]"))
+        except Exception:
+            used = set()
+        unused = [f for f in files if f not in used]
+        if not unused:
+            used.clear()
+            unused = files
+        chosen = random.choice(unused)
+        used.add(chosen)
+        db.set_setting("used_auto_media", json.dumps(list(used)[-500:], ensure_ascii=False))
+        return [chosen]
+
+    def publish_single_post(self, content: str, topic: str = "", media_paths: list[str] | None = None) -> tuple[bool, str]:
+        """Directly publish a single tweet (with optional up to 4 images) right now via CDP."""
         try:
             ws = self._get_cdp_ws()
         except Exception as e:
@@ -172,6 +222,11 @@ class PostWorker:
                 time.sleep(0.2)
                 self._human_type(page, content)
                 time.sleep(0.6)
+
+                if media_paths:
+                    ok_m, msg_m = self._attach_media(page, media_paths)
+                    if not ok_m:
+                        return False, msg_m
 
                 # Click send
                 send_btn = page.locator("button[data-testid='tweetButton'], button[data-testid='tweetButtonInline']").first
@@ -312,11 +367,13 @@ class PostWorker:
                         qid = item["id"]
                         content = item["content"]
                         topic_cat = item["topic"] or "队列指定发帖"
+                        media_paths = item.get("media_paths") or []
                     else:
                         # Generate from AI Thinker
                         self.current_post["step"] = f"正在构思主题【{self.topic}】的高互动推文..."
                         topic_cat, content = ContextualThinker.generate_original_post(self.topic)
                         qid = None
+                        media_paths = self._pick_auto_media()
 
                     self.current_post["topic"] = topic_cat
                     self.current_post["content"] = content
@@ -363,6 +420,11 @@ class PostWorker:
                         time.sleep(0.2)
                         self._human_type(page, content)
                         time.sleep(0.6)
+
+                        if media_paths:
+                            ok_m, msg_m = self._attach_media(page, media_paths)
+                            if not ok_m:
+                                db.log("WARN", f"[发帖模块] {msg_m}")
 
                         send_btn = page.locator("button[data-testid='tweetButton'], button[data-testid='tweetButtonInline']").first
                         if send_btn.count() > 0 and send_btn.is_visible() and send_btn.is_enabled():

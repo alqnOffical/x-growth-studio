@@ -7,6 +7,7 @@ Stores:
 - Runtime logs & deletion
 - Application settings
 """
+import json
 import sqlite3
 import time
 import threading
@@ -71,11 +72,16 @@ class Database:
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     content TEXT NOT NULL,
                     topic TEXT DEFAULT '',
+                    media_paths TEXT DEFAULT '[]',
                     status TEXT DEFAULT 'pending',
                     created_at REAL,
                     posted_at REAL DEFAULT 0
                 )
             """)
+            try:
+                cur.execute("ALTER TABLE post_queue ADD COLUMN media_paths TEXT DEFAULT '[]'")
+            except Exception:
+                pass
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS runtime_logs (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -413,14 +419,15 @@ class Database:
             return rows
 
     # --- Post Queue Management ---
-    def add_to_post_queue(self, content: str, topic: str = "") -> int:
+    def add_to_post_queue(self, content: str, topic: str = "", media_paths: list[str] | None = None) -> int:
+        clean_media = [str(p).strip() for p in (media_paths or []) if str(p).strip()][:4]
         with self._lock:
             conn = self._get_conn()
             cur = conn.cursor()
             cur.execute("""
-                INSERT INTO post_queue (content, topic, status, created_at)
-                VALUES (?, ?, 'pending', ?)
-            """, (content.strip(), topic.strip(), time.time()))
+                INSERT INTO post_queue (content, topic, media_paths, status, created_at)
+                VALUES (?, ?, ?, 'pending', ?)
+            """, (content.strip(), topic.strip(), json.dumps(clean_media, ensure_ascii=False), time.time()))
             qid = cur.lastrowid
             conn.commit()
             conn.close()
@@ -431,10 +438,19 @@ class Database:
             conn = self._get_conn()
             cur = conn.cursor()
             if status:
-                cur.execute("SELECT id, content, topic, status, created_at, posted_at FROM post_queue WHERE status = ? ORDER BY id ASC", (status,))
+                cur.execute("SELECT id, content, topic, COALESCE(media_paths, '[]') AS media_paths, status, created_at, posted_at FROM post_queue WHERE status = ? ORDER BY id ASC", (status,))
             else:
-                cur.execute("SELECT id, content, topic, status, created_at, posted_at FROM post_queue ORDER BY id DESC")
-            rows = [dict(r) for r in cur.fetchall()]
+                cur.execute("SELECT id, content, topic, COALESCE(media_paths, '[]') AS media_paths, status, created_at, posted_at FROM post_queue ORDER BY id DESC")
+            rows = []
+            for r in cur.fetchall():
+                item = dict(r)
+                try:
+                    item["media_paths"] = json.loads(item.get("media_paths") or "[]")
+                    if not isinstance(item["media_paths"], list):
+                        item["media_paths"] = []
+                except Exception:
+                    item["media_paths"] = []
+                rows.append(item)
             conn.close()
             return rows
 
