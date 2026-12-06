@@ -1586,57 +1586,134 @@
     }
 
     /* ===================================================================
-       DUAL UI THEME: CLASSIC (ORIGINAL) VS LIQUID GLASS ([data-ui="glass"])
+       DUAL UI THEME: CLASSIC (ORIGINAL) VS GLISSE LIQUID GLASS ([data-ui="glass"])
        =================================================================== */
+    html[data-ui="glass"] {
+      --lg-glass: rgba(28, 31, 40, 0.56);
+      --lg-glass-clear: rgba(255, 255, 255, 0.06);
+      --lg-edge: rgba(255, 255, 255, 0.16);
+      --lg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
     html[data-ui="glass"] body {
       background:
-        radial-gradient(circle at 12% 10%, rgba(29, 155, 240, 0.15) 0%, transparent 42%),
-        radial-gradient(circle at 88% 85%, rgba(56, 189, 248, 0.12) 0%, rgba(124, 58, 237, 0.08) 28%, transparent 55%),
-        #05070b;
+        radial-gradient(ellipse 65% 50% at 14% 8%, rgba(29, 155, 240, 0.20) 0%, transparent 60%),
+        radial-gradient(ellipse 55% 45% at 88% 82%, rgba(56, 189, 248, 0.16) 0%, rgba(124, 58, 237, 0.10) 40%, transparent 70%),
+        radial-gradient(ellipse 45% 40% at 52% 45%, rgba(0, 186, 124, 0.06) 0%, transparent 65%),
+        #04060a;
       background-attachment: fixed;
     }
-    html[data-ui="glass"] .x-sidebar,
+    html[data-ui="glass"] .x-sidebar {
+      margin: 12px 0 12px 12px;
+      height: calc(100vh - 24px);
+      top: 12px;
+      border-radius: 26px;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.085) 0%, rgba(22, 25, 34, 0.58) 45%, rgba(16, 18, 25, 0.68) 100%);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 18px 44px rgba(0, 0, 0, 0.42);
+    }
+    html[data-ui="glass"] .x-main {
+      border-left: none;
+      border-right: none;
+    }
     html[data-ui="glass"] .x-header {
-      background: rgba(16, 18, 24, 0.56);
-      backdrop-filter: blur(20px) saturate(165%);
-      -webkit-backdrop-filter: blur(20px) saturate(165%);
-      border-color: rgba(255, 255, 255, 0.12);
+      margin: 12px 18px 4px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(20, 23, 31, 0.56) 100%);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 12px 32px rgba(0, 0, 0, 0.32);
+    }
+    html[data-ui="glass"] .x-section {
+      margin: 14px 18px;
+      padding: 20px 22px;
+      border-radius: 24px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.07) 0%, rgba(24, 27, 36, 0.46) 55%, rgba(16, 18, 24, 0.58) 100%);
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.17), 0 12px 30px rgba(0, 0, 0, 0.28);
+      transition: transform 0.35s var(--lg-ease), border-color 0.28s ease, box-shadow 0.35s ease;
     }
     html[data-ui="glass"] .metric-cell,
     html[data-ui="glass"] .x-info-bar,
     html[data-ui="glass"] .x-account-card,
     html[data-ui="glass"] .x-list-card,
     html[data-ui="glass"] .modal-box {
-      background: rgba(24, 27, 35, 0.54);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 10px 28px rgba(0, 0, 0, 0.28);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background 0.25s ease;
+      border-radius: 20px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(24, 27, 36, 0.56) 100%);
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.19), 0 12px 32px rgba(0, 0, 0, 0.32);
+      transition: transform 0.34s var(--lg-ease), border-color 0.25s ease, background 0.25s ease;
     }
-    html[data-ui="glass"] .x-section {
-      background: rgba(255, 255, 255, 0.025);
-      border-bottom-color: rgba(255, 255, 255, 0.10);
-      transition: background 0.25s ease;
+    html[data-ui="glass"] .metric-cell:hover,
+    html[data-ui="glass"] .x-list-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+    html[data-ui="glass"] .x-nav-item {
+      border-radius: 9999px;
+      transition: transform 0.24s var(--lg-ease), background 0.24s ease, border-color 0.24s ease;
     }
     html[data-ui="glass"] .x-nav-item:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.09);
+      transform: translateX(2px);
     }
     html[data-ui="glass"] .x-nav-item.active {
-      background: rgba(29, 155, 240, 0.18);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(29, 155, 240, 0.28);
+      background: linear-gradient(180deg, rgba(29, 155, 240, 0.28), rgba(29, 155, 240, 0.16));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 6px 18px rgba(29, 155, 240, 0.18);
+      border: 1px solid rgba(96, 213, 255, 0.34);
     }
+    html[data-ui="glass"] .x-btn {
+      border-radius: 9999px;
+      transition: transform 0.22s var(--lg-ease), background 0.22s ease, box-shadow 0.22s ease, filter 0.2s ease;
+    }
+    html[data-ui="glass"] .x-btn:active { transform: scale(0.96); }
     html[data-ui="glass"] .x-btn:not(.x-btn-primary):not(.x-btn-danger) {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.16);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 4px 14px rgba(0, 0, 0, 0.22);
+    }
+    html[data-ui="glass"] .x-btn:not(.x-btn-primary):not(.x-btn-danger):hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
+      border-color: rgba(255, 255, 255, 0.28);
     }
     html[data-ui="glass"] input:not([type="checkbox"]):not([type="radio"]),
     html[data-ui="glass"] textarea,
     html[data-ui="glass"] select {
-      background: rgba(12, 14, 18, 0.62);
+      border-radius: 14px;
+      background: rgba(10, 12, 18, 0.56);
       border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+    html[data-ui="glass"] .view-page.active {
+      animation: xgViewIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes xgViewIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    html[data-ui="glass"] .modal-overlay {
+      transition: opacity 0.28s ease, backdrop-filter 0.28s ease;
+    }
+    html[data-ui="glass"] .modal-overlay.show .modal-box {
+      animation: xgModalPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes xgModalPop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @media (max-width: 980px) {
+      html[data-ui="glass"] .x-sidebar {
+        margin: 0; height: auto; top: auto; border-radius: 22px 22px 0 0;
+      }
+      html[data-ui="glass"] .x-header { margin: 8px 10px 4px; }
+      html[data-ui="glass"] .x-section { margin: 10px; padding: 16px; border-radius: 20px; }
     }
     .ui-theme-grid {
       display: grid;
@@ -1648,20 +1725,20 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 4px;
-      padding: 12px 14px;
-      border-radius: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.03);
       color: var(--text);
       cursor: pointer;
       text-align: left;
-      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .ui-theme-opt:hover { border-color: var(--border-strong); background: rgba(255, 255, 255, 0.06); }
+    .ui-theme-opt:hover { border-color: var(--border-strong); background: rgba(255, 255, 255, 0.06); transform: translateY(-1px); }
     .ui-theme-opt.active {
       border-color: var(--x-blue);
-      background: rgba(29, 155, 240, 0.14);
-      box-shadow: 0 0 0 1px rgba(29, 155, 240, 0.35);
+      background: rgba(29, 155, 240, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 0 1px rgba(29, 155, 240, 0.35);
     }
     .ui-theme-opt-title { font-size: 13px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; }
     .ui-theme-opt-desc { font-size: 11.5px; color: var(--muted); }
@@ -1848,13 +1925,6 @@
 
       <!-- Bottom Account & Unified Settings Entry (Pure X Style) -->
       <div>
-        <button id="sidebarUiToggle" type="button" class="x-nav-item" onclick="toggleUiTheme()" style="margin-bottom: 6px; padding: 8px 12px; font-size: 12.5px; justify-content: space-between; border: 1px solid var(--border); background: rgba(255,255,255,0.03);">
-          <span style="display:inline-flex;align-items:center;gap:8px;">
-            <span id="sidebarUiIcon">◈</span>
-            <span class="nav-label" id="sidebarUiLabel">界面：液态玻璃</span>
-          </span>
-          <span style="font-size:10px;color:var(--x-blue);font-weight:700;">切换</span>
-        </button>
         <div class="x-account-card" onclick="switchView('settings')" title="系统设置 · 端口 · 浏览器接入 · 新手引导" style="padding: 9px 10px; gap: 9px;">
           <div class="x-avatar x-avatar-sm" style="background: #202327; border: 1px solid var(--border); width: 32px; height: 32px;">
             <svg viewBox="0 0 24 24" style="width: 16px; height: 16px; fill: currentColor;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
