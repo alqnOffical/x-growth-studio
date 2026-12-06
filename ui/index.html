@@ -1584,6 +1584,87 @@
       .modal-box { padding: 20px 18px; border-radius: 18px; }
       #xToastContainer { bottom: 72px; width: 92vw; align-items: center; }
     }
+
+    /* ===================================================================
+       DUAL UI THEME: CLASSIC (ORIGINAL) VS LIQUID GLASS ([data-ui="glass"])
+       =================================================================== */
+    html[data-ui="glass"] body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(29, 155, 240, 0.15) 0%, transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(56, 189, 248, 0.12) 0%, rgba(124, 58, 237, 0.08) 28%, transparent 55%),
+        #05070b;
+      background-attachment: fixed;
+    }
+    html[data-ui="glass"] .x-sidebar,
+    html[data-ui="glass"] .x-header {
+      background: rgba(16, 18, 24, 0.56);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    html[data-ui="glass"] .metric-cell,
+    html[data-ui="glass"] .x-info-bar,
+    html[data-ui="glass"] .x-account-card,
+    html[data-ui="glass"] .x-list-card,
+    html[data-ui="glass"] .modal-box {
+      background: rgba(24, 27, 35, 0.54);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 10px 28px rgba(0, 0, 0, 0.28);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background 0.25s ease;
+    }
+    html[data-ui="glass"] .x-section {
+      background: rgba(255, 255, 255, 0.025);
+      border-bottom-color: rgba(255, 255, 255, 0.10);
+      transition: background 0.25s ease;
+    }
+    html[data-ui="glass"] .x-nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    html[data-ui="glass"] .x-nav-item.active {
+      background: rgba(29, 155, 240, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(29, 155, 240, 0.28);
+    }
+    html[data-ui="glass"] .x-btn:not(.x-btn-primary):not(.x-btn-danger) {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+    html[data-ui="glass"] input:not([type="checkbox"]):not([type="radio"]),
+    html[data-ui="glass"] textarea,
+    html[data-ui="glass"] select {
+      background: rgba(12, 14, 18, 0.62);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .ui-theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .ui-theme-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ui-theme-opt:hover { border-color: var(--border-strong); background: rgba(255, 255, 255, 0.06); }
+    .ui-theme-opt.active {
+      border-color: var(--x-blue);
+      background: rgba(29, 155, 240, 0.14);
+      box-shadow: 0 0 0 1px rgba(29, 155, 240, 0.35);
+    }
+    .ui-theme-opt-title { font-size: 13px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .ui-theme-opt-desc { font-size: 11.5px; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -1767,6 +1848,13 @@
 
       <!-- Bottom Account & Unified Settings Entry (Pure X Style) -->
       <div>
+        <button id="sidebarUiToggle" type="button" class="x-nav-item" onclick="toggleUiTheme()" style="margin-bottom: 6px; padding: 8px 12px; font-size: 12.5px; justify-content: space-between; border: 1px solid var(--border); background: rgba(255,255,255,0.03);">
+          <span style="display:inline-flex;align-items:center;gap:8px;">
+            <span id="sidebarUiIcon">◈</span>
+            <span class="nav-label" id="sidebarUiLabel">界面：液态玻璃</span>
+          </span>
+          <span style="font-size:10px;color:var(--x-blue);font-weight:700;">切换</span>
+        </button>
         <div class="x-account-card" onclick="switchView('settings')" title="系统设置 · 端口 · 浏览器接入 · 新手引导" style="padding: 9px 10px; gap: 9px;">
           <div class="x-avatar x-avatar-sm" style="background: #202327; border: 1px solid var(--border); width: 32px; height: 32px;">
             <svg viewBox="0 0 24 24" style="width: 16px; height: 16px; fill: currentColor;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
@@ -2821,6 +2909,24 @@
             <button class="x-btn x-btn-sm" onclick="startOnboardingTour()">💡 新手引导</button>
             <button class="x-btn x-btn-sm" onclick="openInChrome()">🌐 在 Chrome 中打开</button>
             <button class="x-btn x-btn-sm x-btn-danger-outline" style="margin-left: auto;" onclick="shutdownApp()">⏹ 关闭后台服务</button>
+          </div>
+        </section>
+
+        <!-- UI Theme Style Switcher (Classic vs Liquid Glass) -->
+        <section class="x-section">
+          <div class="x-section-title">
+            <span>界面主题风格 (UI 切换)</span>
+            <span class="chip-mode chip-muted" id="activeUiThemeTag">液态玻璃</span>
+          </div>
+          <div class="ui-theme-grid">
+            <button type="button" id="uiOptClassic" class="ui-theme-opt" onclick="setUiTheme('classic', true)">
+              <span class="ui-theme-opt-title">▣ 经典原版 (Classic X)</span>
+              <span class="ui-theme-opt-desc">纯黑 #000000 底色与锐利边框，零模糊高性能原版布局</span>
+            </button>
+            <button type="button" id="uiOptGlass" class="ui-theme-opt" onclick="setUiTheme('glass', true)">
+              <span class="ui-theme-opt-title">◈ 液态玻璃 (Liquid Glass)</span>
+              <span class="ui-theme-opt-desc">通透毛玻璃折射、高光边缘与柔和背景光晕</span>
+            </button>
           </div>
         </section>
 
@@ -5283,6 +5389,31 @@
       });
     });
 
+    function setUiTheme(mode, notify = false) {
+      const m = mode === 'classic' ? 'classic' : 'glass';
+      document.documentElement.dataset.ui = m;
+      try { localStorage.setItem('xg_ui_theme', m); } catch (e) {}
+      const optC = document.getElementById('uiOptClassic');
+      const optG = document.getElementById('uiOptGlass');
+      if (optC) optC.classList.toggle('active', m === 'classic');
+      if (optG) optG.classList.toggle('active', m === 'glass');
+      const tag = document.getElementById('activeUiThemeTag');
+      if (tag) tag.textContent = m === 'classic' ? '经典原版' : '液态玻璃';
+      const icon = document.getElementById('sidebarUiIcon');
+      const lbl = document.getElementById('sidebarUiLabel');
+      if (icon) icon.textContent = m === 'classic' ? '▣' : '◈';
+      if (lbl) lbl.textContent = m === 'classic' ? '界面：经典原版' : '界面：液态玻璃';
+      if (notify && typeof showToast === 'function') {
+        showToast(m === 'classic' ? '已切换为经典原版 UI' : '已切换为液态玻璃 UI', 'success');
+      }
+    }
+
+    function toggleUiTheme() {
+      const cur = document.documentElement.dataset.ui === 'classic' ? 'classic' : 'glass';
+      setUiTheme(cur === 'classic' ? 'glass' : 'classic', true);
+    }
+
+    setUiTheme((() => { try { return localStorage.getItem('xg_ui_theme') || 'glass'; } catch (e) { return 'glass'; } })(), false);
     checkGate();
   </script>
 </body>
