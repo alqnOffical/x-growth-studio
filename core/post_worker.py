@@ -374,6 +374,9 @@ class PostWorker:
                         topic_cat, content = ContextualThinker.generate_original_post(self.topic)
                         qid = None
                         media_paths = self._pick_auto_media()
+                        if not media_paths:
+                            from core.media_gen import auto_generate_media
+                            media_paths = auto_generate_media(content, topic_cat)
 
                     self.current_post["topic"] = topic_cat
                     self.current_post["content"] = content

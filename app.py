@@ -139,6 +139,10 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                 "profile_history": db.get_recent_history(limit=50, module_type="profile_replier"),
                 "post_queue": db.get_post_queue(status="pending"),
                 "post_auto_media_dir": db.get_setting("post_auto_media_dir", ""),
+                "auto_image_mode": db.get_setting("auto_image_mode", "off"),
+                "image_api_base": db.get_setting("image_api_base", "https://api.openai.com/v1"),
+                "image_api_model": db.get_setting("image_api_model", "dall-e-3"),
+                "has_image_api_key": bool((db.get_setting("image_api_key", "") or "").strip()),
                 "logs": db.get_recent_logs(limit=80),
                 "learned_count": db.get_learned_count(),
                 "think_mode": db.get_setting("think_mode", "local")
@@ -445,8 +449,40 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                 self._send_json({"ok": False, "message": f"目录不存在: {folder}"})
                 return
             db.set_setting("post_auto_media_dir", folder)
-            db.log("INFO", f"[发帖模块] 自动配图素材目录已更新: {folder or '已清空'}")
-            self._send_json({"ok": True, "folder": folder, "message": "自动配图目录已保存"})
+            if "auto_image_mode" in body:
+                aim = str(body.get("auto_image_mode", "off")).strip()
+                if aim not in ("off", "local_card", "api"):
+                    aim = "off"
+                db.set_setting("auto_image_mode", aim)
+            if "image_api_base" in body:
+                db.set_setting("image_api_base", str(body.get("image_api_base", "")).strip())
+            if "image_api_model" in body:
+                db.set_setting("image_api_model", str(body.get("image_api_model", "")).strip())
+            if "image_api_key" in body:
+                k = str(body.get("image_api_key", "")).strip()
+                if k and k != "****":
+                    db.set_setting("image_api_key", k)
+            db.log("INFO", f"[发帖模块] 配图设置已更新 (模式: {db.get_setting('auto_image_mode', 'off')}, 素材目录: {folder or '未指定'})")
+            self._send_json({"ok": True, "folder": folder, "message": "配图设置已保存"})
+            return
+
+        if parsed.path == "/api/post/generate_card":
+            from core.media_gen import generate_local_card, generate_api_image
+            content = str(body.get("content", "")).strip()
+            topic = str(body.get("topic", "")).strip()
+            mode = str(body.get("mode", "local_card")).strip()
+            if not content:
+                self._send_json({"ok": False, "message": "请先输入或生成推文正文后再生成配图"})
+                return
+            try:
+                if mode == "api":
+                    out_path = generate_api_image(content, topic)
+                else:
+                    out_path = generate_local_card(content, topic)
+                fname = os.path.basename(out_path)
+                self._send_json({"ok": True, "path": out_path, "url": f"/api/post/media/{fname}", "name": fname})
+            except Exception as e:
+                self._send_json({"ok": False, "message": f"生成配图失败: {e}"})
             return
 
         if parsed.path == "/api/post/publish_now":

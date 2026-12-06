@@ -1692,6 +1692,7 @@
           <div class="x-composer-toolbar">
             <div style="display:flex; align-items:center; gap:8px;">
               <button class="x-btn x-btn-sm" type="button" onclick="document.getElementById('quickMediaInput').click()">🖼️ 配图 (<span id="quickMediaCount">0</span>/4)</button>
+              <button class="x-btn x-btn-sm" type="button" onclick="generateMediaCard('quick')">🎨 生成卡片图</button>
               <span id="quickComposeCount" style="font-size: 12px; color: var(--muted);">0 / 280 字</span>
             </div>
             <div style="display: flex; gap: 8px;">
@@ -2016,6 +2017,7 @@
               <div class="x-char-ring-wrap">
                 <button class="x-btn x-btn-sm" style="color: var(--x-blue); border-color: rgba(29, 155, 240, 0.35);" onclick="generatePostCopy()">✨ AI 构思文案</button>
                 <button class="x-btn x-btn-sm" type="button" onclick="document.getElementById('mainMediaInput').click()">🖼️ 添加图片 (<span id="mainMediaCount">0</span>/4)</button>
+                <button class="x-btn x-btn-sm" type="button" onclick="generateMediaCard('main')">🎨 生成卡片图</button>
                 <span id="mainComposeCount">0 / 280 字</span>
               </div>
               <div style="display: flex; gap: 8px;">
@@ -2143,10 +2145,23 @@
           <div id="postQueueList" style="border: 1px solid var(--border); border-radius: 12px; max-height: 180px; overflow-y: auto; background: rgba(10, 13, 19, 0.7); margin-bottom: 12px;">
             <div style="color: var(--muted); font-size: 12px; text-align: center; padding: 14px;">队列为空，启动引擎将全自动构思发帖</div>
           </div>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:rgba(10,13,19,0.5);">
-            <span style="font-size:12px; color:var(--muted); white-space:nowrap;">🖼️ 自动配图素材目录（可选）</span>
-            <input id="autoMediaDirInput" type="text" class="x-input" style="flex:1; min-width:180px; padding:6px 10px; font-size:12px;" placeholder="例如 E:\x_images（AI 自动发帖时随机抽取未用配图）" />
-            <button class="x-btn x-btn-xs" type="button" onclick="saveAutoMediaDir()">保存目录</button>
+          <div style="display:flex; flex-direction:column; gap:10px; padding:12px; border:1px solid var(--border); border-radius:12px; background:rgba(10,13,19,0.5);">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <span style="font-size:12px; color:var(--muted); white-space:nowrap;">🖼️ 本地素材目录（可选）</span>
+              <input id="autoMediaDirInput" type="text" class="x-input" style="flex:1; min-width:160px; padding:6px 10px; font-size:12px;" placeholder="例如 E:\x_images（AI 自动发帖时随机抽取未用配图）" />
+              <span style="font-size:12px; color:var(--muted); white-space:nowrap;">无图自动配图</span>
+              <select id="autoImageModeSelect" class="x-input" style="width:auto; padding:6px 10px; font-size:12px;" onchange="toggleImageApiFields()">
+                <option value="off">关闭（纯文字）</option>
+                <option value="local_card">本地文字卡片图（0成本）</option>
+                <option value="api">生图 API（失败自动回退卡片图）</option>
+              </select>
+              <button class="x-btn x-btn-xs x-btn-primary" type="button" onclick="saveAutoMediaDir()">保存配置</button>
+            </div>
+            <div id="imageApiFieldsRow" style="display:none; gap:8px; flex-wrap:wrap;">
+              <input id="imageApiBaseInput" type="text" class="x-input" style="flex:1; min-width:160px; padding:6px 10px; font-size:12px;" placeholder="生图 API Base (如 https://api.openai.com/v1)" />
+              <input id="imageApiModelInput" type="text" class="x-input" style="width:140px; padding:6px 10px; font-size:12px;" placeholder="模型 (dall-e-3)" />
+              <input id="imageApiKeyInput" type="password" autocomplete="new-password" class="x-input" style="flex:1; min-width:150px; padding:6px 10px; font-size:12px;" placeholder="生图 API Key (留空不修改)" />
+            </div>
           </div>
         </section>
 
@@ -3310,9 +3325,34 @@
       if (inp) inp.value = '';
       renderMediaPreview(scope);
     }
+    function toggleImageApiFields() {
+      const sel = document.getElementById('autoImageModeSelect');
+      const row = document.getElementById('imageApiFieldsRow');
+      if (row && sel) row.style.display = sel.value === 'api' ? 'flex' : 'none';
+    }
+    async function generateMediaCard(scope) {
+      const cur = postMediaState[scope];
+      if (cur.length >= 4) return showToast('每条推文最多只能附带 4 张图片', 'warn');
+      const content = document.getElementById(scope === 'quick' ? 'quickComposeText' : 'manualPostContent').value.trim();
+      if (!content) return showToast('请先输入或生成推文正文，再生成卡片图', 'warn');
+      const mode = document.getElementById('autoImageModeSelect')?.value === 'api' ? 'api' : 'local_card';
+      showToast(mode === 'api' ? '正在调用生图 API...' : '正在本地渲染配图卡片...', 'info');
+      const res = await apiCall('/api/post/generate_card', 'POST', { content, topic: getEffectivePostTopic(), mode });
+      if (res.ok) {
+        cur.push({ path: res.path, url: res.url, name: res.name });
+        renderMediaPreview(scope);
+        showToast('配图已生成并加入预览', 'success');
+      } else {
+        showToast(res.message || '生成配图失败', 'error');
+      }
+    }
     async function saveAutoMediaDir() {
       const folder = (document.getElementById('autoMediaDirInput')?.value || '').trim();
-      const res = await apiCall('/api/post/auto_media', 'POST', { folder });
+      const auto_image_mode = document.getElementById('autoImageModeSelect')?.value || 'off';
+      const image_api_base = (document.getElementById('imageApiBaseInput')?.value || '').trim();
+      const image_api_model = (document.getElementById('imageApiModelInput')?.value || '').trim();
+      const image_api_key = (document.getElementById('imageApiKeyInput')?.value || '').trim();
+      const res = await apiCall('/api/post/auto_media', 'POST', { folder, auto_image_mode, image_api_base, image_api_model, image_api_key });
       showToast(res.message || (res.ok ? '已保存' : '保存失败'), res.ok ? 'success' : 'error');
     }
 
@@ -4261,6 +4301,19 @@
         const autoDirInp = document.getElementById('autoMediaDirInput');
         if (autoDirInp && document.activeElement !== autoDirInp && typeof data.post_auto_media_dir === 'string') {
           autoDirInp.value = data.post_auto_media_dir;
+        }
+        const aimSel = document.getElementById('autoImageModeSelect');
+        if (aimSel && document.activeElement !== aimSel && data.auto_image_mode) {
+          aimSel.value = data.auto_image_mode;
+          toggleImageApiFields();
+        }
+        const imgBaseInp = document.getElementById('imageApiBaseInput');
+        if (imgBaseInp && document.activeElement !== imgBaseInp && typeof data.image_api_base === 'string') {
+          imgBaseInp.value = data.image_api_base;
+        }
+        const imgModelInp = document.getElementById('imageApiModelInput');
+        if (imgModelInp && document.activeElement !== imgModelInp && typeof data.image_api_model === 'string') {
+          imgModelInp.value = data.image_api_model;
         }
 
         const phBody = document.getElementById('postHistoryBody');
