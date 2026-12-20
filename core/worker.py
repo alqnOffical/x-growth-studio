@@ -582,6 +582,11 @@ class AutomationWorker:
                                             t_txt = toast.text_content() or ""
                                             if any(kw in t_txt.lower() for kw in ["limit", "上限", "稍后", "自动产生", "无法完成"]):
                                                 db.log("ERROR", f"触发 X 频控/风控安全保护: {t_txt}，已安全停机！建议放宽呼吸间隔或休息片刻。")
+                                                try:
+                                                    from core.notifier import notify_event
+                                                    notify_event("X-Growth Studio · 风控停机", f"回复 {self.session_completed}/{self.target_count} 时触发 X 频控保护，已安全停机")
+                                                except Exception:
+                                                    pass
                                                 self.state = "IDLE"
                                                 self.current_tweet["step"] = f"触发风控保护安全停机: {t_txt}"
                                                 return
@@ -605,6 +610,11 @@ class AutomationWorker:
                                             "SUCCESS",
                                             f"[{self.session_completed}/{self.target_count}] [{topic_cat}] 回复 {current_author[:18]}: 「{reply_msg}」 (参考 {len(peer_comments)} 条评论 | 执行 {proc_dur}s)"
                                         )
+                                        try:
+                                            from core.notifier import maybe_notify_reply
+                                            maybe_notify_reply(self.session_completed, self.target_count)
+                                        except Exception:
+                                            pass
                                     else:
                                         db.mark_handled(tweet_id, current_author[:40], current_tweet_text[:200], status="skipped_btn_disabled")
                                         self.session_skipped += 1

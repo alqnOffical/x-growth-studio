@@ -37,7 +37,7 @@ if sys.platform == "win32":
     if sys.stderr and hasattr(sys.stderr, "reconfigure"):
         sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-from core.config import SERVER_HOST, SERVER_PORT, BASE_DIR, RESOURCE_DIR
+from core.config import SERVER_HOST, SERVER_PORT, BASE_DIR
 from core.db import db
 from core.worker import worker
 from core.post_worker import post_worker
@@ -47,9 +47,9 @@ from core.limitation_detector import limitation_detector
 from core.schedule_manager import schedule_manager
 from core.thinker import ContextualThinker
 
-UI_INDEX_PATH = os.path.join(RESOURCE_DIR, "ui", "index.html")
+UI_INDEX_PATH = os.path.join(BASE_DIR, "ui", "index.html")
+UI_CLASSIC_PATH = os.path.join(BASE_DIR, "ui", "classic.html")
 SERVER_INSTANCE = None
-ACTUAL_PORT = SERVER_PORT
 
 
 class StudioRequestHandler(BaseHTTPRequestHandler):
@@ -78,7 +78,12 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         if parsed.path in ("/", "/index.html"):
-            with open(UI_INDEX_PATH, "rb") as f:
+            cookie_hdr = self.headers.get("Cookie", "")
+            use_classic = ("ui=classic" in (parsed.query or "")) or (
+                "ui=glass" not in (parsed.query or "") and "xg_ui=classic" in cookie_hdr
+            )
+            target_path = UI_CLASSIC_PATH if (use_classic and os.path.exists(UI_CLASSIC_PATH)) else UI_INDEX_PATH
+            with open(target_path, "rb") as f:
                 content = f.read()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -89,9 +94,15 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
 
         if parsed.path.startswith("/assets/"):
             rel_name = os.path.basename(parsed.path)
-            asset_path = os.path.join(RESOURCE_DIR, "ui", "assets", rel_name)
+            asset_path = os.path.join(BASE_DIR, "ui", "assets", rel_name)
             if os.path.exists(asset_path):
-                ctype = "image/png" if rel_name.endswith(".png") else ("image/svg+xml" if rel_name.endswith(".svg") else "application/octet-stream")
+                ctype = (
+                    "image/png" if rel_name.endswith(".png")
+                    else "image/svg+xml" if rel_name.endswith(".svg")
+                    else "text/css; charset=utf-8" if rel_name.endswith(".css")
+                    else "application/javascript; charset=utf-8" if rel_name.endswith(".js")
+                    else "application/octet-stream"
+                )
                 with open(asset_path, "rb") as f:
                     content = f.read()
                 self.send_response(200)
@@ -145,8 +156,44 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                 "has_image_api_key": bool((db.get_setting("image_api_key", "") or "").strip()),
                 "logs": db.get_recent_logs(limit=80),
                 "learned_count": db.get_learned_count(),
-                "think_mode": db.get_setting("think_mode", "local")
+                "think_mode": db.get_setting("think_mode", "local"),
+                "analysis_meta": json.loads(db.get_setting("last_analysis_meta", "{}") or "{}")
             })
+            return
+
+        if parsed.path == "/api/analysis/status":
+            meta_raw = db.get_setting("last_analysis_meta", "{}") or "{}"
+            try:
+                meta = json.loads(meta_raw)
+            except Exception:
+                meta = {}
+            self._send_json({
+                "ok": True,
+                "analyzed_at": db.get_setting("last_analysis_at", ""),
+                "provider": db.get_setting("last_analysis_provider", ""),
+                "report": db.get_setting("last_analysis_report", ""),
+                "meta": meta,
+                "baseline": ContextualThinker.collect_7d_baseline(days=7)
+            })
+            return
+
+        if parsed.path == "/api/learned":
+            from urllib.parse import parse_qs
+            qs = parse_qs(parsed.query)
+            q = (qs.get("q", [""])[0] or "").strip()
+            category = (qs.get("category", [""])[0] or "").strip()
+            source = (qs.get("source", [""])[0] or "").strip()
+            try:
+                page = int(qs.get("page", ["1"])[0])
+            except Exception:
+                page = 1
+            try:
+                page_size = int(qs.get("page_size", ["50"])[0])
+            except Exception:
+                page_size = 50
+            data = db.search_learned_replies(q=q, category=category, source=source, page=page, page_size=page_size)
+            data["ok"] = True
+            self._send_json(data)
             return
 
         if parsed.path == "/api/providers":
@@ -154,6 +201,11 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                 "providers": db.list_api_providers(),
                 "think_mode": db.get_setting("think_mode", "local")
             })
+            return
+
+        if parsed.path == "/api/settings/notifications":
+            from core.notifier import get_notification_settings
+            self._send_json({"ok": True, "settings": get_notification_settings()})
             return
 
         if parsed.path == "/api/settings/system":
@@ -208,22 +260,56 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self._send_json({"ok": True, "mode": mode, "label": label})
             return
 
+        if parsed.path == "/api/settings/notifications":
+            from core.notifier import save_notification_settings
+            enabled = bool(body.get("enabled", True))
+            on_complete = bool(body.get("on_complete", True))
+            try:
+                reply_step = int(body.get("reply_step", 100))
+            except Exception:
+                reply_step = 100
+            try:
+                post_step = int(body.get("post_step", 20))
+            except Exception:
+                post_step = 20
+            cfg = save_notification_settings(enabled, reply_step, post_step, on_complete)
+            self._send_json({"ok": True, "settings": cfg, "message": "Windows 系统通知设置已保存！"})
+            return
+
+        if parsed.path == "/api/notifications/test":
+            from core.notifier import send_windows_toast
+            send_windows_toast("X-Growth Studio · 测试通知", "Windows 系统弹窗通知已开启并工作正常！")
+            self._send_json({"ok": True, "message": "已发送 Windows 测试通知"})
+            return
+
         # --- System & Browser Connection Settings ---
         if parsed.path == "/api/settings/system":
             from core.browser_connector import get_connection_settings
             bmode = str(body.get("browser_mode", "adspower")).strip()
-            if bmode not in ("adspower", "direct_cdp"):
+            if bmode == "chrome":
+                bmode = "direct_cdp"
+            if bmode not in ("adspower", "direct_cdp", "bitbrowser"):
                 bmode = "adspower"
             db.set_setting("browser_mode", bmode)
 
-            if "adspower_api_base" in body:
-                db.set_setting("adspower_api_base", str(body.get("adspower_api_base", "")).strip())
+            if "adspower_api_base" in body or "adspower_api" in body:
+                val = str(body.get("adspower_api_base", body.get("adspower_api", ""))).strip()
+                if val:
+                    db.set_setting("adspower_api_base", val)
             if "adspower_api_key" in body:
                 db.set_setting("adspower_api_key", str(body.get("adspower_api_key", "")).strip())
-            if "adspower_profile_id" in body:
-                db.set_setting("adspower_profile_id", str(body.get("adspower_profile_id", "")).strip())
-            if "direct_cdp_url" in body:
-                db.set_setting("direct_cdp_url", str(body.get("direct_cdp_url", "")).strip())
+            if "adspower_profile_id" in body or "adspower_id" in body:
+                val = str(body.get("adspower_profile_id", body.get("adspower_id", ""))).strip()
+                if val:
+                    db.set_setting("adspower_profile_id", val)
+            if "bitbrowser_api_base" in body:
+                db.set_setting("bitbrowser_api_base", str(body.get("bitbrowser_api_base", "")).strip())
+            if "bitbrowser_profile_id" in body:
+                db.set_setting("bitbrowser_profile_id", str(body.get("bitbrowser_profile_id", "")).strip())
+            if "direct_cdp_url" in body or "chrome_debug_url" in body:
+                val = str(body.get("direct_cdp_url", body.get("chrome_debug_url", ""))).strip()
+                if val:
+                    db.set_setting("direct_cdp_url", val)
             if "direct_cdp_port" in body:
                 try:
                     cdp_p = max(1024, min(65535, int(body.get("direct_cdp_port", 9222))))
@@ -316,6 +402,15 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         if parsed.path == "/api/history/delete":
             tid = body.get("tweet_id", "")
             ok = db.delete_handled_tweet(tid)
+            self._send_json({"ok": ok})
+            return
+
+        if parsed.path == "/api/learned/delete":
+            try:
+                rid = int(body.get("id", 0))
+                ok = db.delete_learned_reply(rid) if rid > 0 else False
+            except Exception:
+                ok = False
             self._send_json({"ok": ok})
             return
 
@@ -772,6 +867,80 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self._send_json({"ok": True})
             return
 
+        # --- Module 6: 500K Track Analysis Mode (API-Driven) ---
+        if parsed.path == "/api/analysis/run":
+            q_imp = str(body.get("qualified_impressions", "缺失")).strip() or "缺失"
+            v_fol = str(body.get("verified_followers", "缺失")).strip() or "缺失"
+            hot = str(body.get("hot_topics", "")).strip()
+            extra = str(body.get("extra_data", "")).strip()
+            try:
+                res = ContextualThinker.run_track_analysis(
+                    qualified_impressions=q_imp,
+                    verified_followers=v_fol,
+                    hot_topics=hot,
+                    extra_data=extra
+                )
+                db.set_setting("last_analysis_report", res["report"])
+                db.set_setting("last_analysis_meta", json.dumps(res["meta"], ensure_ascii=False))
+                db.set_setting("last_analysis_at", res["analyzed_at"])
+                db.set_setting("last_analysis_provider", res["provider"])
+                rec_track = res["meta"].get("recommended_track") or "待确认"
+                db.log("SUCCESS", f"[分析模式] {res['provider']} 分析完成！主推赛道: {rec_track}，产出 {len(res['meta'].get('posts', []))} 条原创帖")
+                self._send_json(res)
+            except Exception as e:
+                db.log("ERROR", f"[分析模式] API 分析失败: {e}")
+                self._send_json({"ok": False, "message": str(e)}, 400)
+            return
+
+        if parsed.path == "/api/analysis/publish":
+            posts = body.get("posts")
+            if not isinstance(posts, list) or not posts:
+                try:
+                    meta = json.loads(db.get_setting("last_analysis_meta", "{}") or "{}")
+                    posts = meta.get("posts", [])
+                except Exception:
+                    posts = []
+            if not posts:
+                self._send_json({"ok": False, "message": "暂无可用的分析生成推文，请先执行一次 API 赛道分析"}, 400)
+                return
+
+            clear_pending = bool(body.get("clear_pending", False))
+            start_now = bool(body.get("start_now", True))
+            if clear_pending:
+                db.clear_post_queue()
+
+            added = 0
+            rec_track = str(body.get("topic", "")).strip()
+            for item in posts:
+                if not isinstance(item, dict):
+                    continue
+                content = str(item.get("content", "")).strip()
+                if not content:
+                    continue
+                t_label = str(item.get("topic", "") or item.get("format", "") or rec_track or "500K赛道精选").strip()
+                db.add_to_post_queue(content=content, topic=t_label)
+                added += 1
+
+            if added == 0:
+                self._send_json({"ok": False, "message": "有效推文内容为空"}, 400)
+                return
+
+            db.log("SUCCESS", f"[分析模式] 已将 {added} 条 API 分析生成推文加入待发队列")
+            started = False
+            start_msg = "已加入队列"
+            if start_now:
+                post_worker.set_turbo(True)
+                ok, msg = post_worker.start(
+                    target_count=added,
+                    topic=rec_track or "500K 赛道分析精选",
+                    min_delay=int(body.get("min_delay", 20)),
+                    max_delay=int(body.get("max_delay", 35))
+                )
+                started = ok
+                start_msg = msg
+            self._send_json({"ok": True, "added": added, "started": started, "message": start_msg})
+            return
+
         # --- General Testing & System ---
         if parsed.path == "/api/test_thinker":
             text = body.get("text", "")
@@ -786,9 +955,7 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             chrome_paths = [
                 r"C:\Program Files\Google\Chrome\Application\chrome.exe",
                 r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
-                os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"),
-                r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-                r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"
+                os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe")
             ]
             opened = False
             for p in chrome_paths:
@@ -820,28 +987,8 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         self._send_json({"error": "Not found"}, 404)
 
 
-def stop_server():
+def run_app():
     global SERVER_INSTANCE
-    try:
-        worker.stop()
-        post_worker.stop()
-        notification_worker.stop()
-        profile_worker.stop()
-        limitation_detector.stop()
-        schedule_manager.stop()
-    except Exception:
-        pass
-    if SERVER_INSTANCE:
-        try:
-            SERVER_INSTANCE.shutdown()
-            SERVER_INSTANCE.server_close()
-        except Exception:
-            pass
-        SERVER_INSTANCE = None
-
-
-def run_app(on_ready=None):
-    global SERVER_INSTANCE, ACTUAL_PORT
     env_pwd = os.getenv("MASTER_PASSWORD", "").strip()
     if not env_pwd or env_pwd == "admin123":
         import secrets
@@ -869,38 +1016,20 @@ def run_app(on_ready=None):
     except Exception:
         listen_port = SERVER_PORT
 
-    ThreadingHTTPServer.allow_reuse_address = True
-    bound_server = None
-    for candidate_port in range(listen_port, min(65536, listen_port + 20)):
-        try:
-            bound_server = ThreadingHTTPServer((SERVER_HOST, candidate_port), StudioRequestHandler)
-            listen_port = candidate_port
-            break
-        except OSError:
-            continue
-
-    if bound_server is None:
-        raise RuntimeError(f"无法绑定端口 {listen_port}~{listen_port + 19}，请检查端口占用。")
-
-    ACTUAL_PORT = listen_port
-    SERVER_INSTANCE = bound_server
-
     # schedule_manager is disabled by default unless explicitly triggered by user
     db.log("INFO", f"X-Growth Studio 已在端口 {listen_port} 启动 (排程调度器默认保持静默)")
     print(f"============================================================")
     print(f"⚡ X-Growth Studio 已启动: http://{SERVER_HOST}:{listen_port}")
     print(f"============================================================")
-    if on_ready:
-        try:
-            on_ready(listen_port)
-        except Exception:
-            pass
+    ThreadingHTTPServer.allow_reuse_address = True
+    SERVER_INSTANCE = ThreadingHTTPServer((SERVER_HOST, listen_port), StudioRequestHandler)
     try:
         SERVER_INSTANCE.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
-        stop_server()
+        worker.stop()
+        SERVER_INSTANCE.server_close()
 
 
 if __name__ == "__main__":

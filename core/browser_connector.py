@@ -29,7 +29,7 @@ def _no_proxy_opener():
 def get_connection_settings() -> dict:
     """Read live system & browser connection settings from DB with config.py fallbacks."""
     browser_mode = (db.get_setting("browser_mode", "adspower") or "adspower").strip()
-    if browser_mode not in ("adspower", "direct_cdp"):
+    if browser_mode not in ("adspower", "direct_cdp", "bitbrowser"):
         browser_mode = "adspower"
 
     adspower_base = (db.get_setting("adspower_api_base", "") or ADSPOWER_API_BASE).strip()
@@ -37,6 +37,9 @@ def get_connection_settings() -> dict:
     if adspower_key == "":
         adspower_key = ADSPOWER_API_KEY
     adspower_profile = (db.get_setting("adspower_profile_id", "") or DEFAULT_PROFILE_ID).strip()
+
+    bitbrowser_base = (db.get_setting("bitbrowser_api_base", "") or "http://127.0.0.1:54345").strip()
+    bitbrowser_profile = (db.get_setting("bitbrowser_profile_id", "") or "").strip()
 
     direct_cdp_url = (db.get_setting("direct_cdp_url", "") or "http://127.0.0.1:9222").strip()
     direct_cdp_port_str = (db.get_setting("direct_cdp_port", "") or "9222").strip()
@@ -58,6 +61,8 @@ def get_connection_settings() -> dict:
         "adspower_api_base": adspower_base,
         "adspower_api_key": adspower_key,
         "adspower_profile_id": adspower_profile,
+        "bitbrowser_api_base": bitbrowser_base,
+        "bitbrowser_profile_id": bitbrowser_profile,
         "direct_cdp_url": direct_cdp_url,
         "direct_cdp_port": direct_cdp_port,
         "server_port": server_port,
@@ -97,6 +102,46 @@ def get_cdp_ws() -> str:
             f"无法直连本地浏览器 (http://127.0.0.1:{cfg['direct_cdp_port']}/json/version)，请先在「设置」点击「启动调试 Chrome」或以 --remote-debugging-port={cfg['direct_cdp_port']} --remote-allow-origins=* 启动 Chrome/Edge。详情: {last_err}"
         )
 
+    if cfg["browser_mode"] == "bitbrowser":
+        bit_base = (cfg["bitbrowser_api_base"] or "http://127.0.0.1:54345").rstrip("/")
+        bit_id = cfg["bitbrowser_profile_id"]
+
+        def _bit_post(path: str, payload: dict) -> dict:
+            req = urllib.request.Request(
+                f"{bit_base}{path}",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with opener.open(req, timeout=8) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+
+        if not bit_id:
+            lst = _bit_post("/browser/list", {"page": 0, "pageSize": 10})
+            rows = (lst.get("data") or {}).get("list") or []
+            if not rows:
+                raise RuntimeError("比特浏览器 (BitBrowser) 中暂无可用窗口，请先在比特浏览器中新建一个环境并登录 X。")
+            bit_id = rows[0].get("id") or ""
+            if bit_id:
+                db.set_setting("bitbrowser_profile_id", bit_id)
+
+        opened = _bit_post("/browser/open", {"id": bit_id})
+        if not opened.get("success"):
+            raise RuntimeError(f"BitBrowser API error: {opened}")
+        odata = opened.get("data") or {}
+        ws = odata.get("ws")
+        if ws:
+            return ws
+        http_addr = (odata.get("http") or "").strip()
+        if http_addr:
+            if not http_addr.startswith("http"):
+                http_addr = f"http://{http_addr}"
+            with opener.open(f"{http_addr.rstrip('/')}/json/version", timeout=4) as resp:
+                vdata = json.loads(resp.read().decode("utf-8"))
+                if vdata.get("webSocketDebuggerUrl"):
+                    return vdata["webSocketDebuggerUrl"]
+        raise RuntimeError(f"BitBrowser 窗口 ({bit_id}) 已响应但未返回 CDP ws/http 地址: {opened}")
+
     # Default: AdsPower Local API mode
     api_base = cfg["adspower_api_base"].rstrip("/")
     profile_id = cfg["adspower_profile_id"]
@@ -122,7 +167,12 @@ def test_browser_connection() -> tuple[bool, str]:
     cfg = get_connection_settings()
     try:
         ws = get_cdp_ws()
-        mode_label = "直连本地浏览器" if cfg["browser_mode"] == "direct_cdp" else "AdsPower 指纹浏览器"
+        mode_labels = {
+            "direct_cdp": "直连本地浏览器",
+            "bitbrowser": "比特浏览器 (BitBrowser)",
+            "adspower": "AdsPower 指纹浏览器",
+        }
+        mode_label = mode_labels.get(cfg["browser_mode"], "AdsPower 指纹浏览器")
         return True, f"连接成功 ({mode_label}) · CDP 就绪"
     except Exception as e:
         return False, str(e)

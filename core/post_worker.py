@@ -189,6 +189,41 @@ class PostWorker:
         db.set_setting("used_auto_media", json.dumps(list(used)[-500:], ensure_ascii=False))
         return [chosen]
 
+    def _open_standalone_composer(self, page):
+        """Ensure we are on a standalone post composer (never a /status/ reply box)."""
+        cur_url = page.url or ""
+        if "/status/" in cur_url or ("x.com/home" not in cur_url and "x.com/compose/post" not in cur_url):
+            page.goto("https://x.com/home", timeout=20000)
+            page.wait_for_timeout(2000)
+
+        # Open standalone compose modal via SideNav button
+        if "x.com/compose/post" not in (page.url or ""):
+            side_btn = page.locator("a[data-testid='SideNav_NewTweet_Button']").first
+            if side_btn.count() > 0 and side_btn.is_visible():
+                self._human_click(page, side_btn)
+                page.wait_for_timeout(1500)
+
+        # Scope strictly inside the compose dialog if present; fallback to /compose/post
+        dialog = page.locator("div[role='dialog']").last
+        if dialog.count() == 0 or not dialog.is_visible():
+            page.goto("https://x.com/compose/post", timeout=20000)
+            page.wait_for_timeout(2000)
+            dialog = page.locator("div[role='dialog']").last
+
+        container = dialog if (dialog.count() > 0 and dialog.is_visible()) else page
+        box = container.locator("div[data-testid='tweetTextarea_0'], div[role='textbox']").first
+        send_btn = container.locator("button[data-testid='tweetButton']").first
+
+        # Safety guard: abort if URL is a tweet detail page or button says Reply/回复
+        if "/status/" in (page.url or ""):
+            return None, None, "当前页面仍停留在帖子详情页(/status/)，已中止以防误发到别人帖子下"
+        if send_btn.count() > 0:
+            btn_txt = (send_btn.inner_text() or "").strip()
+            if btn_txt in ("Reply", "回复"):
+                return None, None, f"检测到按钮为「{btn_txt}」而非发帖，已中止以防误回复"
+
+        return box, send_btn, ""
+
     def publish_single_post(self, content: str, topic: str = "", media_paths: list[str] | None = None) -> tuple[bool, str]:
         """Directly publish a single tweet (with optional up to 4 images) right now via CDP."""
         try:
@@ -203,16 +238,11 @@ class PostWorker:
                 page = ctx.pages[0] if ctx.pages else ctx.new_page()
                 page.bring_to_front()
 
-                # Open compose box
-                side_btn = page.locator("a[data-testid='SideNav_NewTweet_Button']").first
-                if side_btn.count() > 0 and side_btn.is_visible():
-                    self._human_click(page, side_btn)
-                    page.wait_for_timeout(1800)
-
-                # Locate textbox
-                box = page.locator("div[role='textbox'], div[data-testid='tweetTextarea_0']").first
+                box, send_btn, err = self._open_standalone_composer(page)
+                if err:
+                    return False, err
                 if not box or box.count() == 0 or not box.is_visible():
-                    return False, "未能定位到推文输入框"
+                    return False, "未能定位到独立发帖输入框"
 
                 self._human_click(page, box)
                 time.sleep(0.3)
@@ -228,10 +258,14 @@ class PostWorker:
                     if not ok_m:
                         return False, msg_m
 
-                # Click send
-                send_btn = page.locator("button[data-testid='tweetButton'], button[data-testid='tweetButtonInline']").first
+                dialog = page.locator("div[role='dialog']").last
+                container = dialog if (dialog.count() > 0 and dialog.is_visible()) else page
+                send_btn = container.locator("button[data-testid='tweetButton']").first
                 if not send_btn or send_btn.count() == 0 or not send_btn.is_visible() or not send_btn.is_enabled():
                     return False, "发帖按钮未激活或不可点击"
+                btn_txt = (send_btn.inner_text() or "").strip()
+                if btn_txt in ("Reply", "回复"):
+                    return False, f"检测到按钮为「{btn_txt}」，已中止以防误发到别人帖子下"
 
                 self._human_click(page, send_btn)
                 page.wait_for_timeout(2500)
@@ -240,7 +274,7 @@ class PostWorker:
                 tid = f"post_{int(time.time())}"
                 db.mark_handled(
                     tweet_id=tid,
-                    author=f"本人({SELF_HANDLE})",
+                    author="本人(@alqn_Offical)",
                     tweet_text=content[:200],
                     peer_summary="独立原创推文",
                     topic_category=topic or "原创推文",
@@ -382,38 +416,25 @@ class PostWorker:
                     self.current_post["content"] = content
                     self.current_post["step"] = f"正在真人输入发布推文: 「{content[:25]}...」"
 
-                    # 寻找当前存活的 X 首页页面
+                    # 寻找当前存活的 X 首页页面（绝不复用 /status/ 帖子详情页）
                     active_x_page = None
                     for pg in ctx.pages:
                         try:
-                            if not pg.is_closed() and "x.com" in pg.url:
+                            if not pg.is_closed() and "x.com/home" in pg.url:
                                 active_x_page = pg
-                                if "x.com/home" in pg.url:
-                                    break
+                                break
+                            if not pg.is_closed() and "x.com" in pg.url and "/status/" not in pg.url and active_x_page is None:
+                                active_x_page = pg
                         except Exception:
                             pass
                     if active_x_page:
                         page = active_x_page
 
-                    # Open compose box
-                    side_btn = page.locator("a[data-testid='SideNav_NewTweet_Button']").first
-                    if side_btn.count() > 0 and side_btn.is_visible():
-                        self._human_click(page, side_btn)
-                        page.wait_for_timeout(1800)
-
-                    box = page.locator("div[role='textbox'], div[data-testid='tweetTextarea_0']").first
-                    if not (box.count() > 0 and box.is_visible()):
-                        try:
-                            page.goto("https://x.com/home", timeout=20000)
-                            page.wait_for_timeout(2000)
-                            side_btn = page.locator("a[data-testid='SideNav_NewTweet_Button']").first
-                            if side_btn.count() > 0 and side_btn.is_visible():
-                                self._human_click(page, side_btn)
-                                page.wait_for_timeout(1800)
-                            box = page.locator("div[role='textbox'], div[data-testid='tweetTextarea_0']").first
-                        except Exception as e:
-                            db.log("WARN", f"[发帖模块] 刷新首页尝试: {e}")
-                    if box.count() > 0 and box.is_visible():
+                    box, send_btn, err = self._open_standalone_composer(page)
+                    if err:
+                        db.log("WARN", f"[发帖模块] {err}")
+                        box = None
+                    if box and box.count() > 0 and box.is_visible():
                         self._human_click(page, box)
                         time.sleep(0.3)
                         # 清空输入框中已有残留内容（全选删除），防止上一轮草稿残留导致重复追加
@@ -429,8 +450,13 @@ class PostWorker:
                             if not ok_m:
                                 db.log("WARN", f"[发帖模块] {msg_m}")
 
-                        send_btn = page.locator("button[data-testid='tweetButton'], button[data-testid='tweetButtonInline']").first
-                        if send_btn.count() > 0 and send_btn.is_visible() and send_btn.is_enabled():
+                        dialog = page.locator("div[role='dialog']").last
+                        container = dialog if (dialog.count() > 0 and dialog.is_visible()) else page
+                        send_btn = container.locator("button[data-testid='tweetButton']").first
+                        btn_txt = (send_btn.inner_text() or "").strip() if send_btn.count() > 0 else ""
+                        if btn_txt in ("Reply", "回复"):
+                            db.log("WARN", f"[发帖模块] 检测到按钮为「{btn_txt}」，已中止以防误发到别人帖子下")
+                        elif send_btn.count() > 0 and send_btn.is_visible() and send_btn.is_enabled():
                             self._human_click(page, send_btn)
                             page.wait_for_timeout(3000)
 
@@ -462,7 +488,7 @@ class PostWorker:
                             tid = f"post_{int(time.time())}"
                             db.mark_handled(
                                 tweet_id=tid,
-                                author=f"本人({SELF_HANDLE})",
+                                author="本人(@alqn_Offical)",
                                 tweet_text=content[:200],
                                 peer_summary="独立原创发布",
                                 topic_category=topic_cat,
@@ -471,6 +497,11 @@ class PostWorker:
                                 module_type="poster"
                             )
                             db.log("SUCCESS", f"[发帖模块] [{self.session_completed}/{self.target_count}] 成功发布: 「{content[:30]}...」")
+                            try:
+                                from core.notifier import maybe_notify_post
+                                maybe_notify_post(self.session_completed, self.target_count, self.topic)
+                            except Exception:
+                                pass
 
                             # 判定本轮发帖是否达到目标
                             has_pending_queue = len(db.get_post_queue(status="pending")) > 0

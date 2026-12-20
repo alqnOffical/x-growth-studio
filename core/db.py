@@ -577,6 +577,63 @@ class Database:
             conn.close()
             return cnt
 
+    def search_learned_replies(self, q: str = "", category: str = "", source: str = "", page: int = 1, page_size: int = 50) -> dict:
+        page = max(1, int(page))
+        page_size = max(1, min(100, int(page_size)))
+        offset = (page - 1) * page_size
+        where = []
+        params = []
+        if q and q.strip():
+            like = f"%{q.strip()}%"
+            where.append("(prompt_context LIKE ? OR generated_reply LIKE ? OR category LIKE ?)")
+            params.extend([like, like, like])
+        if category and category.strip():
+            where.append("category = ?")
+            params.append(category.strip())
+        if source and source.strip():
+            where.append("source = ?")
+            params.append(source.strip())
+        where_sql = (" WHERE " + " AND ".join(where)) if where else ""
+
+        with self._lock:
+            conn = self._get_conn()
+            cur = conn.cursor()
+            cur.execute(f"SELECT COUNT(*) FROM learned_knowledge{where_sql}", params)
+            total = cur.fetchone()[0]
+            cur.execute(
+                f"""
+                SELECT id, category, prompt_context, generated_reply, source, created_at
+                FROM learned_knowledge{where_sql}
+                ORDER BY id DESC
+                LIMIT ? OFFSET ?
+                """,
+                (*params, page_size, offset),
+            )
+            items = [dict(r) for r in cur.fetchall()]
+            cur.execute("SELECT category, COUNT(*) AS cnt FROM learned_knowledge GROUP BY category ORDER BY cnt DESC")
+            categories = [{"name": r[0] or "未分类", "count": r[1]} for r in cur.fetchall()]
+            cur.execute("SELECT source, COUNT(*) AS cnt FROM learned_knowledge GROUP BY source ORDER BY cnt DESC")
+            sources = [{"name": r[0] or "unknown", "count": r[1]} for r in cur.fetchall()]
+            conn.close()
+        return {
+            "items": items,
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "categories": categories,
+            "sources": sources,
+        }
+
+    def delete_learned_reply(self, row_id: int) -> bool:
+        with self._lock:
+            conn = self._get_conn()
+            cur = conn.cursor()
+            cur.execute("DELETE FROM learned_knowledge WHERE id = ?", (int(row_id),))
+            changed = cur.rowcount > 0
+            conn.commit()
+            conn.close()
+            return changed
+
     # --- Schedule Management (任务工作安排表) ---
     def add_schedule(self, name: str, task_type: str, schedule_type: str, time_config: str, params_json: str) -> int:
         with self._lock:
