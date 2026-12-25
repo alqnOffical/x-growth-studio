@@ -5,7 +5,7 @@
 [![Version](https://img.shields.io/badge/Version-v1.5.1-1d9bf0?style=flat-square)](https://github.com/alqnOffical/x-growth-studio/releases/tag/v1.5.1)
 [![Website](https://img.shields.io/badge/Website-alqn.cc.cd-00ba7c?style=flat-square)](https://alqn.cc.cd/)
 [![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue?style=flat-square&logo=python)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-00ba7c?style=flat-square)](LICENSE)
+[![License: MIT-NC](https://img.shields.io/badge/License-MIT--NC-00ba7c?style=flat-square)](LICENSE)
 [![Security](https://img.shields.io/badge/Security-Local%20CDP%20%7C%20Zero%20Telemetry-1d9bf0?style=flat-square)](SECURITY.md)
 
 **装在自己电脑里的 X 增长工作台 · 当前文档对应版本：`v1.5.1`**  
@@ -136,7 +136,7 @@ x-growth-studio/
 ├── app.py                    # RESTful API 与本地 Web 服务
 ├── launcher.py               # High-DPI 桌面控制中心 (支持直接改端口/接入模式)
 ├── requirements.txt          # Python 依赖列表
-├── LICENSE                   # MIT 开源协议
+├── LICENSE                   # MIT-NC 非商业开源协议
 └── README.md                 # 项目说明 (v1.5.1)
 ```
 
@@ -144,7 +144,7 @@ x-growth-studio/
 
 ## 📜 授权与联系 / License & Feedback
 
-- **License**: [MIT License](LICENSE)
+- **License**: [MIT-NC License (Non-Commercial)](LICENSE)
 - **Website**: [https://alqn.cc.cd/](https://alqn.cc.cd/)
 - **Feedback**: [public@alqn.cc.cd](mailto:public@alqn.cc.cd) / [GitHub Issues](https://github.com/alqnOffical/x-growth-studio/issues)
 - **Disclaimer**: 本项目仅供技术研究、个人账号效率管理与学习交流使用，请遵守所在平台的服务条款及相关法律法规。

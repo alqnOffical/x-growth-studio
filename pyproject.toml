@@ -7,7 +7,7 @@ name = "x-growth-studio"
 version = "1.4.6"
 description = "High-Fidelity 𝕏 (Twitter) Autonomous Growth & Marketing Automation Studio"
 readme = "README.md"
-license = "MIT"
+license = { file = "LICENSE" }
 authors = [
     { name = "alqnOffical", email = "alqnOffical@users.noreply.github.com" }
 ]
